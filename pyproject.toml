@@ -1,0 +1,12 @@
+[project]
+name = "tdgh"
+version = "0.1.0"
+description = "Think, Drive, or Go Home? RL controller for LLM queries vs shared battery"
+requires-python = ">=3.10"
+dependencies = ["numpy", "gymnasium", "torch"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
