@@ -10,5 +10,9 @@ class TDGHEnv(gym.Env):
         raise NotImplementedError
 
     def step(self, action):
-        """info should include: shield_intervened, llm_calls, wasted_distance, failure_cause."""
+        """Return (obs, reward, terminated, truncated, info).
+
+        obs: float32 vector in core.types.OBS_FIELDS order. info: core.types.StepInfo keys.
+        reward: from core.reward (step_reward every step, terminal_reward on the last one).
+        """
         raise NotImplementedError

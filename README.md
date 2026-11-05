@@ -23,3 +23,24 @@ tests/       pytest, one file per core module
 pip install -e .[dev]
 pytest
 ```
+
+## RL quickstart
+
+Run from the repo root. Until the 2D simulator (`sim2d/env.py`) exists, training uses `experiments/mock_env.py`, a decision-level stand-in with placeholder energy and latency numbers. The DQN learning step (`DQNAgent.compute_td_loss` and `train_step` in `core/policies/dqn.py`) is still to be written. Until then, training stops with a message and exit code 2.
+
+```bash
+# 1. Check the learning step on CartPole-v1 (PASS = greedy mean return >= 475, a few minutes on a CPU)
+python -m experiments.cartpole_check
+
+# 2. Train on the mock env (experiments/configs/dqn_mock.json); results go to experiments/results/<run>/
+python -m experiments.train_dqn
+python -m experiments.train_dqn --battery small --n-actions 3 --seed 1
+python -m experiments.train_dqn --battery-blind            # ablation: no battery features
+
+# 3. Evaluate a checkpoint on held-out test episodes (three sets of them: --seeds 0 1 2)
+python -m experiments.evaluate --checkpoint experiments/results/<run>/final.pt --seeds 0 1 2 --out experiments/results/<run>/eval.json
+```
+
+Each run folder holds `config.json`, `episodes.csv` (one row per training episode), `evals.csv` (greedy evals), `checkpoints/`, `best.pt` (best greedy eval once training has started), `final.pt` and `summary.json`. A `--out` folder that already holds a run is refused; add `--overwrite` to replace it.
+
+`evaluate --seeds` picks different test episodes for one checkpoint, so its mean +- std is test-episode noise, not training-seed error bars. For error bars, train one run per `--seed` and evaluate each run's `final.pt`.
