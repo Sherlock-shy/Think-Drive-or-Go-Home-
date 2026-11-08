@@ -16,6 +16,7 @@ from pathlib import Path, PurePath
 import numpy as np
 import torch
 from torch import nn
+import torch.nn.functional as F
 
 from core.policies.base import Policy
 from core.types import ACTION_SETS, BATTERY_FIELDS, OBS_DIM, OBS_FIELDS, Action, Observation
@@ -291,7 +292,7 @@ class DQNAgent:
         return {k: torch.as_tensor(v, device=self.device) for k, v in batch.items()}
 
     def compute_td_loss(self, batch: dict[str, torch.Tensor]) -> torch.Tensor:
-        """TD loss on one batch from sample_batch(). Your part.
+        """TD loss on one batch from sample_batch().
 
         - prediction: Q_online(s)[a], with s = batch["obs"], a = batch["actions"].
         - target: r + discount * (1 - terminated) * Q_next, with no gradient
@@ -305,10 +306,25 @@ class DQNAgent:
           same only when delta = 1.)
         Returns a 0-dim tensor whose gradient reaches self.online only.
         """
-        raise NotImplementedError("Your part: implement the TD loss (see the docstring).")
+        scores = self.online(batch["obs"])
+        actions = batch["actions"]
+        prediction = scores.gather(1, actions.unsqueeze(1)).squeeze(1)
+        with torch.no_grad():
+            next_scores = self.target(batch["next_obs"])
+            if self.cfg.double_dqn:
+                next_online = self.online(batch["next_obs"])
+                columns = next_online.argmax(dim=1)
+                q_next = next_scores.gather(1, columns.unsqueeze(1)).squeeze(1)
+            else:
+                q_next = next_scores.max(dim=1).values
+            
+            target = batch["rewards"] + batch["discounts"]*(1 - batch["terminated"])*q_next
+        
+        loss = F.huber_loss(prediction, target, delta=self.cfg.huber_delta)
+        return loss
 
     def train_step(self) -> float:
-        """One gradient update. Your part.
+        """One gradient update.
 
         sample_batch() -> compute_td_loss -> optimizer.zero_grad() ->
         backward() -> clip the grad norm of the online params to
@@ -316,7 +332,7 @@ class DQNAgent:
         Returns the loss as a Python float. Must not touch self.target (the
         training loop calls sync_target()) or self.steps.
         """
-        raise NotImplementedError("Your part: implement the update step (see the docstring).")
+        
 
     def sync_target(self) -> None:
         """Hard copy: target <- online."""
