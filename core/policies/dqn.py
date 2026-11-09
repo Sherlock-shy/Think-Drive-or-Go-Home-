@@ -292,20 +292,7 @@ class DQNAgent:
         return {k: torch.as_tensor(v, device=self.device) for k, v in batch.items()}
 
     def compute_td_loss(self, batch: dict[str, torch.Tensor]) -> torch.Tensor:
-        """TD loss on one batch from sample_batch().
-
-        - prediction: Q_online(s)[a], with s = batch["obs"], a = batch["actions"].
-        - target: r + discount * (1 - terminated) * Q_next, with no gradient
-          through the target. Use the stored per-transition batch["discounts"],
-          not cfg.gamma. s' = batch["next_obs"].
-        - Q_next: max over a' of Q_target(s')[a'] for plain DQN, or
-          Q_target(s')[argmax over a' of Q_online(s')[a']] when cfg.double_dqn.
-        - loss: Huber with delta = cfg.huber_delta, mean over the batch. With
-          e = prediction - target: 0.5 * e**2 if |e| <= delta, else
-          delta * (|e| - 0.5 * delta). (Smooth L1 with beta = delta is the
-          same only when delta = 1.)
-        Returns a 0-dim tensor whose gradient reaches self.online only.
-        """
+        """TD loss on one batch from sample_batch()."""
         scores = self.online(batch["obs"])
         actions = batch["actions"]
         prediction = scores.gather(1, actions.unsqueeze(1)).squeeze(1)
@@ -324,15 +311,15 @@ class DQNAgent:
         return loss
 
     def train_step(self) -> float:
-        """One gradient update.
-
-        sample_batch() -> compute_td_loss -> optimizer.zero_grad() ->
-        backward() -> clip the grad norm of the online params to
-        cfg.grad_clip_norm -> optimizer.step(); then self.updates += 1.
-        Returns the loss as a Python float. Must not touch self.target (the
-        training loop calls sync_target()) or self.steps.
-        """
-        
+        """One gradient update."""
+        batch = self.sample_batch()
+        loss = self.compute_td_loss(batch)
+        self.optimizer.zero_grad()
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(self.online.parameters(), max_norm=self.cfg.grad_clip_norm)
+        self.optimizer.step()
+        self.updates += 1
+        return loss.item()
 
     def sync_target(self) -> None:
         """Hard copy: target <- online."""
