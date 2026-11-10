@@ -1,0 +1,64 @@
+"""A frontier is a FREE cell with at least one UNKNOWN four-neighbor."""
+from collections import deque
+from dataclasses import dataclass
+import numpy as np
+from .grid import FREE, UNKNOWN, validate_grid, valid_cell, neighbors
+
+
+@dataclass
+class Target:
+    goal: tuple
+    path: list
+    group_size: int
+
+
+def frontier_groups(grid, min_size=1):
+    """Group frontier cells by four-connectivity; outside the map is not unknown."""
+    grid = validate_grid(grid)
+    if not isinstance(min_size, int) or isinstance(min_size, bool) or min_size < 1:
+        raise ValueError('min_size must be a positive integer')
+    remaining = {tuple(p) for p in np.argwhere(grid == FREE)
+                 if any(grid[n] == UNKNOWN for n in neighbors(grid, tuple(p)))}
+    groups = []
+    while remaining:
+        seed = min(remaining)
+        remaining.remove(seed)
+        group, queue = [], deque([seed])
+        while queue:
+            p = queue.popleft()
+            group.append(p)
+            for n in neighbors(grid, p):
+                if n in remaining:
+                    remaining.remove(n)
+                    queue.append(n)
+        if len(group) >= min_size:
+            groups.append(sorted(group))
+    return groups
+
+
+def select_target(grid, start, min_size=1):
+    """Nearest reachable frontier by path cost; ties prefer larger groups then row/col.
+
+    BFS computes all reachable distances once. A group centroid may lie inside a
+    wall, so select an actual reachable frontier cell instead. Returns None when
+    no reachable frontier exists. The start itself may be a frontier (zero cost).
+    """
+    grid = validate_grid(grid)
+    groups = frontier_groups(grid, min_size)
+    if not valid_cell(grid, start) or grid[start] != FREE:
+        return None
+    distance, parent, queue = {start: 0}, {}, deque([start])
+    while queue:
+        p = queue.popleft()
+        for n in neighbors(grid, p):
+            if grid[n] == FREE and n not in distance:
+                distance[n], parent[n] = distance[p] + 1, p
+                queue.append(n)
+    candidates = [(distance[p], -len(g), p) for g in groups for p in g if p in distance]
+    if not candidates:
+        return None
+    _, negative_size, goal = min(candidates)
+    path = [goal]
+    while path[-1] != start:
+        path.append(parent[path[-1]])
+    return Target(goal, path[::-1], -negative_size)
