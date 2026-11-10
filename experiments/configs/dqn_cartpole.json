@@ -1,0 +1,27 @@
+{
+  "env": "cartpole",
+  "episodes": 1500,
+  "seed": 0,
+  "eval_every": 10,
+  "eval_episodes": 20,
+  "checkpoint_every": 0,
+  "solved_mean_return": 490.0,
+  "dqn": {
+    "gamma": 0.99,
+    "lr": 0.001,
+    "batch_size": 64,
+    "buffer_size": 50000,
+    "hidden_sizes": [128, 128],
+    "double_dqn": true,
+    "huber_delta": 1.0,
+    "grad_clip_norm": 10.0,
+    "eps_start": 1.0,
+    "eps_end": 0.05,
+    "eps_decay_steps": 10000,
+    "warmup_steps": 1000,
+    "train_every": 1,
+    "target_update_every": 500,
+    "time_scale_s": null,
+    "device": "cpu"
+  }
+}
