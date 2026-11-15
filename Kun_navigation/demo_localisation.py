@@ -14,7 +14,7 @@ def scan(grid, resolution, pose, angles, limit):
     rows = np.floor((pose[1] + np.sin(bearings)*distances)/resolution).astype(int)
     rows = rows.clip(0, grid.shape[0]-1)
     cols = cols.clip(0, grid.shape[1]-1)
-    hits = grid[rows, cols] == 1
+    hits = grid[rows, cols] == 100
     return np.where(hits.any(axis=1), distances[hits.argmax(axis=1)], limit)
 
 
@@ -29,11 +29,11 @@ def main():
 
     resolution = 0.25
     grid = np.zeros((22, 32), dtype=int)
-    grid[[0, -1], :] = 1
-    grid[:, [0, -1]] = 1
-    grid[12:18, 5:10] = 1
-    grid[2:10, 23:26] = 1
-    grid[16:, 20:22] = 1
+    grid[[0, -1], :] = 100
+    grid[:, [0, -1]] = 100
+    grid[12:18, 5:10] = 100
+    grid[2:10, 23:26] = 100
+    grid[16:, 20:22] = 100
     pf = ParticleFilter(grid, resolution, count=5000, seed=42)
     rng = np.random.default_rng(19)
     angles = np.linspace(-np.pi, np.pi, 32, endpoint=False)

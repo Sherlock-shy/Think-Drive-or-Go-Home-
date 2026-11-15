@@ -26,9 +26,9 @@ def main():
         fig, axes = plt.subplots(1, len(stages), figsize=(7*len(stages), 6), squeeze=False)
         for ax, stage in zip(axes[0], stages):
             grid = np.zeros((15, 20), dtype=int)
-            grid[1:13, 9] = 1
+            grid[1:13, 9] = 100
             grid[10, 9] = 0
-            grid[5, 2:7] = 1
+            grid[5, 2:7] = 100
             start = (2, 2)
             if stage == 'astar':
                 goal = (2, 17)
@@ -45,7 +45,7 @@ def main():
                     ax.scatter(cc, rr, s=40, label=f'Frontier group {i+1}', zorder=3)
                 title = f'Frontier: {len(groups)} groups, nearest reachable goal'
             ax.imshow(grid, cmap=ListedColormap(['#b0b8c4', 'white', '#28323d']),
-                      norm=BoundaryNorm([-1.5, -0.5, 0.5, 1.5], 3), origin='upper')
+                      norm=BoundaryNorm([-1.5, -0.5, 50, 101], 3), origin='upper')
             ax.scatter(start[1], start[0], c='green', marker='s', s=85, label='Start', zorder=5)
             if goal is not None:
                 ax.scatter(goal[1], goal[0], c='red', marker='*', s=180, label='Goal', zorder=6)
@@ -54,7 +54,7 @@ def main():
                 ax.plot(cc, rr, color='#0072b2', linewidth=2, label=f'Path: {len(path)-1} moves', zorder=4)
             ax.set(title=title, xlabel='Column (x)', ylabel='Row (y)')
             handles, labels = ax.get_legend_handles_labels()
-            handles += [Patch(color='#b0b8c4', label='Unknown (-1)'), Patch(color='#28323d', label='Obstacle (1)')]
+            handles += [Patch(color='#b0b8c4', label='Unknown (-1)'), Patch(color='#28323d', label='Obstacle (100)')]
             ax.legend(handles=handles, fontsize=8, loc='lower left')
             print(f'{stage}: goal={goal}, path_moves={len(path)-1 if path else None}')
         fig.tight_layout()

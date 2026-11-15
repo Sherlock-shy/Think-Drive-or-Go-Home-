@@ -7,7 +7,7 @@ from navigation.particle_filter import ParticleFilter
 
 class ParticleFilterTests(unittest.TestCase):
     def setUp(self):
-        self.grid = np.array([[1, 1, 1, 1, 1], [1, 0, 0, 0, 1], [1, -1, 0, 0, 1]])
+        self.grid = np.array([[100, 100, 100, 100, 100], [100, 0, 0, 0, 100], [100, -1, 0, 0, 100]])
         self.pf = ParticleFilter(self.grid, 1, count=2, seed=7)
 
     def test_body_frame_motion(self):

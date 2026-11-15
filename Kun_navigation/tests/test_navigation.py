@@ -9,19 +9,19 @@ from navigation.baselines import should_ask
 class AStarTests(unittest.TestCase):
     def test_detour(self):
         g = np.zeros((5, 5), int)
-        g[:4, 2] = 1
+        g[:4, 2] = 100
         p = astar(g, (0, 0), (0, 4))
         self.assertEqual(len(p)-1, 12)
         self.assertTrue(all(g[x] == 0 for x in p))
         self.assertTrue(all(abs(a[0]-b[0])+abs(a[1]-b[1]) == 1 for a, b in zip(p, p[1:])))
 
     def test_no_solution_unknown_diagonal(self):
-        for obstacle in (-1, 1):
+        for obstacle in (-1, 100):
             g = np.array([[0, obstacle], [obstacle, 0]])
             self.assertIsNone(astar(g, (0, 0), (1, 1)))
 
     def test_endpoints(self):
-        g = np.array([[0, 1, -1]])
+        g = np.array([[0, 100, -1]])
         self.assertEqual(astar(g, (0, 0), (0, 0)), [(0, 0)])
         for p in [(-1, 0), (1, 0), (0, 1), (0, 2), (0.5, 0), None]:
             self.assertIsNone(astar(g, (0, 0), p))
@@ -34,8 +34,8 @@ class AStarTests(unittest.TestCase):
 
     def test_random_optimality_against_bfs(self):
         rng = np.random.default_rng(20)
-        for _ in range(1):
-            g = rng.choice([0, 1, -1], (8, 9), p=[.7, .2, .1])
+        for _ in range(100):
+            g = rng.choice([0, 100, -1], (8, 9), p=[.7, .2, .1])
             g[0, 0] = g[7, 8] = 0
             queue, distances = deque([(0, 0)]), {(0, 0): 0}
             while queue:
@@ -50,18 +50,18 @@ class AStarTests(unittest.TestCase):
 
 class FrontierTests(unittest.TestCase):
     def test_definition_grouping(self):
-        g = np.array([[0, 0, -1], [0, 0, -1], [1, 1, -1]])
+        g = np.array([[0, 0, -1], [0, 0, -1], [100, 100, -1]])
         self.assertEqual(frontier_groups(g), [[(0, 1), (1, 1)]])
         self.assertEqual(frontier_groups(g, 3), [])
 
     def test_no_frontier(self):
-        for value in (0, -1, 1):
+        for value in (0, -1, 100):
             g = np.full((3, 3), value)
             self.assertEqual(frontier_groups(g), [])
             self.assertIsNone(select_target(g, (0, 0)))
 
     def test_unreachable_group(self):
-        g = np.array([[0, 0, 1, 0, -1], [0, 0, 1, 0, -1]])
+        g = np.array([[0, 0, 100, 0, -1], [0, 0, 100, 0, -1]])
         self.assertTrue(frontier_groups(g))
         self.assertIsNone(select_target(g, (0, 0)))
 
@@ -74,7 +74,7 @@ class FrontierTests(unittest.TestCase):
         self.assertIsNone(select_target(g, (-1, 0)))
 
     def test_diagonal_not_grouped(self):
-        g = np.array([[0, -1], [1, 0]])
+        g = np.array([[0, -1], [100, 0]])
         self.assertEqual(len(frontier_groups(g)), 2)
         with self.assertRaises(ValueError):
             frontier_groups(g, 0)
