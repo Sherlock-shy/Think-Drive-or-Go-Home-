@@ -16,7 +16,31 @@ py -3.11 -m venv .venv
 ```
 
 The navigation demo covers A*, frontier selection and ask/no-ask rules. The localisation demo uses its own fixed synthetic map, noisy odometry and simulated lidar. To save figures without opening a window, omit `--show`.
+## Particle filter recovery experiment
 
+Run from the `Kun_navigation` directory after installing the dependencies above:
+
+```powershell
+.\.venv\Scripts\python.exe demo_recovery.py --seed 0
+```
+
+Change `--seed` to 1, 2, 3 or 4 to repeat the experiment. Close each plot window before starting the next run. Plots are saved as `results/recovery_seed_<seed>.png`.
+
+This experiment compares random particle injection enabled and disabled. Both filters start with the same particles near a known initial pose and receive the same simulated lidar observations. At observation index 20, the robot is teleported without reporting the displacement through odometry.
+
+Recovery is confirmed when position error is at most 0.3 m and heading error is at most 15 degrees for five consecutive observations.
+
+| Seed | Injection OFF | Injection ON: observations to confirm recovery |
+| --- | --- | --- |
+| 0 | Not recovered | 15 |
+| 1 | Not recovered | 9 |
+| 2 | Not recovered | 7 |
+| 3 | Not recovered | 6 |
+| 4 | Not recovered | 5 |
+
+With injection enabled, recovery succeeded in 5/5 runs, taking a mean of 8.4 observations and a median of 7. These counts include the five-observation confirmation period. Without injection, recovery was not confirmed within 80 post-teleport observations in any run.
+
+These results cover one fixed 2D map and teleport scenario across five random seeds. They do not establish performance in other environments. ROS2/Gazebo recovery testing remains pending.
 ## Particle filter handoff
 
 Import `ParticleFilter` from `navigation.particle_filter`. Initialise it once with a known occupancy grid, its cell size in metres and a particle count. It samples initial poses uniformly across free space. Grid values are -1 unknown, 0 free, 100 occupied. The grid uses [row, column]. The localisation frame places its origin at the lower-left corner of cell [0, 0], x along increasing columns, y along increasing rows and positive angles counterclockwise. A cell centre is at ((column + 0.5) * resolution, (row + 0.5) * resolution).
