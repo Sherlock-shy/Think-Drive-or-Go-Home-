@@ -24,7 +24,25 @@ Run from the `Kun_navigation` directory after installing the dependencies above:
 .\.venv\Scripts\python.exe demo_recovery.py --seed 0
 ```
 
-Change `--seed` to 1, 2, 3 or 4 to repeat the experiment. Close each plot window before starting the next run. Plots are saved as `results/recovery_seed_<seed>.png`.
+Change `--seed` to select a different random seed. By default, the script saves the plot and exits without opening a window. Add `--show` to display the plot:
+
+```powershell
+.\.venv\Scripts\python.exe demo_recovery.py --seed 0 --show
+```
+
+Run seeds 0–4 automatically and save individual plots, logs and a CSV summary:
+
+```powershell
+.\.venv\Scripts\python.exe batch_recovery.py
+```
+
+To choose seeds explicitly:
+
+```powershell
+.\.venv\Scripts\python.exe batch_recovery.py --seeds 5 6 7 8 9
+```
+
+Results are saved in `results`. Each run updates the plot and log for its seed. The CSV filename includes the selected seeds, for example `recovery_summary_seeds_0_1_2_3_4.csv`. Unrecovered runs have an empty recovery-count field and are excluded from the mean and median; the success rate includes all completed runs. Recovery counts include the five-observation confirmation period.
 
 This experiment compares random particle injection enabled and disabled. Both filters start with the same particles near a known initial pose and receive the same simulated lidar observations. At observation index 20, the robot is teleported without reporting the displacement through odometry.
 

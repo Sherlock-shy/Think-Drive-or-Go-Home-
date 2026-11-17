@@ -40,6 +40,7 @@ def simulate_scan(grid, pose, angles, max_range):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--show", action="store_true")
     args = parser.parse_args()
     seed = args.seed
     data = np.zeros((22, 32), dtype=int)
@@ -154,7 +155,9 @@ def main():
     output = Path(__file__).resolve().parent / "results"
     output.mkdir(exist_ok=True)
     fig.savefig(output / f"recovery_seed_{seed}.png", dpi=150)
-    plt.show()
+    if args.show:
+        plt.show()
+    plt.close(fig)
 
 
 if __name__ == "__main__":
