@@ -94,7 +94,74 @@ Replace the pose and noise arguments to reproduce each table row. The default se
 
 The robot is stationary before and after teleportation. All trials use one fixed synthetic map; no ROS2/Gazebo or physical-robot validation is claimed.
 
-## Particle filter handoff
+## Shared core particle filter interface
+
+For integration with the shared project code, import `ParticleFilter` from `core.particle_filter`. Run from the repository root, or install the project so that `core` is importable.
+
+The following is an integration template. The map and sensor variables must be supplied by the caller.
+
+```python
+from core.grid import OccupancyGrid
+from core.particle_filter import ParticleFilter
+
+# Initialise once with a fixed, known map.
+grid = OccupancyGrid(
+    map_data,
+    resolution=resolution_m,
+    origin=(origin_x_m, origin_y_m),
+)
+pf = ParticleFilter(
+    grid,
+    n_particles=2000,
+    random_injection=True,
+    seed=42,
+)
+pf.max_range = laser_range_max_m
+pf.injection_fraction = 0.05
+
+# For the first scan, update without a motion prediction.
+pf.update(scan_ranges, scan_angles)
+x, y, yaw = pf.estimate()
+
+# For each subsequent time-aligned odometry/scan pair:
+pf.predict((forward_m, left_m, turn_rad))
+pf.update(scan_ranges, scan_angles)
+x, y, yaw = pf.estimate()
+```
+
+### Map and coordinate conventions
+
+- Map values must be -1 unknown, 0 free or 100 occupied. Convert other occupancy encodings before constructing the grid.
+- The map must contain both free cells and known obstacles.
+- Array indexing is [row, column]. Positive x follows increasing columns; positive y follows increasing rows.
+- The origin is the world position of the lower-left corner of cell [0, 0]. Only axis-aligned maps are supported; rotated map origins require conversion.
+- Positions and ranges are in metres. Angles are in radians, positive counterclockwise.
+- `estimate()` returns world coordinates, including the map origin offset. Internal particle x/y coordinates are local to the map origin.
+- The filter copies the map at construction. Updating the caller's map does not update the filter's obstacle model.
+
+### Motion and scan inputs
+
+- `predict()` accepts one tuple: (forward, left, turn). Supply displacement since the previous scan, expressed in the previous robot frame, not absolute odometry coordinates or velocities.
+- `update()` accepts ranges first, angles second. Both must be matching one-dimensional sequences.
+- Beam angles are relative to the robot's forward axis. The current model assumes a scanner at the robot centre; sensor translation offsets are not handled.
+- Set `max_range` to the scanner's maximum range. Only finite, positive readings below this value and with finite beam angles contribute obstacle-hit evidence.
+- The caller is responsible for scan/odometry time alignment and sensor-frame conversion.
+
+### Resampling and recovery
+
+- Shared `update()` already performs resampling. Do not add a separate `resample()` call to the normal update loop.
+- `estimate()` after `update()` returns the cached highest-weight pose from before resampling, not the mean of all particles.
+- With random injection enabled, the configured fraction is replaced by random free-space particles after each update. These particles are evaluated by the next scan.
+- If all hypotheses are invalid, injection enabled triggers a full random replacement and retries the scan. With injection disabled, this condition raises `ValueError`.
+- Construction samples particles globally across free space. The recovery demo explicitly initialises both filters near the same known pose; global initialisation is a different experiment.
+- In a kidnapping test, do not supply the new ground-truth pose or teleport displacement to the filter. Ground truth is used only for evaluation.
+
+ROS2/Gazebo integration still requires agreement on map orientation and occupancy conversion, sensor transforms, timestamps and odometry deltas. Integrated recovery, battery use and return-to-dock behaviour remain unvalidated.
+
+## Legacy standalone particle filter interface
+
+The interface below is retained for the standalone `navigation.particle_filter` wrapper. Its constructor and method signatures differ from the shared `core` interface above.
+
 
 Import `ParticleFilter` from `navigation.particle_filter`. Initialise it once with a known occupancy grid, its cell size in metres and a particle count. It samples initial poses uniformly across free space. Grid values are -1 unknown, 0 free, 100 occupied. The grid uses [row, column]. The localisation frame places its origin at the lower-left corner of cell [0, 0], x along increasing columns, y along increasing rows and positive angles counterclockwise. A cell centre is at ((column + 0.5) * resolution, (row + 0.5) * resolution).
 
