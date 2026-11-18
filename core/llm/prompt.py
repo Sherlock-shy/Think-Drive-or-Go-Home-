@@ -1,8 +1,8 @@
-"""Prompt building for the LLM frontier ranker.
+"""Prompt building and reply parsing for the LLM frontier ranker.
 
-This module fixes exactly what the LLM is told, so the live ranker
-(core/llm/live.py) and the recorded ranker (core/llm/recorded.py) use one
-controlled format.
+This module fixes exactly what the LLM is told and what it must reply, so the
+live ranker (core/llm/live.py) and the recorded ranker (core/llm/recorded.py)
+use one controlled format.
 
 What the LLM receives, and nothing else:
   * the name of the target object;
@@ -17,6 +17,11 @@ What the LLM never receives:
 What the LLM must return: JSON of the form {"ranking": [2, 0, 1]}, listing
 every frontier index exactly once, most promising first.
 
+parse_ranking() turns any reply into a full ranking. Missing indices are
+appended in index order, so callers should pass the frontiers in the planner's
+order of preference (best first). Then a bad reply falls back to the planner's
+own choice, and StepInfo["llm_agreed"] is simply ranking[0] == 0.
+
 The same state always gives the same prompt, so recorded answers can be
 looked up by it. Change PROMPT_VERSION whenever the prompt text changes, so
 answers recorded with an older prompt are never reused.
@@ -25,7 +30,9 @@ Pure Python, no ROS imports.
 """
 from __future__ import annotations
 
+import json
 import re
+from dataclasses import dataclass
 
 from core.types import Frontier
 
@@ -35,6 +42,8 @@ NOTHING_SEEN = "nothing observed yet"
 _CAMEL_BOUNDARY = re.compile(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
 _SEPARATORS = re.compile(r"[\s_.\-]+")
 _INSTANCE_SUFFIX = re.compile(r"(?:(?:^|\s)[0-9]+)+$")
+_INTEGER = re.compile(r"-?[0-9]+")
+_JSON_DECODER = json.JSONDecoder()
 
 
 def normalise_label(label: str) -> str:
@@ -90,3 +99,104 @@ def build_prompt(frontiers: list[Frontier], target_object: str) -> str:
         f"listing every number from 0 to {n - 1} exactly once, best first.",
     ]
     return "\n".join(lines)
+
+
+@dataclass(frozen=True)
+class ParsedRanking:
+    """Result of parsing an LLM reply.
+
+    ranking:  always a full permutation of 0..n-1, best first.
+    valid:    True only if the reply was exactly the requested JSON with a
+              complete, correct ranking (used to report format compliance).
+    problems: what was wrong with the reply, in the order found (empty if valid).
+    """
+    ranking: list[int]
+    valid: bool
+    problems: tuple[str, ...]
+
+
+def fallback_ranking(n_frontiers: int) -> list[int]:
+    """Index order, i.e. the planner's order when frontiers are passed best first."""
+    return list(range(n_frontiers))
+
+
+def _find_json(reply: str):
+    """Return (decoded JSON value or None, True if there was other text around it)."""
+    text = reply.strip()
+    try:
+        return json.loads(text), False
+    except json.JSONDecodeError:
+        pass
+    for start, char in enumerate(text):
+        if char not in "{[":
+            continue
+        try:
+            value, _ = _JSON_DECODER.raw_decode(text, start)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(value, list) or (isinstance(value, dict) and "ranking" in value):
+            return value, True
+    return None, False
+
+
+def _as_index(item):
+    """Return item as an int, or None if it is not a whole number."""
+    if isinstance(item, bool):
+        return None
+    if isinstance(item, int):
+        return item
+    if isinstance(item, float) and item.is_integer():
+        return int(item)
+    if isinstance(item, str) and _INTEGER.fullmatch(item.strip()):
+        return int(item.strip())
+    return None
+
+
+def parse_ranking(reply: str | None, n_frontiers: int) -> ParsedRanking:
+    """Turn an LLM reply into a full ranking of n_frontiers frontiers.
+
+    Never raises on a bad reply. Entries that are not whole numbers, are out of
+    range or are repeated are dropped, and any index the reply left out is
+    appended in index order.
+    """
+    if n_frontiers < 0:
+        raise ValueError("n_frontiers must be >= 0")
+    if n_frontiers == 0:
+        return ParsedRanking([], True, ())
+
+    problems: list[str] = []
+    value, extra_text = _find_json(reply or "")
+    if extra_text:
+        problems.append("extra text around JSON")
+
+    got_list = True
+    if isinstance(value, dict):
+        items = value.get("ranking")
+        if not isinstance(items, list):
+            problems.append("'ranking' is not a list")
+            items, got_list = [], False
+    elif isinstance(value, list):
+        problems.append('bare list instead of {"ranking": [...]}')
+        items = value
+    else:
+        problems.append("no JSON ranking found")
+        items, got_list = [], False
+
+    ranking: list[int] = []
+    for item in items:
+        index = _as_index(item)
+        if index is None:
+            problems.append(f"non-integer entry {item!r}")
+        elif not 0 <= index < n_frontiers:
+            problems.append(f"out-of-range index {index}")
+        elif index in ranking:
+            problems.append(f"duplicate index {index}")
+        else:
+            ranking.append(index)
+
+    missing = [i for i in range(n_frontiers) if i not in ranking]
+    if missing and got_list:
+        problems.append(f"missing indices {missing}")
+    ranking.extend(missing)
+
+    return ParsedRanking(ranking, not problems, tuple(problems))
