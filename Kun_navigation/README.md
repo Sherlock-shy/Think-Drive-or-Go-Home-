@@ -93,7 +93,15 @@ Run from the Kun_navigation directory:
 Replace the pose and noise arguments to reproduce each table row. The default seeds are 0–4. Non-default scenarios save plots, logs and a CSV summary under results/pose_<x>_<y>_<yaw>_noise_<noise>/. The original default scenario uses results/.
 
 The robot is stationary before and after teleportation. All trials use one fixed synthetic map; no ROS2/Gazebo or physical-robot validation is claimed.
+### Unsuccessful recovery cases
 
+Both unsuccessful injection-ON trials occurred at pose C, seed 1, with sensor noise standard deviations of 0.02 m and 0.05 m.
+
+The plots show a brief reduction in position error after teleportation, but the position and heading criteria were not maintained together for five consecutive observations. The estimate subsequently remained far from the true pose, with position error around 5.8 m and heading error near 180 degrees until the end of the trial.
+
+These observations are consistent with a persistent incorrect pose estimate. The plots alone do not establish whether the cause was scan ambiguity, particle depletion or another mechanism. Diagnosing the cause would require inspecting particle distributions and measurement scores.
+
+Both unsuccessful trials are retained in the reported 28/30 recovery count. A temporary reduction in position error is not counted as recovery.
 ## Shared core particle filter interface
 
 For integration with the shared project code, import `ParticleFilter` from `core.particle_filter`. Run from the repository root, or install the project so that `core` is importable.
