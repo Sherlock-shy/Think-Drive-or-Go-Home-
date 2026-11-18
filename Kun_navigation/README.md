@@ -59,6 +59,41 @@ Recovery is confirmed when position error is at most 0.3 m and heading error is 
 With injection enabled, recovery succeeded in 5/5 runs, taking a mean of 8.4 observations and a median of 7. These counts include the five-observation confirmation period. Without injection, recovery was not confirmed within 80 post-teleport observations in any run.
 
 These results cover one fixed 2D map and teleport scenario across five random seeds. They do not establish performance in other environments. ROS2/Gazebo recovery testing remains pending.
+## Multi-scenario recovery evaluation
+
+We evaluated three teleport poses, two sensor noise levels and seeds 0–4 on the same fixed 2D map: 30 paired trials, with injection ON and OFF in each trial.
+
+Teleport poses are (x metres, y metres, yaw radians):
+
+- A: (4.4, 3.4, 1.2)
+- B: (3.4, 1.3, 2.4)
+- C: (6.8, 3.4, -1.2)
+
+| Pose | Sensor noise standard deviation (m) | ON recovered | OFF recovered | ON mean observations, successful runs only |
+| --- | --- | --- | --- | --- |
+| A | 0.02 | 5/5 | 0/5 | 8.4 |
+| A | 0.05 | 5/5 | 0/5 | 8.0 |
+| B | 0.02 | 5/5 | 0/5 | 12.4 |
+| B | 0.05 | 5/5 | 0/5 | 12.2 |
+| C | 0.02 | 4/5 | 0/5 | 39.5 |
+| C | 0.05 | 4/5 | 0/5 | 39.0 |
+
+Overall, injection ON recovered in 28/30 trials (93.3%). Injection OFF did not meet the recovery criterion within 80 post-teleport observations in any trial.
+
+Recovery requires position error <= 0.3 m and heading error <= 15 degrees for five consecutive observations. Counts include this confirmation period. Means exclude unsuccessful trials and must be read alongside the recovery counts.
+
+Pose C produced slower recovery and one unsuccessful trial at each noise level. These results support the benefit of random injection in the tested scenarios, but do not establish guaranteed recovery or that higher noise improves performance.
+
+Run from the Kun_navigation directory:
+
+```powershell
+.\.venv\Scripts\python.exe batch_recovery.py --teleport-pose 3.4 1.3 2.4 --sensor-noise 0.02
+```
+
+Replace the pose and noise arguments to reproduce each table row. The default seeds are 0–4. Non-default scenarios save plots, logs and a CSV summary under results/pose_<x>_<y>_<yaw>_noise_<noise>/. The original default scenario uses results/.
+
+The robot is stationary before and after teleportation. All trials use one fixed synthetic map; no ROS2/Gazebo or physical-robot validation is claimed.
+
 ## Particle filter handoff
 
 Import `ParticleFilter` from `navigation.particle_filter`. Initialise it once with a known occupancy grid, its cell size in metres and a particle count. It samples initial poses uniformly across free space. Grid values are -1 unknown, 0 free, 100 occupied. The grid uses [row, column]. The localisation frame places its origin at the lower-left corner of cell [0, 0], x along increasing columns, y along increasing rows and positive angles counterclockwise. A cell centre is at ((column + 0.5) * resolution, (row + 0.5) * resolution).

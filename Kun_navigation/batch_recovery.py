@@ -13,6 +13,12 @@ def main():
     parser.add_argument(
         "--seeds", type=int, nargs="+", default=[0, 1, 2, 3, 4]
     )
+    parser.add_argument(
+        "--teleport-pose", type=float, nargs=3,
+        default=[4.4, 3.4, 1.2],
+        metavar=("X", "Y", "YAW"),
+    )
+    parser.add_argument("--sensor-noise", type=float, default=0.02)
     args = parser.parse_args()
 
     if any(seed < 0 for seed in args.seeds):
@@ -22,7 +28,24 @@ def main():
 
     folder = Path(__file__).resolve().parent
     output = folder / "results"
-    output.mkdir(exist_ok=True)
+    default_scenario = (
+        args.teleport_pose == [4.4, 3.4, 1.2]
+        and args.sensor_noise == 0.02
+    )
+    if not default_scenario:
+        pose_label = "_".join(
+            str(float(value)) for value in args.teleport_pose
+        )
+        output = output / (
+            f"pose_{pose_label}_noise_{args.sensor_noise}"
+        )
+    output.mkdir(parents=True, exist_ok=True)
+
+    print(
+        f"Scenario: teleport_pose={args.teleport_pose}, "
+        f"sensor_noise={args.sensor_noise}",
+        flush=True,
+    )
 
     rows = []
     for seed in args.seeds:
@@ -34,6 +57,10 @@ def main():
                 str(folder / "demo_recovery.py"),
                 "--seed",
                 str(seed),
+                "--teleport-pose",
+                *[str(value) for value in args.teleport_pose],
+                "--sensor-noise",
+                str(args.sensor_noise),
             ],
             cwd=folder,
             capture_output=True,
@@ -71,6 +98,10 @@ def main():
             count = matches[0].group(1)
             rows.append({
                 "seed": seed,
+                "teleport_x": args.teleport_pose[0],
+                "teleport_y": args.teleport_pose[1],
+                "teleport_yaw": args.teleport_pose[2],
+                "sensor_noise": args.sensor_noise,
                 "injection": mode,
                 "recovered": count is not None,
                 "observations_to_confirm": (

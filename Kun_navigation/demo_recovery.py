@@ -41,6 +41,12 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--show", action="store_true")
+    parser.add_argument(
+        "--teleport-pose", type=float, nargs=3,
+        default=[4.4, 3.4, 1.2],
+        metavar=("X", "Y", "YAW"),
+    )
+    parser.add_argument("--sensor-noise", type=float, default=0.02)
     args = parser.parse_args()
     seed = args.seed
     data = np.zeros((22, 32), dtype=int)
@@ -50,7 +56,18 @@ def main():
     data[2:10, 23:26] = 100
     data[16:, 20:22] = 100
     grid = OccupancyGrid(data, resolution=0.25)
+    if seed < 0:
+        parser.error("--seed must be non-negative")
 
+    teleport_pose = np.asarray(args.teleport_pose, dtype=float)
+    if not np.all(np.isfinite(teleport_pose)):
+        parser.error("--teleport-pose must contain finite values")
+
+    if not grid.is_free(grid.world_to_cell(*teleport_pose[:2])):
+        parser.error("--teleport-pose must be inside a free map cell")
+
+    if not np.isfinite(args.sensor_noise) or args.sensor_noise < 0:
+        parser.error("--sensor-noise must be finite and non-negative")
     angles = np.linspace(-np.pi, np.pi, 32, endpoint=False)
     max_range = 9.0
     teleport_step = 20
@@ -90,10 +107,10 @@ def main():
         if step < teleport_step:
             truth = np.array([1.4, 1.3, 0.08])
         else:
-            truth = np.array([4.4, 3.4, 1.2])
+            truth = teleport_pose.copy()
 
         ranges = simulate_scan(grid, truth, angles, max_range)
-        noise = sensor_rng.normal(0, 0.02, len(angles))
+        noise = sensor_rng.normal(0, args.sensor_noise, len(angles))
         ranges = np.where(
             ranges < max_range,
             np.clip(ranges + noise, 0.001, max_range),
@@ -153,7 +170,22 @@ def main():
     fig.tight_layout()
 
     output = Path(__file__).resolve().parent / "results"
-    output.mkdir(exist_ok=True)
+    default_scenario = (
+        np.array_equal(teleport_pose, [4.4, 3.4, 1.2])
+        and args.sensor_noise == 0.02
+    )
+    if not default_scenario:
+        pose_label = "_".join(str(float(value)) for value in teleport_pose)
+        output = output / (
+            f"pose_{pose_label}_noise_{args.sensor_noise}"
+        )
+    output.mkdir(parents=True, exist_ok=True)
+
+    print(
+        f"Scenario: teleport_pose={teleport_pose.tolist()}, "
+        f"sensor_noise={args.sensor_noise}"
+    )
+    print(f"Output directory: {output}")
     fig.savefig(output / f"recovery_seed_{seed}.png", dpi=150)
     if args.show:
         plt.show()
