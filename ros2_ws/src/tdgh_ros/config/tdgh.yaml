@@ -1,0 +1,56 @@
+# Parameters for our nodes. Units: metres, seconds, Wh, W.
+# The dock is the map origin (= where the robot spawns, since SLAM starts there).
+/**:
+  ros__parameters:
+    dock_x: 0.0
+    dock_y: 0.0
+
+frontier_node:
+  ros__parameters:
+    min_size: 3
+
+localization_node:
+  ros__parameters:
+    n_particles: 500
+    random_injection: true
+    publish_tf: false        # never true while slam_toolbox runs
+
+battery_node:
+  ros__parameters:
+    # PLACEHOLDER numbers until Jiayi's model is calibrated
+    capacity_wh: 20.0
+    drive_wh_per_m: 0.5
+    idle_w: 5.0
+    llm_call_wh: 0.3
+
+llm_node:
+  ros__parameters:
+    backend: stub            # stub | live | recorded
+    model: llama3.2:3b
+    cache_path: ""
+    stub_latency_s: 2.0
+    stub_energy_wh: 0.0
+
+policy_node:
+  ros__parameters:
+    policy: rule
+    checkpoint: ""
+    rule_reserve_frac: 0.1
+
+mission_node:
+  ros__parameters:
+    target_object: chair
+    use_custom_planner: false
+    autostart: true
+    goal_timeout_s: 90.0
+    dock_tolerance_m: 0.4
+    blacklist_radius_m: 0.5
+    # Observation scaling (must match sim2d / mock env - see core/types.py)
+    max_frontiers: 20
+    max_llm_latency_s: 30.0
+    max_query_gap_s: 300.0
+    expected_llm_latency_s: 2.0
+    map_area_m2: 0.0         # 0 = use the current SLAM map extent
+    # Safety shield
+    shield_margin_wh: 1.0
+    shield_min_obstacle_m: 0.12
