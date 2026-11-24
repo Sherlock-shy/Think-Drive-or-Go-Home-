@@ -6,7 +6,8 @@ The map and scanner are those of the team's recovery experiment
 import numpy as np
 import pytest
 
-from core.augmented_mcl import average_likelihood, scan_log_likelihoods
+from core.augmented_mcl import (InjectionConfig, InjectionRule, average_likelihood,
+                                scan_log_likelihoods)
 from core.grid import OccupancyGrid
 from core.particle_filter import GridParticleFilter
 
@@ -72,3 +73,39 @@ def test_a_scan_with_no_hits_gives_no_evidence():
     for scan in (np.full(32, MAX_RANGE), np.full(32, np.inf)):
         loglik, n_beams = scan_log_likelihoods(pf, scan, ANGLES, MAX_RANGE)
         assert n_beams == 0 and average_likelihood(loglik, n_beams) is None
+
+
+# ------------------------------------------------------------------ injection rule
+
+@pytest.mark.parametrize("kwargs", [
+    {"alpha_slow": 0.1, "alpha_fast": 0.1}, {"alpha_slow": -0.01},
+    {"alpha_fast": 1.5}, {"min_probability": 0.6}, {"max_fraction": 0.0},
+])
+def test_rejects_bad_settings(kwargs):
+    with pytest.raises(ValueError):
+        InjectionConfig(**kwargs)
+
+
+def test_injection_share_follows_table_8_3():
+    rule = InjectionRule(InjectionConfig(alpha_slow=0.1, alpha_fast=0.5))
+    assert [rule.share(0.8) for _ in range(3)] == [0.0, 0.0, 0.0]
+    assert rule.share(0.2) == pytest.approx(1 - 0.5 / 0.74)    # w_fast 0.5, w_slow 0.74
+    assert rule.share(0.2) == pytest.approx(1 - 0.35 / 0.686)
+    assert rule.share(0.2) == 0.5                              # 0.569, capped at max_fraction
+    assert (rule.w_slow, rule.w_fast) == pytest.approx((0.6374, 0.275))
+
+
+def test_small_dips_from_sensor_noise_inject_nothing():
+    rule = InjectionRule(InjectionConfig(alpha_slow=0.1, alpha_fast=0.5))
+    rule.share(0.80)
+    assert rule.share(0.78) == 0.0  # 1 - 0.79 / 0.798 = 0.01 < min_probability
+
+
+@pytest.mark.parametrize("no_evidence", [None, 0.0, float("nan")])
+def test_no_evidence_leaves_the_averages_alone(no_evidence):
+    # None: no beam hit anything. 0.0: every particle was ruled out.
+    rule = InjectionRule(InjectionConfig(alpha_slow=0.1, alpha_fast=0.5))
+    assert rule.share(no_evidence) == 0.0 and rule.w_slow is None and rule.w_fast is None
+    rule.share(0.8)
+    assert rule.share(no_evidence) == 0.0
+    assert (rule.w_slow, rule.w_fast) == pytest.approx((0.8, 0.8))
