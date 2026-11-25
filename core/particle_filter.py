@@ -113,6 +113,7 @@ class ParticleFilter(GridParticleFilter):
         self.max_range = float('inf')
         self.injection_fraction = 0.05
         self._posterior_pose = None
+        self._posterior_spread = None
 
     def predict(self, odom_delta) -> None:
         delta = np.asarray(odom_delta, dtype=float)
@@ -120,6 +121,7 @@ class ParticleFilter(GridParticleFilter):
             raise ValueError("odom_delta must be (forward_m, left_m, turn_rad)")
         super().predict(*delta)
         self._posterior_pose = None
+        self._posterior_spread = None
 
     def update(self, scan_ranges, scan_angles) -> None:
         if not (self.max_range > 0) or not 0 <= self.injection_fraction <= 1:
@@ -136,6 +138,7 @@ class ParticleFilter(GridParticleFilter):
         pose = super().estimate()
         pose[:2] += self.origin
         self._posterior_pose = tuple(map(float, pose))
+        self._posterior_spread = self._compute_spread()
         if self.random_injection and self.injection_fraction > 0:
             self.inject_random(self.injection_fraction)
         else:
@@ -147,3 +150,43 @@ class ParticleFilter(GridParticleFilter):
         pose = super().estimate()
         pose[:2] += self.origin
         return tuple(map(float, pose))
+    
+    def reset_global(self) -> None:
+        """Reset to free-space samples without using the robot's true pose."""
+        count = len(self.weights)
+        self.particles = self._sample_free(count)
+        self.weights = np.full(count, 1.0 / count)
+        self._posterior_pose = None
+        self._posterior_spread = None
+    def _compute_spread(self):
+        """Weighted position and circular heading standard deviations."""
+        weights = self.weights / self.weights.sum()
+        xy = self.particles[:, :2]
+        mean_xy = np.sum(weights[:, None] * xy, axis=0)
+        variance_xy = np.sum(
+            weights[:, None] * (xy - mean_xy) ** 2, axis=0
+        )
+        std_xy = np.sqrt(np.maximum(variance_xy, 0.0))
+
+        yaw = self.particles[:, 2]
+        resultant = np.hypot(
+            np.sum(weights * np.cos(yaw)),
+            np.sum(weights * np.sin(yaw)),
+        )
+        resultant = float(np.clip(resultant, 0.0, 1.0))
+        std_yaw = (
+            float("inf")
+            if resultant <= 1e-15
+            else float(np.sqrt(-2.0 * np.log(resultant)))
+        )
+        return float(std_xy[0]), float(std_xy[1]), std_yaw
+
+    def get_spread(self):
+        """Return (std_x_m, std_y_m, circular_std_yaw_rad).
+
+        After update, use the posterior before resampling/injection.
+        Infinite yaw spread means no meaningful mean heading.
+        """
+        if self._posterior_spread is not None:
+            return self._posterior_spread
+        return self._compute_spread()
