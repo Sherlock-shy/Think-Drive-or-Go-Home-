@@ -1,18 +1,23 @@
 """Tests for core/augmented_mcl.py (Augmented MCL injection for kidnapped-robot recovery).
 
-The map and scanner are those of the team's recovery experiment
-(Kun_navigation/demo_recovery.py).
+The map, scanner and teleport poses are those of the team's recovery
+experiment (Kun_navigation/demo_recovery.py). In the kidnap tests the robot is
+moved without any odometry, and recovery means position error <= 0.3 m and
+heading error <= 15 degrees for five observations in a row.
 """
 import numpy as np
 import pytest
 
-from core.augmented_mcl import (InjectionConfig, InjectionRule, average_likelihood,
-                                scan_log_likelihoods)
+from core.augmented_mcl import (AugmentedParticleFilter, InjectionConfig, InjectionRule,
+                                average_likelihood, scan_log_likelihoods)
 from core.grid import OccupancyGrid
-from core.particle_filter import GridParticleFilter
+from core.particle_filter import GridParticleFilter, ParticleFilter
 
 ANGLES = np.linspace(-np.pi, np.pi, 32, endpoint=False)
 MAX_RANGE = 9.0
+START = np.array([1.4, 1.3, 0.08])
+KIDNAP_STEP = 20
+POSE_A, POSE_C = (4.4, 3.4, 1.2), (6.8, 3.4, -1.2)
 
 
 def demo_grid(origin=(0.0, 0.0)):
@@ -39,6 +44,48 @@ def simulate_scan(grid, pose, rng, noise=0.02):
     ranges = np.where(hits.any(axis=1), distances[hits.argmax(axis=1)], MAX_RANGE)
     noisy = np.clip(ranges + rng.normal(0.0, noise, len(ranges)), 0.001, MAX_RANGE)
     return np.where(ranges < MAX_RANGE, noisy, MAX_RANGE)
+
+
+def localised_filter(n=500, seed=0, cls=AugmentedParticleFilter, **kwargs):
+    """A filter whose particles start near START, as in the recovery experiment."""
+    pf = cls(demo_grid(), n_particles=n, seed=seed, **kwargs)
+    pf.max_range = MAX_RANGE
+    init = START + np.random.default_rng(seed + 1000).normal(0.0, [0.05, 0.05, 0.03], (n, 3))
+    init[:, 2] = (init[:, 2] + np.pi) % (2 * np.pi) - np.pi
+    pf.particles[:] = init
+    pf.weights[:] = 1.0 / n
+    return pf
+
+
+def kidnap_trace(pf, kidnap_pose, steps, seed):
+    """Kidnap at KIDNAP_STEP. Per step: is the estimate accurate, particles injected."""
+    grid, rng = demo_grid(), np.random.default_rng(seed + 2000)
+    accurate, injected = [], []
+    for step in range(steps):
+        truth = START if step < KIDNAP_STEP else np.asarray(kidnap_pose)
+        before = pf.injected_total
+        pf.predict((0.0, 0.0, 0.0))  # the teleport is never reported as odometry
+        pf.update(simulate_scan(grid, truth, rng), ANGLES)
+        x, y, theta = pf.estimate()
+        heading_error = abs((theta - truth[2] + np.pi) % (2 * np.pi) - np.pi)
+        accurate.append(np.hypot(x - truth[0], y - truth[1]) <= 0.3
+                        and heading_error <= np.radians(15))
+        injected.append(pf.injected_total - before)
+    return accurate, injected
+
+
+def recovery_step(accurate):
+    """First step of five accurate estimates in a row after the kidnap, or None."""
+    for end in range(KIDNAP_STEP + 4, len(accurate)):
+        if all(accurate[end - 4:end + 1]):
+            return end
+    return None
+
+
+def run_kidnap(pf, kidnap_pose, steps=60, seed=0):
+    """Kidnap at KIDNAP_STEP; return the observations needed to recover, or None."""
+    end = recovery_step(kidnap_trace(pf, kidnap_pose, steps, seed)[0])
+    return None if end is None else end - KIDNAP_STEP + 1
 
 
 # ------------------------------------------------------------------ scan likelihood
@@ -109,3 +156,140 @@ def test_no_evidence_leaves_the_averages_alone(no_evidence):
     rule.share(0.8)
     assert rule.share(no_evidence) == 0.0
     assert (rule.w_slow, rule.w_fast) == pytest.approx((0.8, 0.8))
+
+
+# ------------------------------------------------------------------ filter
+
+@pytest.mark.parametrize("max_range", [MAX_RANGE, np.inf])
+def test_matches_particle_filter_exactly_when_injection_is_off(max_range):
+    grid = demo_grid(origin=(10.0, -4.0))
+    plain = ParticleFilter(grid, n_particles=300, random_injection=False, seed=4)
+    augmented = AugmentedParticleFilter(grid, n_particles=300, random_injection=False, seed=4)
+    rng = np.random.default_rng(9)
+    for pf in (plain, augmented):
+        pf.max_range = max_range
+        pf.particles[:] = START + np.random.default_rng(1).normal(0.0, 0.05, (300, 3))
+    for step in range(15):
+        scan = simulate_scan(demo_grid(), START, rng)
+        for pf in (plain, augmented):
+            pf.predict((0.02, 0.0, 0.01))
+            pf.update(scan, ANGLES)
+        np.testing.assert_array_equal(augmented.particles, plain.particles)
+        assert augmented.estimate() == plain.estimate()
+
+
+def test_is_a_drop_in_particle_filter():
+    pf = AugmentedParticleFilter(demo_grid(origin=(10.0, -4.0)), n_particles=200, seed=1)
+    pf.max_range = MAX_RANGE
+    assert isinstance(pf, ParticleFilter)
+    pf.particles[:] = [1.4, 1.3, 0.0]
+    scan = simulate_scan(demo_grid(), (1.4, 1.3, 0.0), np.random.default_rng(0))
+    pf.predict((0.0, 0.0, 0.0))
+    pf.update(scan, ANGLES)
+    assert pf.estimate() == pytest.approx((11.4, -2.7, 0.0), abs=0.1)
+
+
+def test_mismatched_scan_arrays_raise_the_filters_own_error():
+    pf = localised_filter()
+    with pytest.raises(ValueError, match="matching 1D arrays"):
+        pf.update(np.full(5, 2.0), ANGLES)
+
+
+def test_same_seed_gives_the_same_run_and_another_seed_does_not():
+    a, b, c = localised_filter(seed=3), localised_filter(seed=3), localised_filter(seed=4)
+    for pf in (a, b, c):
+        kidnap_trace(pf, POSE_A, steps=30, seed=3)
+    np.testing.assert_array_equal(a.particles, b.particles)
+    assert not np.array_equal(a.particles, c.particles)
+
+
+def test_w_avg_is_taken_from_the_predicted_particles_before_the_update():
+    pf, grid, rng = localised_filter(), demo_grid(), np.random.default_rng(3)
+    pf.predict((0.0, 0.0, 0.0))
+    scan = simulate_scan(grid, START, rng)
+    expected = average_likelihood(*scan_log_likelihoods(pf, scan, ANGLES, MAX_RANGE))
+    pf.update(scan, ANGLES)
+    assert pf.last_w_avg == pytest.approx(expected, rel=1e-12)
+
+
+def test_inject_draws_the_same_particles_as_inject_random():
+    a, b = localised_filter(seed=6), localised_filter(seed=6)
+    assert a.inject_random(0.3) == b._inject(0.3) == 150
+    np.testing.assert_array_equal(a.particles, b.particles)
+    assert b._fresh.sum() == 150
+
+
+@pytest.mark.parametrize("exclude_injected", [True, False])
+def test_freshly_injected_particles_are_left_out_of_the_next_w_avg(exclude_injected):
+    pf = localised_filter(exclude_injected=exclude_injected)
+    grid, rng = demo_grid(), np.random.default_rng(4)
+    pf.update(simulate_scan(grid, START, rng), ANGLES)
+    pf._inject(0.2)  # as after a scan that triggered injection
+    pf.predict((0.0, 0.0, 0.0))
+    scan = simulate_scan(grid, START, rng)
+    loglik, n_beams = scan_log_likelihoods(pf, scan, ANGLES, MAX_RANGE)
+    without_guesses = average_likelihood(loglik[~pf._fresh], n_beams)
+    with_guesses = average_likelihood(loglik, n_beams)
+    pf.update(scan, ANGLES)
+    assert without_guesses > with_guesses  # the random guesses score worse
+    expected = without_guesses if exclude_injected else with_guesses
+    assert pf.last_w_avg == pytest.approx(expected, rel=1e-12)
+
+
+def test_a_scan_with_no_hits_leaves_the_injection_rule_alone():
+    pf = localised_filter()
+    pf.update(np.full(32, np.inf), ANGLES)
+    assert pf.last_w_avg is None and pf.rule.w_slow is None and pf.injected_total == 0
+
+
+def test_no_injection_while_the_robot_is_localised():
+    pf, rng, grid = localised_filter(), np.random.default_rng(7), demo_grid()
+    for _ in range(30):
+        pf.predict((0.0, 0.0, 0.0))
+        pf.update(simulate_scan(grid, START, rng), ANGLES)
+    assert pf.injection_steps == 0 and pf.injected_total == 0
+    assert np.hypot(*(np.asarray(pf.estimate())[:2] - START[:2])) < 0.1
+
+
+@pytest.mark.parametrize("kidnap_pose", [POSE_A, POSE_C])
+def test_recovers_from_a_kidnap_in_most_runs(kidnap_pose):
+    # Seeds 0-9 recover in 8/10 (pose A) and 9/10 (pose C) runs within 60
+    # observations; a few runs lock onto a wrong but similar-looking place.
+    recovered = 0
+    for seed in range(10):
+        pf = localised_filter(seed=seed)
+        observations = run_kidnap(pf, kidnap_pose, steps=KIDNAP_STEP + 60, seed=seed)
+        recovered += observations is not None
+        assert pf.injection_steps > 0
+    assert recovered >= 7
+
+
+def test_injection_stops_soon_after_recovery():
+    for seed in range(5):
+        pf = localised_filter(seed=seed)
+        accurate, injected = kidnap_trace(pf, POSE_A, steps=KIDNAP_STEP + 60, seed=seed)
+        end = recovery_step(accurate)
+        assert end is not None
+        assert sum(injected[end + 20:]) == 0  # w_fast is back near w_slow within 20 steps
+
+
+def test_plain_mcl_stays_lost_and_never_injects():
+    pf = localised_filter(random_injection=False)
+    assert run_kidnap(pf, POSE_A) is None
+    assert pf.injected_total == 0 and pf.injection_steps == 0
+
+
+def test_losing_every_particle_reinjects_them_all():
+    pf = localised_filter()
+    pf.particles[:] = [-10.0, -10.0, 0.0]
+    pf.update(simulate_scan(demo_grid(), START, np.random.default_rng(0)), ANGLES)
+    assert pf.injection_steps == 1 and pf.injected_total == 500
+    grid = demo_grid()
+    assert all(grid.is_free(grid.world_to_cell(x, y)) for x, y, _ in pf.particles)
+
+
+def test_losing_every_particle_without_injection_raises():
+    pf = localised_filter(random_injection=False)
+    pf.particles[:] = [-10.0, -10.0, 0.0]
+    with pytest.raises(ValueError, match="all hypotheses lost"):
+        pf.update(simulate_scan(demo_grid(), START, np.random.default_rng(0)), ANGLES)

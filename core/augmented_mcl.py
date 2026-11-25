@@ -6,9 +6,9 @@ every update. That lets a kidnapped robot recover, but it spends those
 particles on random guesses even when the robot is well localised, and it
 cannot inject more when the robot is clearly lost.
 
-This module keeps that filter, its sensor model and its interface, and changes
-only how many particles are injected after each update, following Augmented
-MCL (Thrun, Burgard and Fox, Probabilistic Robotics, 2005, Table 8.3):
+AugmentedParticleFilter keeps that filter, its sensor model and its interface,
+and changes only how many particles are injected after each update, following
+Augmented MCL (Thrun, Burgard and Fox, Probabilistic Robotics, 2005, Table 8.3):
 
     w_avg   = average measurement likelihood of the particles for this scan
     w_slow += alpha_slow * (w_avg - w_slow)      long-term average
@@ -27,21 +27,42 @@ Deliberate differences from Table 8.3:
   * p below min_probability counts as 0, because sensor noise alone moves
     w_fast a little. p is capped at max_fraction, so at least
     1 - max_fraction of the particles always come from the current belief,
-    even while the robot is lost.
+    even while the robot is lost. (If a scan rules out every particle, the
+    filter replaces all of them, as ParticleFilter does.)
   * As in ROS AMCL (pf.c), both averages start at the first w_avg instead of
     0, and a scan with w_avg = 0 (every particle ruled out) leaves them
     unchanged.
+  * Table 8.3 draws each new particle at random with probability p. Here
+    ceil(p * N) particles are replaced, a fixed number instead of a random one,
+    in the same way as ParticleFilter.inject_random.
+  * The particles injected after one scan are left out of w_avg for the next
+    scan. They are random guesses, so they score badly and would hold w_avg
+    down, which kept injection going for 30+ steps after the robot had
+    already recovered; without them it stops within about 15 steps.
+    exclude_injected=False gives the Table 8.3 behaviour for comparison.
+    ROS AMCL stops the tail by resetting both averages after every injection
+    instead; on the recovery-test map that also cut recovery from a kidnap,
+    so it is not used here.
+
+AugmentedParticleFilter has the same constructor and methods as
+ParticleFilter, so it is a drop-in replacement: predict(odom_delta),
+update(scan_ranges, scan_angles), estimate(). random_injection=False gives
+plain MCL with no injection, as in ParticleFilter. w_slow starts at the first
+scan's w_avg, so start the filter localised (for example, particles around the
+dock pose), or w_slow begins at a low value and takes a long time to reach the
+healthy level. In a kidnapping test the teleport is never given to the filter.
 
 Pure Python + numpy. No ROS imports.
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 import numpy as np
 
 from core.grid import FREE
-from core.particle_filter import GridParticleFilter
+from core.particle_filter import GridParticleFilter, ParticleFilter
 
 # The sensor model of GridParticleFilter.update: each beam that hit something
 # scores Z_RAND + Z_HIT * exp(-0.5 * (endpoint distance to nearest wall / SIGMA)^2).
@@ -123,3 +144,76 @@ class InjectionRule:
         self.w_fast = fast + cfg.alpha_fast * (w_avg - fast)
         share = max(0.0, 1.0 - self.w_fast / self.w_slow)
         return 0.0 if share < cfg.min_probability else min(share, cfg.max_fraction)
+
+
+class AugmentedParticleFilter(ParticleFilter):
+    """ParticleFilter whose random injection follows Augmented MCL.
+
+    After each update: last_w_avg, rule.w_slow, rule.w_fast,
+    last_injection_probability (the share of particles replaced, 0 when
+    localisation looks healthy), injected_total and injection_steps.
+    """
+
+    def __init__(self, grid, n_particles: int = 500, random_injection: bool = True, seed=None,
+                 config: InjectionConfig | None = None, exclude_injected: bool = True):
+        super().__init__(grid, n_particles, random_injection, seed)
+        self.rule = InjectionRule(config)
+        self.exclude_injected = exclude_injected
+        self.last_w_avg = None
+        self.last_injection_probability = 0.0
+        self.injected_total = 0
+        self.injection_steps = 0
+        self._fresh = np.zeros(len(self.weights), dtype=bool)  # injected after the last scan
+
+    def update(self, scan_ranges, scan_angles) -> None:
+        ranges = np.asarray(scan_ranges, float)
+        angles = np.asarray(scan_angles, float)
+        if angles.ndim != 1 or angles.shape != ranges.shape:  # same check and message
+            raise ValueError("angles and ranges must be matching 1D arrays")
+        if not self.max_range > 0:
+            raise ValueError("max_range must be positive")
+        limit = np.finfo(float).max if math.isinf(self.max_range) else self.max_range
+
+        # w_avg of the predicted particles, before this scan reweights them,
+        # leaving out the random guesses injected after the previous scan.
+        loglik, n_beams = scan_log_likelihoods(self, ranges, angles, limit)
+        fresh = self._fresh if self._fresh.shape == loglik.shape else np.zeros_like(loglik, bool)
+        if self.exclude_injected and fresh.any() and not fresh.all():
+            loglik = loglik[~fresh]
+        self.last_w_avg = average_likelihood(loglik, n_beams)
+
+        injected = 0
+        try:
+            GridParticleFilter.update(self, angles, ranges, limit)
+        except ValueError as error:
+            if not self.random_injection or not str(error).startswith("all hypotheses lost"):
+                raise
+            injected += self.inject_random(1.0)
+            GridParticleFilter.update(self, angles, ranges, limit)
+        pose = GridParticleFilter.estimate(self)
+        pose[:2] += self.origin
+        self._posterior_pose = tuple(map(float, pose))
+
+        share = self.rule.share(self.last_w_avg) if self.random_injection else 0.0
+        self.last_injection_probability = share
+        added = self._inject(share)
+        injected += added
+        self.injected_total += injected
+        self.injection_steps += int(injected > 0)
+
+    def _inject(self, fraction: float) -> int:
+        """Resample, then replace ceil(fraction * N) particles with random free poses.
+
+        The same steps and random draws as GridParticleFilter.inject_random
+        (fraction 0 just resamples), but it also remembers which particles
+        are new so the next scan can leave them out of w_avg.
+        """
+        self.resample()
+        self._fresh = np.zeros(len(self.weights), dtype=bool)
+        if fraction <= 0:
+            return 0
+        count = int(np.ceil(len(self.weights) * fraction))
+        indices = self.rng.choice(len(self.weights), count, replace=False)
+        self.particles[indices] = self._sample_free(count)
+        self._fresh[indices] = True
+        return count
