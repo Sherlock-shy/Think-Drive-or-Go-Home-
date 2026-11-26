@@ -19,6 +19,7 @@ from rclpy.qos import qos_profile_sensor_data
 from geometry_msgs.msg import Pose, PoseArray, PoseWithCovarianceStamped
 from nav_msgs.msg import OccupancyGrid, Odometry
 from sensor_msgs.msg import LaserScan
+from std_srvs.srv import Trigger
 
 from core.grid import OccupancyGrid as CoreGrid
 from core.particle_filter import ParticleFilter
@@ -41,6 +42,27 @@ class LocalizationNode(Node):
         self.create_subscription(OccupancyGrid, common.MAP, self.on_map, common.MAP_QOS)
         self.create_subscription(Odometry, common.ODOM, self.on_odom, 20)
         self.create_subscription(LaserScan, common.SCAN, self.on_scan, qos_profile_sensor_data)
+        self.reset_service = self.create_service(
+            Trigger, common.RESET_GLOBAL, self.on_reset_global
+        )
+
+    def on_reset_global(self, request, response):
+        if self.pf is None or not self.pf_ready:
+            response.success = False
+            response.message = "Particle filter is not ready."
+            return response
+
+        if self._try(self.pf.reset_global) is False:
+            response.success = False
+            response.message = "Global reset failed; see node logs."
+            return response
+
+        # Start a new odometry baseline after the reset.
+        self.last_odom = None
+        response.success = True
+        response.message = "Particles reset across free space."
+        return response
+
 
     def on_map(self, msg):
         try:
