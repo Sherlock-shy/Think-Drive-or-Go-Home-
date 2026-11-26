@@ -176,6 +176,19 @@ def test_matches_particle_filter_exactly_when_injection_is_off(max_range):
             pf.update(scan, ANGLES)
         np.testing.assert_array_equal(augmented.particles, plain.particles)
         assert augmented.estimate() == plain.estimate()
+        assert augmented.get_spread() == plain.get_spread()
+
+
+def test_spread_is_the_posterior_before_injection():
+    pf, grid, rng = localised_filter(), demo_grid(), np.random.default_rng(5)
+    for step in range(KIDNAP_STEP + 3):  # kidnapped, so particles are injected
+        truth = START if step < KIDNAP_STEP else np.asarray(POSE_A)
+        pf.predict((0.0, 0.0, 0.0))
+        pf.update(simulate_scan(grid, truth, rng), ANGLES)
+    assert pf.last_injection_probability > 0
+    spread = pf.get_spread()
+    assert spread != pf._compute_spread()  # what the injected particles would give
+    assert spread == pf.get_spread()  # stays the same until the next predict
 
 
 def test_is_a_drop_in_particle_filter():

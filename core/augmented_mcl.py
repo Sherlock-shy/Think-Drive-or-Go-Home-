@@ -193,6 +193,7 @@ class AugmentedParticleFilter(ParticleFilter):
         pose = GridParticleFilter.estimate(self)
         pose[:2] += self.origin
         self._posterior_pose = tuple(map(float, pose))
+        self._posterior_spread = self._compute_spread()  # before injection, as ParticleFilter
 
         share = self.rule.share(self.last_w_avg) if self.random_injection else 0.0
         self.last_injection_probability = share
