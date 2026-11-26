@@ -114,6 +114,7 @@ class ParticleFilter(GridParticleFilter):
         self.injection_fraction = 0.05
         self._posterior_pose = None
         self._posterior_spread = None
+        self._posterior_covariance = None
 
     def predict(self, odom_delta) -> None:
         delta = np.asarray(odom_delta, dtype=float)
@@ -122,6 +123,7 @@ class ParticleFilter(GridParticleFilter):
         super().predict(*delta)
         self._posterior_pose = None
         self._posterior_spread = None
+        self._posterior_covariance = None
 
     def update(self, scan_ranges, scan_angles) -> None:
         if not (self.max_range > 0) or not 0 <= self.injection_fraction <= 1:
@@ -139,6 +141,7 @@ class ParticleFilter(GridParticleFilter):
         pose[:2] += self.origin
         self._posterior_pose = tuple(map(float, pose))
         self._posterior_spread = self._compute_spread()
+        self._posterior_covariance = self._compute_pose_covariance()
         if self.random_injection and self.injection_fraction > 0:
             self.inject_random(self.injection_fraction)
         else:
@@ -236,6 +239,7 @@ class ParticleFilter(GridParticleFilter):
         self.weights = weights
         self._posterior_pose = None
         self._posterior_spread = None
+        self._posterior_covariance = None
 
     def reset_global(self) -> None:
         """Reset to free-space samples without using the robot's true pose."""
@@ -244,6 +248,7 @@ class ParticleFilter(GridParticleFilter):
         self.weights = np.full(count, 1.0 / count)
         self._posterior_pose = None
         self._posterior_spread = None
+        self._posterior_covariance = None
     def _compute_spread(self):
         """Weighted position and circular heading standard deviations."""
         weights = self.weights / self.weights.sum()
@@ -276,3 +281,58 @@ class ParticleFilter(GridParticleFilter):
         if self._posterior_spread is not None:
             return self._posterior_spread
         return self._compute_spread()
+
+    def _compute_pose_covariance(self):
+        """Weighted pose-error second moment about the reported estimate.
+
+        Coordinates are x, y, yaw in metres/radians. Yaw errors are wrapped.
+        This is an estimate-centred uncertainty approximation, not covariance
+        about the particle mean.
+        """
+        particles = self.get_particles_world()
+        weights = np.asarray(self.weights, dtype=float)
+
+        if (
+            weights.shape != (len(particles),)
+            or not np.all(np.isfinite(weights))
+            or np.any(weights < 0)
+        ):
+            raise ValueError("invalid particle weights for covariance")
+
+        active = weights > 0
+        if not np.any(active):
+            raise ValueError("covariance requires positive particle weight")
+
+        particles = particles[active]
+        weights = weights[active]
+        total = weights.sum()
+        if not np.isfinite(total) or total <= 0:
+            raise ValueError("invalid total particle weight")
+        weights = weights / total
+
+        estimate = np.asarray(self.estimate(), dtype=float)
+        if (
+            estimate.shape != (3,)
+            or not np.all(np.isfinite(estimate))
+            or not np.all(np.isfinite(particles))
+        ):
+            raise ValueError("covariance requires finite particle poses")
+
+        errors = particles - estimate
+        errors[:, 2] = np.arctan2(
+            np.sin(errors[:, 2]), np.cos(errors[:, 2])
+        )
+        covariance = (errors * weights[:, None]).T @ errors
+        if not np.all(np.isfinite(covariance)):
+            raise ValueError("non-finite pose covariance")
+
+        return 0.5 * (covariance + covariance.T)
+
+    def get_pose_covariance(self):
+        """Return an independent 3x3 x/y/yaw uncertainty matrix.
+
+        After update, return the posterior before resampling/random injection.
+        """
+        if self._posterior_covariance is not None:
+            return self._posterior_covariance.copy()
+        return self._compute_pose_covariance()

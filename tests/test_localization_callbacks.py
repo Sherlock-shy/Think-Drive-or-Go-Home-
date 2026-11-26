@@ -239,3 +239,27 @@ def test_failed_global_reset_preserves_odometry_baseline(node):
     assert node.last_odom == (1.0, 2.0, 0.0)
     assert node.pf_ready
     node.get_logger().warning.assert_called_once()
+
+def test_scan_publishes_planar_covariance_in_correct_ros_axes(node):
+    pf = initialize(node)
+    expected = np.array([
+        [0.4, 0.1, 0.02],
+        [0.1, 0.3, 0.01],
+        [0.02, 0.01, 0.05],
+    ])
+    pf.get_pose_covariance = Mock(return_value=expected.copy())
+
+    node.on_scan(scan_message())
+
+    node.pose_pub.publish.assert_called_once()
+    output = node.pose_pub.publish.call_args.args[0]
+    actual = np.asarray(output.pose.covariance).reshape(6, 6)
+
+    planar_axes = [0, 1, 5]
+    np.testing.assert_allclose(
+        actual[np.ix_(planar_axes, planar_axes)], expected
+    )
+    fixed_axes = [2, 3, 4]
+    np.testing.assert_allclose(actual[fixed_axes, :], 0.0)
+    np.testing.assert_allclose(actual[:, fixed_axes], 0.0)
+    pf.get_pose_covariance.assert_called_once_with()

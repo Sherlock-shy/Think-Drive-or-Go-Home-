@@ -53,3 +53,20 @@ Frames: `map` (SLAM, origin = spawn pose = **dock**), `odom`, `base_footprint`.
 1. **`llm_score_ambiguity`** has no ROS source yet. `mission_node` sends 0.5. It needs a per-frontier score, from the LLM or a heuristic, and the same definition as `sim2d`.
 2. **Observation scaling** (`max_frontiers`, `max_llm_latency_s`, `max_query_gap_s`, `map_area_m2`) lives in `tdgh.yaml` and must match the values the agent was trained with.
 3. **Object detection.** Nothing publishes `/tdgh/object_found` yet. Options: a Gazebo ground-truth distance check, or a camera detector.
+
+
+## Particle filter reset and pose uncertainty
+
+`/tdgh/reset_global` uses `std_srvs/srv/Trigger`. It redistributes particles over free space in the current accepted map, clears posterior caches, and resets the odometry baseline. It does not move the robot or use its ground-truth pose. The response reports failure if the filter is unavailable or the reset operation fails.
+
+`ParticleFilter.get_pose_covariance()` returns an independent 3×3 matrix for x, y, and yaw. It is the weighted second moment of particle errors about the reported highest-weight pose, with wrapped yaw errors. It is an estimate-centred uncertainty approximation, not covariance about the particle mean, and does not fully describe a multimodal posterior.
+
+After a scan update, the matrix is cached before resampling or random injection. Prediction, global reset, and accepted map changes invalidate it. Identical maps and rejected map changes retain it.
+
+`localization_node` places this matrix, including cross terms, into the x/y/yaw rows and columns of `/tdgh/pf_pose`. The remaining z/roll/pitch entries are zero under the planar-model assumption.
+
+`get_spread()` retains its existing circular-standard-deviation definition. Opposite headings may produce infinite circular spread while the wrapped pose-error matrix remains finite.
+
+Particles are published through `get_particles_world()` in the map frame. Internal particle coordinates remain map-local.
+
+Host-side tests cover these behaviours. Augmented-filter compatibility, ROS service registration, generated messages, and Gazebo integration require separate validation.

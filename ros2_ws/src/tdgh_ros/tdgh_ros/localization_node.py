@@ -121,10 +121,17 @@ class LocalizationNode(Node):
         est = self._try(self.pf.estimate)
         if est is None or est is False:
             return
+        covariance = self._try(self.pf.get_pose_covariance)
+        if covariance is False or covariance is None:
+            return
         out = PoseWithCovarianceStamped()
         out.header.stamp, out.header.frame_id = msg.header.stamp, common.MAP_FRAME
         out.pose.pose.position.x, out.pose.pose.position.y = float(est[0]), float(est[1])
         out.pose.pose.orientation = common.quat_from_yaw(float(est[2]))
+        covariance_6d = np.zeros((6, 6), dtype=float)
+        planar_axes = [0, 1, 5]
+        covariance_6d[np.ix_(planar_axes, planar_axes)] = covariance
+        out.pose.covariance = covariance_6d.ravel().tolist()
         self.pose_pub.publish(out)
         particles = self._try(self.pf.get_particles_world)  # (N, 3) in world coordinates
         if np.ndim(particles) == 2:  # False means the call failed
@@ -145,7 +152,10 @@ class LocalizationNode(Node):
             self.get_logger().warning("particle filter not implemented yet, publishing odom pose instead")
             return False
         except Exception as exc:  # e.g. ValueError: skip this call, keep the node alive
-            self.get_logger().warning(f"{fn.__name__} failed: {exc!r}", throttle_duration_sec=5.0)
+            self.get_logger().warning(
+                f"{getattr(fn, '__name__', type(fn).__name__)} failed: {exc!r}",
+                throttle_duration_sec=5.0,
+            )
             return False
 
     def publish_placeholder(self, odom: Odometry):
