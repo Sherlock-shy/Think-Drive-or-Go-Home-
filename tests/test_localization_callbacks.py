@@ -199,3 +199,43 @@ def test_invalid_scan_range_is_rejected_before_update(node, max_range):
     node.pose_pub.publish.assert_not_called()
     node.particles_pub.publish.assert_not_called()
     assert node.pf_ready
+def test_global_reset_rejects_uninitialized_filter(node):
+    response = NS(success=True, message="")
+
+    result = node.on_reset_global(NS(), response)
+
+    assert result is response
+    assert not response.success
+    assert response.message
+    assert node.pf is None
+
+
+def test_global_reset_calls_filter_and_clears_odometry(node):
+    pf = initialize(node)
+    pf.reset_global = Mock(wraps=pf.reset_global)
+    node.last_odom = (1.0, 2.0, 0.0)
+    response = NS(success=False, message="")
+
+    result = node.on_reset_global(NS(), response)
+
+    assert result is response
+    assert response.success
+    pf.reset_global.assert_called_once_with()
+    assert node.last_odom is None
+    np.testing.assert_allclose(
+        pf.weights, np.full(len(pf.weights), 1.0 / len(pf.weights))
+    )
+
+
+def test_failed_global_reset_preserves_odometry_baseline(node):
+    pf = initialize(node)
+    pf.reset_global = Mock(side_effect=ValueError("reset rejected"))
+    node.last_odom = (1.0, 2.0, 0.0)
+    response = NS(success=True, message="")
+
+    node.on_reset_global(NS(), response)
+
+    assert not response.success
+    assert node.last_odom == (1.0, 2.0, 0.0)
+    assert node.pf_ready
+    node.get_logger().warning.assert_called_once()
