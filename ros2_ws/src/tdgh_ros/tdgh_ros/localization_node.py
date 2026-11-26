@@ -108,10 +108,17 @@ class LocalizationNode(Node):
         est = self._try(self.pf.estimate)
         if est is None or est is False:
             return
+        covariance = self._try(self.pf.get_pose_covariance)
+        if covariance is False or covariance is None:
+            return
         out = PoseWithCovarianceStamped()
         out.header.stamp, out.header.frame_id = msg.header.stamp, common.MAP_FRAME
         out.pose.pose.position.x, out.pose.pose.position.y = float(est[0]), float(est[1])
         out.pose.pose.orientation = common.quat_from_yaw(float(est[2]))
+        covariance_6d = np.zeros((6, 6), dtype=float)
+        planar_axes = [0, 1, 5]
+        covariance_6d[np.ix_(planar_axes, planar_axes)] = covariance
+        out.pose.covariance = covariance_6d.ravel().tolist()
         self.pose_pub.publish(out)
         particles = self.pf.get_particles_world()
         if particles is not None:

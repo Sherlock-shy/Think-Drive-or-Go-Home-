@@ -76,3 +76,19 @@ When no candidate is available, the mission node:
 This changes the `FrontierArray` message definition and the meaning of its target coordinates. Rebuild `tdgh_interfaces` and `tdgh_ros`, and restart all communicating nodes together.
 
 Validation so far is host-side logic testing. ROS message generation, middleware communication, target visibility, and Gazebo/Nav2 execution remain to be validated.
+
+## Particle filter reset and pose uncertainty
+
+`/tdgh/reset_global` uses `std_srvs/srv/Trigger`. It redistributes particles over free space in the current accepted map, clears posterior caches, and resets the odometry baseline. It does not move the robot or use its ground-truth pose. The response reports failure if the filter is unavailable or the reset operation fails.
+
+`ParticleFilter.get_pose_covariance()` returns an independent 3×3 matrix for x, y, and yaw. It is the weighted second moment of particle errors about the reported highest-weight pose, with wrapped yaw errors. It is an estimate-centred uncertainty approximation, not covariance about the particle mean, and does not fully describe a multimodal posterior.
+
+After a scan update, the matrix is cached before resampling or random injection. Prediction, global reset, and accepted map changes invalidate it. Identical maps and rejected map changes retain it.
+
+`localization_node` places this matrix, including cross terms, into the x/y/yaw rows and columns of `/tdgh/pf_pose`. The remaining z/roll/pitch entries are zero under the planar-model assumption.
+
+`get_spread()` retains its existing circular-standard-deviation definition. Opposite headings may produce infinite circular spread while the wrapped pose-error matrix remains finite.
+
+Particles are published through `get_particles_world()` in the map frame. Internal particle coordinates remain map-local.
+
+Host-side tests cover these behaviours. Augmented-filter compatibility, ROS service registration, generated messages, and Gazebo integration require separate validation.

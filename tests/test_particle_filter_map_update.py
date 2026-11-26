@@ -102,6 +102,8 @@ def test_identical_map_keeps_cache_but_changed_map_clears_it():
     pf.update([], [])
     cached_pose = pf._posterior_pose
     cached_spread = pf._posterior_spread
+    cached_covariance = pf._posterior_covariance
+    covariance_before = pf.get_pose_covariance()
     particles_before = pf.particles.copy()
     weights_before = pf.weights.copy()
 
@@ -109,6 +111,10 @@ def test_identical_map_keeps_cache_but_changed_map_clears_it():
 
     assert pf._posterior_pose is cached_pose
     assert pf._posterior_spread is cached_spread
+    assert pf._posterior_covariance is cached_covariance
+    np.testing.assert_array_equal(
+        pf.get_pose_covariance(), covariance_before
+    )
     np.testing.assert_array_equal(pf.particles, particles_before)
     np.testing.assert_array_equal(pf.weights, weights_before)
 
@@ -118,6 +124,7 @@ def test_identical_map_keeps_cache_but_changed_map_clears_it():
 
     assert pf._posterior_pose is None
     assert pf._posterior_spread is None
+    assert pf._posterior_covariance is None
 
 
 @pytest.mark.parametrize("case", ["no_walls", "no_free", "no_survivors"])
@@ -125,6 +132,8 @@ def test_rejected_map_preserves_entire_filter_state(case):
     pf = make_filter()
     pf._posterior_pose = pf.estimate()
     pf._posterior_spread = pf.get_spread()
+    pf._posterior_covariance = pf.get_pose_covariance()
+    cached_covariance = pf._posterior_covariance
     before = copy.deepcopy(pf.__dict__)
     original_grid = pf.occupancy_grid
 
@@ -147,6 +156,10 @@ def test_rejected_map_preserves_entire_filter_state(case):
     assert pf.resolution == before["resolution"]
     assert pf._posterior_pose == before["_posterior_pose"]
     assert pf._posterior_spread == before["_posterior_spread"]
+    assert pf._posterior_covariance is cached_covariance
+    np.testing.assert_array_equal(
+        pf.get_pose_covariance(), before["_posterior_covariance"]
+    )
     assert pf.rng.bit_generator.state == before["rng"].bit_generator.state
 def test_world_particles_output_is_an_independent_copy():
     pf = make_filter()
