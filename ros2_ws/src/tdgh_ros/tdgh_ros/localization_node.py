@@ -43,12 +43,19 @@ class LocalizationNode(Node):
         self.create_subscription(LaserScan, common.SCAN, self.on_scan, qos_profile_sensor_data)
 
     def on_map(self, msg):
-        data, res, origin = common.grid_from_msg(msg)
-        grid = CoreGrid(data, res, origin)
-        if self.pf is None:
-            self.pf = ParticleFilter(grid, self.n_particles, self.random_injection)
-        else:
-            self.pf.grid = grid  # SLAM map grows; keep particles
+        try:
+            data, res, origin = common.grid_from_msg(msg)
+            grid = CoreGrid(data, res, origin)
+            if self.pf is None:
+                self.pf = ParticleFilter(
+                    grid, self.n_particles, self.random_injection
+                )
+                # Do not apply odometry from before filter initialization.
+                self.last_odom = None
+            else:
+                self.pf.set_map(grid)
+        except ValueError as error:
+            self.get_logger().warning(f"Map update skipped: {error}")
 
     def on_odom(self, msg: Odometry):
         p = msg.pose.pose
@@ -68,6 +75,10 @@ class LocalizationNode(Node):
     def on_scan(self, msg: LaserScan):
         if self.pf is None or not self.pf_ready:
             return
+        if not math.isfinite(msg.range_max) or msg.range_max <= 0:
+            self.get_logger().warning("Scan skipped: invalid range_max")
+            return
+        self.pf.max_range = float(msg.range_max)
         ranges = np.asarray(msg.ranges, dtype=np.float32)
         angles = msg.angle_min + np.arange(ranges.size, dtype=np.float32) * msg.angle_increment
         if self._try(self.pf.update, ranges, angles) is False:
@@ -80,7 +91,7 @@ class LocalizationNode(Node):
         out.pose.pose.position.x, out.pose.pose.position.y = float(est[0]), float(est[1])
         out.pose.pose.orientation = common.quat_from_yaw(float(est[2]))
         self.pose_pub.publish(out)
-        particles = getattr(self.pf, "particles", None)  # optional: (N, 3) array
+        particles = self.pf.get_particles_world()
         if particles is not None:
             pa = PoseArray(header=out.header)
             for x, y, t in np.asarray(particles)[:, :3]:
@@ -92,11 +103,19 @@ class LocalizationNode(Node):
 
     def _try(self, fn, *args):
         try:
-            r = fn(*args)
-            return True if r is None else r
+            result = fn(*args)
+            return True if result is None else result
+        except ValueError as error:
+            self.get_logger().warning(
+                f"Particle filter operation skipped: {error}"
+            )
+            return False
         except NotImplementedError:
             self.pf_ready = False
-            self.get_logger().warning("particle filter not implemented yet, publishing odom pose instead")
+            self.get_logger().warning(
+                "particle filter not implemented yet, "
+                "publishing odom pose instead"
+            )
             return False
 
     def publish_placeholder(self, odom: Odometry):
