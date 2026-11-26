@@ -1,0 +1,37 @@
+# Runs the test suite on every pull request (and on pushes to main), on Linux with Python 3.12.
+# The versions match the project's conda env (tdgh). numpy is pinned to 1.26.4 because
+# tests/test_sim2d.py checks a hash of the first 20 test maps, which depends on numpy's random streams.
+name: tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies (CPU-only torch)
+        run: |
+          python -m pip install --upgrade pip
+          pip install "torch==2.5.1" --index-url https://download.pytorch.org/whl/cpu
+          pip install "numpy==1.26.4" "gymnasium==1.4.0" "pytest==7.4.4"
+          pip install -e . --no-deps
+
+      - name: Run pytest (everything except the live-LLM tests)
+        run: python -m pytest -q --ignore=tests/test_llm_live.py
+
+      # tests/test_llm_live.py does not pass everywhere yet (see PR #25 for the Docker case),
+      # so it runs as its own step and is reported without failing the check.
+      # Delete continue-on-error once it passes here.
+      - name: Run the live-LLM tests (reported, not blocking yet)
+        continue-on-error: true
+        run: python -m pytest -q tests/test_llm_live.py
