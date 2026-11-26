@@ -60,6 +60,38 @@ def test_each_llm_call_has_a_fixed_energy_cost():
     assert battery.remaining_wh == pytest.approx(0.95)
 
 
+def test_llm_call_uses_the_measured_energy_when_given():
+    battery = Battery(params())
+
+    assert battery.drain_llm_call(0.012) is None
+    assert battery.remaining_wh == pytest.approx(0.988)
+
+
+def test_llm_call_without_a_measurement_uses_the_configured_cost():
+    battery = Battery(params())
+
+    battery.drain_llm_call(None)
+    assert battery.remaining_wh == pytest.approx(0.95)
+
+
+def test_measured_llm_call_of_zero_energy_costs_nothing():
+    # The ranker reports 0 Wh when no query is sent (fewer than two frontiers).
+    battery = Battery(params())
+
+    battery.drain_llm_call(0.0)
+    assert battery.remaining_wh == pytest.approx(1.0)
+
+
+@pytest.mark.parametrize("wh", [-0.01, float("nan"), float("inf")])
+def test_invalid_measured_llm_energy_does_not_change_charge(wh):
+    battery = Battery(params())
+
+    with pytest.raises(ValueError):
+        battery.drain_llm_call(wh)
+
+    assert battery.remaining_wh == pytest.approx(1.0)
+
+
 def test_energy_for_distance_does_not_drain_battery():
     battery = Battery(params())
 

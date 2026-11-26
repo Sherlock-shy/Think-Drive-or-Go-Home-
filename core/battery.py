@@ -74,9 +74,18 @@ class Battery:
         self._validate_quantity("seconds", seconds)
         self._drain(self.p.idle_w * seconds / 3600.0)
 
-    def drain_llm_call(self) -> None:
-        """Use the fixed energy cost of one LLM call."""
-        self._drain(self.p.llm_call_wh)
+    def drain_llm_call(self, wh: float | None = None) -> None:
+        """Use the energy of one LLM call.
+
+        ``wh`` is the energy the call actually used, as measured by the ranker
+        (``LLMAnswer.energy_wh``). Without a measurement, the configured
+        ``llm_call_wh`` is used.
+        """
+        if wh is None:
+            self._drain(self.p.llm_call_wh)
+            return
+        self._validate_quantity("wh", wh)
+        self._drain(wh)
 
     def energy_for_distance(self, metres: float) -> float:
         """Return the driving energy for ``metres`` without draining it."""
