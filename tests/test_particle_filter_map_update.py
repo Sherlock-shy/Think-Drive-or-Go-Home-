@@ -148,3 +148,34 @@ def test_rejected_map_preserves_entire_filter_state(case):
     assert pf._posterior_pose == before["_posterior_pose"]
     assert pf._posterior_spread == before["_posterior_spread"]
     assert pf.rng.bit_generator.state == before["rng"].bit_generator.state
+def test_world_particles_output_is_an_independent_copy():
+    pf = make_filter()
+    local_before = pf.particles.copy()
+    weights_before = pf.weights.copy()
+
+    world = pf.get_particles_world()
+
+    np.testing.assert_allclose(
+        world,
+        [
+            [12.5, -2.5, 0.0],
+            [13.5, -1.5, 0.5],
+            [14.5, -0.5, -0.5],
+        ],
+    )
+    assert not np.shares_memory(world, pf.particles)
+
+    world[:] = 999.0
+    np.testing.assert_array_equal(pf.particles, local_before)
+    np.testing.assert_array_equal(pf.weights, weights_before)
+
+
+def test_world_particles_output_survives_map_origin_change():
+    pf = make_filter()
+    world_before = pf.get_particles_world()
+
+    pf.set_map(make_map(size=12, origin=(8.0, -7.0)))
+
+    np.testing.assert_allclose(
+        pf.get_particles_world(), world_before
+    )

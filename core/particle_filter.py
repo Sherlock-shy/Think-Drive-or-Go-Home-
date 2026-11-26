@@ -151,6 +151,12 @@ class ParticleFilter(GridParticleFilter):
         pose[:2] += self.origin
         return tuple(map(float, pose))
 
+    def get_particles_world(self):
+        """Return an independent (N, 3) array in world metres/radians."""
+        particles = self.particles.copy()
+        particles[:, :2] += self.origin
+        return particles
+
     def set_map(self, grid) -> None:
         """Update an axis-aligned map while preserving world particle poses.
 
