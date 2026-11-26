@@ -62,6 +62,7 @@ class LocalizationNode(Node):
     def _build_filter(self, grid):
         try:
             self.pf = ParticleFilter(grid, self.n_particles, self.random_injection)
+            self.last_odom = None
         except Exception as exc:  # e.g. the first map has no free cells yet: retry on the next map
             self.get_logger().warning(f"cannot build the particle filter yet: {exc!r}",
                                       throttle_duration_sec=5.0)
@@ -84,6 +85,13 @@ class LocalizationNode(Node):
     def on_scan(self, msg: LaserScan):
         if self.pf is None or not self.pf_ready:
             return
+
+        if not math.isfinite(msg.range_max) or msg.range_max <= 0:
+            self.get_logger().warning("Scan skipped: invalid range_max")
+            return
+
+        self.pf.max_range = float(msg.range_max)
+
         ranges = np.asarray(msg.ranges, dtype=np.float32)
         angles = msg.angle_min + np.arange(ranges.size, dtype=np.float32) * msg.angle_increment
         if self._try(self.pf.update, ranges, angles) is False:
