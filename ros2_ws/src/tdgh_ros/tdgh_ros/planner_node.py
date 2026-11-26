@@ -8,6 +8,7 @@ map frame; its length is what battery_node and mission_node use as the
 travel distance. mission_node can also execute it via Nav2's FollowPath
 (use_custom_planner:=true), so the A* path is what the robot drives.
 """
+import math
 import rclpy
 from rclpy.node import Node
 from geometry_msgs.msg import PoseStamped
@@ -23,6 +24,11 @@ from tdgh_ros import common, fallbacks
 class PlannerNode(Node):
     def __init__(self):
         super().__init__("planner_node")
+        self.clearance_m = float(
+            self.declare_parameter("clearance_m", 0.20).value
+        )
+        if not math.isfinite(self.clearance_m) or self.clearance_m <= 0:
+            raise ValueError("clearance_m must be positive and finite")
         self.grid = None  # (data, res, origin)
         self.tf_buffer = Buffer()
         TransformListener(self.tf_buffer, self)
@@ -38,7 +44,12 @@ class PlannerNode(Node):
         data, res, origin = self.grid
         s = fallbacks.world_to_cell(*start_xy, res, origin)
         g = fallbacks.world_to_cell(*goal_xy, res, origin)
-        cells = astar(CoreGrid(data, res, origin), s, g)
+        cells = astar(
+            CoreGrid(data, res, origin),
+            s,
+            g,
+            clearance_m=self.clearance_m,
+        )
         return None if cells is None else [fallbacks.cell_to_world(c, res, origin) for c in cells]
 
     @staticmethod

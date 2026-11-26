@@ -4,8 +4,7 @@ import numpy as np
 import pytest
 
 from core.grid import OccupancyGrid
-from core.planner import astar, path_length
-
+from core.planner import astar, inflated_grid, path_length
 
 def test_open_grid_shortest_path():
     grid = OccupancyGrid(np.zeros((4, 5), dtype=int), resolution=0.25)
@@ -79,3 +78,98 @@ def test_path_length_for_missing_and_empty_paths():
 def test_path_length_rejects_invalid_resolution(resolution):
     with pytest.raises(ValueError):
         path_length([(0, 0), (0, 1)], resolution)
+
+def test_inflation_preserves_original_map():
+    data = np.zeros((15, 15), dtype=int)
+    data[7, 7] = 100
+    grid = OccupancyGrid(data, resolution=0.1)
+    before = grid.data.copy()
+
+    result = inflated_grid(grid, 0.2)
+
+    np.testing.assert_array_equal(grid.data, before)
+    assert not np.shares_memory(result, grid.data)
+    assert result[7, 5] == 100
+    assert result[7, 4] == 0
+
+
+@pytest.mark.parametrize("blocked_value", [100, -1])
+def test_inflation_blocks_wall_and_unknown_neighbours(blocked_value):
+    data = np.zeros((15, 15), dtype=int)
+    data[7, 7] = blocked_value
+    grid = OccupancyGrid(data, resolution=0.1)
+
+    result = inflated_grid(grid, 0.2)
+
+    assert result[7, 7] == 100
+    assert result[7, 6] == 100
+    assert result[6, 6] == 100
+
+
+def test_clearance_rejects_narrow_corridor():
+    data = np.full((15, 15), 100, dtype=int)
+    data[:, 6:9] = 0
+    grid = OccupancyGrid(data, resolution=0.1)
+
+    assert astar(grid, (3, 7), (11, 7)) is not None
+    assert astar(
+        grid, (3, 7), (11, 7), clearance_m=0.2
+    ) is None
+
+
+def test_clearance_allows_wide_corridor():
+    data = np.full((15, 15), 100, dtype=int)
+    data[:, 4:11] = 0
+    grid = OccupancyGrid(data, resolution=0.1)
+
+    path = astar(grid, (3, 7), (11, 7), clearance_m=0.2)
+
+    assert path is not None
+    assert path[0] == (3, 7)
+    assert path[-1] == (11, 7)
+    assert all(6 <= col <= 8 for row, col in path)
+
+
+def test_clearance_routes_away_from_wall():
+    data = np.zeros((21, 21), dtype=int)
+    data[6:15, 10] = 100
+    grid = OccupancyGrid(data, resolution=0.1)
+
+    path = astar(grid, (10, 4), (10, 16), clearance_m=0.2)
+
+    assert path is not None
+    for row, col in path:
+        assert 2 <= row < 19
+        assert 2 <= col < 19
+        for wall_row in range(6, 15):
+            assert max(abs(row - wall_row), abs(col - 10)) > 2
+
+
+def test_clearance_rejects_map_edge_endpoint():
+    grid = OccupancyGrid(np.zeros((15, 15), dtype=int), resolution=0.1)
+
+    assert astar(grid, (0, 7), (7, 7)) is not None
+    assert astar(
+        grid, (0, 7), (7, 7), clearance_m=0.2
+    ) is None
+
+
+@pytest.mark.parametrize("resolution", [0.05, 0.1])
+def test_clearance_uses_metres(resolution):
+    data = np.zeros((41, 41), dtype=int)
+    data[20, 20] = 100
+    grid = OccupancyGrid(data, resolution=resolution)
+    radius = int(np.ceil(0.2 / resolution))
+
+    result = inflated_grid(grid, 0.2)
+
+    assert result[20, 20 + radius] == 100
+    assert result[20, 21 + radius] == 0
+
+
+@pytest.mark.parametrize("clearance", [-0.1, float("nan"), float("inf")])
+def test_clearance_rejects_invalid_values(clearance):
+    grid = OccupancyGrid(np.zeros((15, 15), dtype=int), resolution=0.1)
+
+    with pytest.raises(ValueError):
+        astar(grid, (3, 3), (10, 10), clearance_m=clearance)
