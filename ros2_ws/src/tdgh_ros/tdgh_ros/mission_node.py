@@ -66,6 +66,15 @@ class MissionNode(Node):
         self.shield_margin_wh = dp("shield_margin_wh", 1.0).value
         self.shield_min_obstacle_m = dp("shield_min_obstacle_m", 0.12).value
         self.autostart = dp("autostart", True).value
+        self.frontier_wait_timeout_s = float(
+            dp("frontier_wait_timeout_s", 30.0).value
+        )
+        if (
+            not math.isfinite(self.frontier_wait_timeout_s)
+            or self.frontier_wait_timeout_s <= 0
+        ):
+            raise ValueError("frontier_wait_timeout_s must be positive and finite")
+        self._frontier_wait_started = None
 
         self.shield = SafetyShield(self.shield_margin_wh, self.shield_min_obstacle_m)
         self.shield_impl = common.CoreOrFallback(
@@ -162,11 +171,42 @@ class MissionNode(Node):
             if self.object_found:
                 return self.go_home(Outcome.SUCCESS)
             if not self.candidate_frontiers():
-                self.get_logger().info("no frontiers left: returning to dock")
-                return self.go_home(Outcome.HOME_NO_OBJECT)
+                return self.handle_no_frontier_candidates()
+            self._frontier_wait_started = None
             self.start_decision()
 
     # ------------------------------------------------------------ observation
+    def handle_no_frontier_candidates(self):
+        detection = self.frontiers
+        valid = (
+            detection is not None
+            and getattr(detection, "detection_valid", False)
+        )
+
+        if valid and detection.raw_frontier_count == 0:
+            self._frontier_wait_started = None
+            self.get_logger().info(
+                "No frontier groups meet the detection threshold; "
+                "returning to dock."
+            )
+            return self.go_home(Outcome.HOME_NO_OBJECT)
+
+        now = time.monotonic()
+        if self._frontier_wait_started is None:
+            self._frontier_wait_started = now
+            self.get_logger().warning(
+                "No usable frontier target. Waiting for map/target updates; "
+                "exploration is not marked complete."
+            )
+            return
+
+        if now - self._frontier_wait_started >= self.frontier_wait_timeout_s:
+            self.get_logger().warning(
+                "Timed out waiting for a usable frontier target; "
+                "attempting return to dock with TIMEOUT outcome."
+            )
+            return self.go_home(Outcome.TIMEOUT)
+
     def candidate_frontiers(self):
         """Frontiers not blacklisted, nearest first (= the planner's preference order)."""
         if self.frontiers is None:

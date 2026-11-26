@@ -8,7 +8,7 @@ from nav_msgs.msg import OccupancyGrid
 from geometry_msgs.msg import Point
 from visualization_msgs.msg import Marker, MarkerArray
 
-from core.frontier import detect_frontiers
+from core.frontier import detect_navigation_frontiers, frontier_groups
 from core.grid import OccupancyGrid as CoreGrid
 from tdgh_interfaces.msg import Frontier as FrontierMsg, FrontierArray
 from tdgh_ros import common, fallbacks
@@ -18,10 +18,18 @@ class FrontierNode(Node):
     def __init__(self):
         super().__init__("frontier_node")
         self.min_size = self.declare_parameter("min_size", 3).value
-        self.detect = common.CoreOrFallback(
-            self.get_logger(), "detect_frontiers",
-            lambda grid: detect_frontiers(grid, self.min_size),
-            lambda grid: fallbacks.detect_frontiers(grid.data, self.min_size))
+        self.clearance_m = float(
+            self.declare_parameter("clearance_m", 0.2).value
+        )
+        self.max_standoff_m = float(
+            self.declare_parameter("max_standoff_m", 0.6).value
+        )
+        self.detect = lambda grid: detect_navigation_frontiers(
+            grid,
+            self.min_size,
+            clearance_m=self.clearance_m,
+            max_standoff_m=self.max_standoff_m,
+        )
         self.pub = self.create_publisher(FrontierArray, common.FRONTIERS, 10)
         self.markers = self.create_publisher(MarkerArray, common.FRONTIER_MARKERS, 10)
         self.create_subscription(OccupancyGrid, common.MAP, self.on_map, common.MAP_QOS)
@@ -32,6 +40,10 @@ class FrontierNode(Node):
 
         out = FrontierArray()
         out.header = msg.header
+        out.raw_frontier_count = len(
+            frontier_groups(data, self.min_size)
+        )
+        out.detection_valid = True
         for f in frontiers:
             x, y = fallbacks.cell_to_world(f.centroid, res, origin)
             out.frontiers.append(FrontierMsg(

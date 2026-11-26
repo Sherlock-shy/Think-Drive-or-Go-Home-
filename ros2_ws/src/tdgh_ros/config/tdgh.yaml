@@ -8,6 +8,12 @@
 frontier_node:
   ros__parameters:
     min_size: 3
+    clearance_m: 0.20
+    max_standoff_m: 0.60
+
+planner_node:
+  ros__parameters:
+    clearance_m: 0.20
 
 localization_node:
   ros__parameters:
@@ -39,6 +45,7 @@ policy_node:
 
 mission_node:
   ros__parameters:
+    frontier_wait_timeout_s: 30.0
     target_object: chair
     use_custom_planner: false
     autostart: true

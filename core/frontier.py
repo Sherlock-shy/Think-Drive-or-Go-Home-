@@ -4,6 +4,7 @@ from dataclasses import dataclass
 import numpy as np
 from core.types import Frontier
 from core.grid import FREE, UNKNOWN, validate_grid, valid_cell, neighbors
+from core.planner import inflated_grid
 
 
 @dataclass
@@ -76,4 +77,65 @@ def detect_frontiers(grid, min_size: int = 3) -> list[Frontier]:
         centre = np.mean(group, axis=0)
         representative = min(group, key=lambda p: (float(np.sum((p-centre)**2)), p))
         result.append(Frontier(tuple(map(int, representative)), len(group)))
+    return result
+
+def detect_navigation_frontiers(
+    grid,
+    min_size: int = 3,
+    *,
+    clearance_m: float = 0.2,
+    max_standoff_m: float = 0.6,
+) -> list[Frontier]:
+    """Return safe approach cells near frontier groups.
+
+    Search through known free cells only. Group size still describes the
+    original frontier. Reachability from the robot must be checked separately.
+    An empty result means no safe approach targets, not necessarily no frontiers.
+    """
+    max_standoff_m = float(max_standoff_m)
+    if not np.isfinite(max_standoff_m) or max_standoff_m < 0:
+        raise ValueError("max_standoff_m must be finite and non-negative")
+
+    safe = inflated_grid(grid, clearance_m)
+    data = validate_grid(grid.data)
+    max_steps = int(np.floor(max_standoff_m / grid.resolution + 1e-9))
+    result = []
+    used = set()
+
+    for group in frontier_groups(data, min_size):
+        centre = np.mean(group, axis=0)
+        layer = set(group)
+        visited = set(group)
+
+        for _ in range(max_steps + 1):
+            candidates = [
+                cell for cell in layer
+                if safe[cell] == FREE
+            ]
+            if candidates:
+                goal = min(
+                    candidates,
+                    key=lambda cell: (
+                        float(np.sum((np.asarray(cell) - centre) ** 2)),
+                        cell,
+                    ),
+                )
+                if goal not in used:
+                    result.append(
+                        Frontier(tuple(map(int, goal)), len(group))
+                    )
+                    used.add(goal)
+                break
+
+            next_layer = set()
+            for cell in sorted(layer):
+                for neighbour in neighbors(data, cell):
+                    if data[neighbour] == FREE and neighbour not in visited:
+                        visited.add(neighbour)
+                        next_layer.add(neighbour)
+
+            if not next_layer:
+                break
+            layer = next_layer
+
     return result

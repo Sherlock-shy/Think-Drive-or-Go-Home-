@@ -53,3 +53,26 @@ Frames: `map` (SLAM, origin = spawn pose = **dock**), `odom`, `base_footprint`.
 1. **`llm_score_ambiguity`** has no ROS source yet. `mission_node` sends 0.5. It needs a per-frontier score, from the LLM or a heuristic, and the same definition as `sim2d`.
 2. **Observation scaling** (`max_frontiers`, `max_llm_latency_s`, `max_query_gap_s`, `map_area_m2`) lives in `tdgh.yaml` and must match the values the agent was trained with.
 3. **Object detection.** Nothing publishes `/tdgh/object_found` yet. Options: a Gazebo ground-truth distance check, or a camera detector.
+
+## Safe frontier approach targets
+
+`/tdgh/frontiers` now publishes safe approach targets rather than the original boundary cells. Each target's `size` still describes its original frontier group. Robot-to-target reachability and sensor visibility require separate validation.
+
+`FrontierArray` contains:
+- `frontiers`: approach targets after clearance filtering.
+- `raw_frontier_count`: frontier groups meeting `min_size`, before clearance filtering.
+- `detection_valid`: whether the detection status is available.
+
+These fields describe the same map snapshot. An empty target list alone does not mean exploration is complete.
+
+The frontier and planner nodes both use `clearance_m: 0.20`. Padding is conservative and square, rounds up to whole cells, and treats unknown cells and map boundaries as blocked. Frontier approach search is limited by `max_standoff_m: 0.60`, measured as travel distance through known free cells.
+
+When no candidate is available, the mission node:
+- Returns home with `HOME_NO_OBJECT` if valid detection reports zero qualifying frontier groups.
+- Otherwise waits for updated targets.
+- Attempts return with `TIMEOUT` after `frontier_wait_timeout_s: 30.0`.
+- Resumes decision-making if a candidate becomes available.
+
+This changes the `FrontierArray` message definition and the meaning of its target coordinates. Rebuild `tdgh_interfaces` and `tdgh_ros`, and restart all communicating nodes together.
+
+Validation so far is host-side logic testing. ROS message generation, middleware communication, target visibility, and Gazebo/Nav2 execution remain to be validated.
