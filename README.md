@@ -26,20 +26,23 @@ pytest
 
 ## RL quickstart
 
-Run from the repo root. Until the 2D simulator (`sim2d/env.py`) exists, training uses `experiments/mock_env.py`, a decision-level stand-in with placeholder energy and latency numbers. The DQN learning step (`DQNAgent.compute_td_loss` and `train_step` in `core/policies/dqn.py`) is still to be written. Until then, training stops with a message and exit code 2.
+Run from the repo root. Training runs on the 2D simulator (`sim2d/env.py`, env `tdgh`, config `experiments/configs/dqn_sim2d.json`) or on `experiments/mock_env.py`, a decision-level stand-in (env `mock`, the default config). Energy and latency numbers are placeholders until the measured ones arrive.
 
 ```bash
 # 1. Check the learning step on CartPole-v1 (PASS = greedy mean return >= 475, a few minutes on a CPU)
 python -m experiments.cartpole_check
 
-# 2. Train on the mock env (experiments/configs/dqn_mock.json); results go to experiments/results/<run>/
-python -m experiments.train_dqn
+# 2. Train on the 2D simulator; results go to experiments/results/<run>/
+python -m experiments.train_dqn --config experiments/configs/dqn_sim2d.json --battery small --seed 0
+python -m experiments.train_dqn --config experiments/configs/dqn_sim2d.json --battery-blind   # ablation
+#    or on the mock env (experiments/configs/dqn_mock.json, the default)
 python -m experiments.train_dqn --battery small --n-actions 3 --seed 1
-python -m experiments.train_dqn --battery-blind            # ablation: no battery features
 
 # 3. Evaluate a checkpoint on held-out test episodes (three sets of them: --seeds 0 1 2)
 python -m experiments.evaluate --checkpoint experiments/results/<run>/final.pt --seeds 0 1 2 --out experiments/results/<run>/eval.json
 ```
+
+The simulator's battery sizes were calibrated with `python -m experiments.calibrate_sim` (baselines and scripted rules on each battery size; `--need` prints the energy never-ask needs). Its tests are in `tests/test_sim2d.py`. A simulator run's `config.json` and checkpoints record every simulator setting, so `evaluate` rebuilds the world it was trained in even after the provisional defaults are recalibrated. Train one run per battery size: `mixed` (a size drawn per episode) is for evaluation only, since the observation does not show the capacity.
 
 Each run folder holds `config.json`, `episodes.csv` (one row per training episode), `evals.csv` (greedy evals), `checkpoints/`, `best.pt` (best greedy eval once training has started), `final.pt` and `summary.json`. A `--out` folder that already holds a run is refused; add `--overwrite` to replace it.
 

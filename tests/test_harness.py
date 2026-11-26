@@ -179,7 +179,7 @@ def test_mock_run_writes_all_outputs(tmp_path, noop_train_step, monkeypatch):
 
     meta = DQNAgent.load(out / "final.pt").metadata
     assert meta == {"env": "mock", "n_actions": 4, "battery_blind": False, "battery_size": "medium",
-                    "seed": 0, "mock": {}, "episodes": 12}
+                    "seed": 0, "mock": {}, "sim": {}, "episodes": 12}
     assert DQNAgent.load(out / "checkpoints" / "episode_000006.pt").metadata["episodes"] == 6
 
 
