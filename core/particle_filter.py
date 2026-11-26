@@ -150,7 +150,93 @@ class ParticleFilter(GridParticleFilter):
         pose = super().estimate()
         pose[:2] += self.origin
         return tuple(map(float, pose))
-    
+
+    def get_particles_world(self):
+        """Return an independent (N, 3) array in world metres/radians."""
+        particles = self.particles.copy()
+        particles[:, :2] += self.origin
+        return particles
+
+    def set_map(self, grid) -> None:
+        """Update an axis-aligned map while preserving world particle poses.
+
+        Invalid particles receive zero weight. Reject the update without
+        changing filter state if the map is unusable or no weighted particle
+        survives. This method does not perform random injection or reset.
+        """
+        data = validate_grid(grid.data).copy()
+        resolution = float(grid.resolution)
+        origin = np.asarray(grid.origin, dtype=float).copy()
+        if not np.isfinite(resolution) or resolution <= 0:
+            raise ValueError("resolution must be positive and finite")
+        if origin.shape != (2,) or not np.all(np.isfinite(origin)):
+            raise ValueError("origin must contain two finite coordinates")
+
+        free_cells = np.argwhere(data == FREE)
+        walls = np.argwhere(data == OCCUPIED)
+        if not len(free_cells) or not len(walls):
+            raise ValueError("map needs free cells and known obstacles")
+
+        # Repeated, identical SLAM maps should not invalidate the posterior.
+        if (
+            resolution == self.resolution
+            and np.array_equal(origin, self.origin)
+            and np.array_equal(data, self.grid)
+        ):
+            return
+
+        # Convert old local coordinates into the new map's local coordinates.
+        particles = self.particles.copy()
+        particles[:, :2] += self.origin - origin
+        rows, cols = data.shape
+        cells = np.floor(particles[:, :2] / resolution)
+        valid = np.all(np.isfinite(particles), axis=1)
+        valid &= (
+            (cells[:, 0] >= 0)
+            & (cells[:, 0] < cols)
+            & (cells[:, 1] >= 0)
+            & (cells[:, 1] < rows)
+        )
+        indices = np.flatnonzero(valid)
+        inside_cells = cells[indices].astype(np.intp)
+        valid[indices] = (
+            data[inside_cells[:, 1], inside_cells[:, 0]] == FREE
+        )
+
+        weights = self.weights.copy()
+        if not np.all(np.isfinite(weights)) or np.any(weights < 0):
+            raise ValueError("particle weights must be finite and non-negative")
+        weights[~valid] = 0.0
+        total = weights.sum()
+        if not np.isfinite(total) or total <= 0:
+            raise ValueError(
+                "map update leaves no weighted free particles; "
+                "previous filter state retained"
+            )
+        weights /= total
+
+        # Build all replacement state before changing the live filter.
+        wall_distance = np.full(data.shape, np.inf)
+        rr, cc = np.indices(data.shape)
+        for row, col in walls:
+            np.minimum(
+                wall_distance,
+                np.hypot(rr - row, cc - col),
+                out=wall_distance,
+            )
+        wall_distance *= resolution
+
+        self.occupancy_grid = grid
+        self.grid = data
+        self.resolution = resolution
+        self.origin = origin
+        self.free_cells = free_cells
+        self.wall_distance = wall_distance
+        self.particles = particles
+        self.weights = weights
+        self._posterior_pose = None
+        self._posterior_spread = None
+
     def reset_global(self) -> None:
         """Reset to free-space samples without using the robot's true pose."""
         count = len(self.weights)
