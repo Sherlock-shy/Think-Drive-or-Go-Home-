@@ -82,6 +82,15 @@ def recovery_step(accurate):
     return None
 
 
+def assert_same_posterior(a, b):
+    """Every value ParticleFilter.update caches for its getters (pose, spread, ...) matches."""
+    cache_a = {k: v for k, v in vars(a).items() if k.startswith("_posterior")}
+    cache_b = {k: v for k, v in vars(b).items() if k.startswith("_posterior")}
+    assert cache_a and cache_a.keys() == cache_b.keys()
+    for key, value in cache_a.items():
+        np.testing.assert_array_equal(np.asarray(value), np.asarray(cache_b[key]), err_msg=key)
+
+
 def run_kidnap(pf, kidnap_pose, steps=60, seed=0):
     """Kidnap at KIDNAP_STEP; return the observations needed to recover, or None."""
     end = recovery_step(kidnap_trace(pf, kidnap_pose, steps, seed)[0])
@@ -177,6 +186,24 @@ def test_matches_particle_filter_exactly_when_injection_is_off(max_range):
         np.testing.assert_array_equal(augmented.particles, plain.particles)
         assert augmented.estimate() == plain.estimate()
         assert augmented.get_spread() == plain.get_spread()
+        assert_same_posterior(augmented, plain)
+
+
+def test_posterior_is_cached_before_injection_as_in_particle_filter():
+    # Give a plain ParticleFilter the augmented filter's state just before a scan
+    # that makes it inject: every cached posterior value must be the same.
+    augmented, grid, rng = localised_filter(), demo_grid(), np.random.default_rng(5)
+    for step in range(KIDNAP_STEP + 2):
+        truth = START if step < KIDNAP_STEP else np.asarray(POSE_A)
+        augmented.predict((0.0, 0.0, 0.0))
+        augmented.update(simulate_scan(grid, truth, rng), ANGLES)
+    plain = localised_filter(cls=ParticleFilter, random_injection=False)
+    plain.particles, plain.weights = augmented.particles.copy(), augmented.weights.copy()
+    scan = simulate_scan(grid, np.asarray(POSE_A), rng)
+    for pf in (augmented, plain):
+        pf.update(scan, ANGLES)
+    assert augmented.last_injection_probability > 0
+    assert_same_posterior(augmented, plain)
 
 
 def test_spread_is_the_posterior_before_injection():
@@ -225,11 +252,15 @@ def test_w_avg_is_taken_from_the_predicted_particles_before_the_update():
     assert pf.last_w_avg == pytest.approx(expected, rel=1e-12)
 
 
-def test_inject_draws_the_same_particles_as_inject_random():
-    a, b = localised_filter(seed=6), localised_filter(seed=6)
-    assert a.inject_random(0.3) == b._inject(0.3) == 150
-    np.testing.assert_array_equal(a.particles, b.particles)
-    assert b._fresh.sum() == 150
+def test_inject_random_makes_the_same_draws_as_particle_filter():
+    plain, augmented = localised_filter(cls=ParticleFilter, seed=6), localised_filter(seed=6)
+    assert plain.inject_random(0.3) == augmented.inject_random(0.3) == 150
+    np.testing.assert_array_equal(augmented.particles, plain.particles)
+    assert augmented._fresh.sum() == 150
+    assert augmented.inject_random(0.0) == 0  # as ParticleFilter: nothing changes
+    np.testing.assert_array_equal(augmented.particles, plain.particles)
+    with pytest.raises(ValueError):
+        augmented.inject_random(1.5)
 
 
 @pytest.mark.parametrize("exclude_injected", [True, False])
@@ -237,7 +268,7 @@ def test_freshly_injected_particles_are_left_out_of_the_next_w_avg(exclude_injec
     pf = localised_filter(exclude_injected=exclude_injected)
     grid, rng = demo_grid(), np.random.default_rng(4)
     pf.update(simulate_scan(grid, START, rng), ANGLES)
-    pf._inject(0.2)  # as after a scan that triggered injection
+    pf.inject_random(0.2)  # as after a scan that triggered injection
     pf.predict((0.0, 0.0, 0.0))
     scan = simulate_scan(grid, START, rng)
     loglik, n_beams = scan_log_likelihoods(pf, scan, ANGLES, MAX_RANGE)

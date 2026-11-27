@@ -151,7 +151,10 @@ class AugmentedParticleFilter(ParticleFilter):
 
     After each update: last_w_avg, rule.w_slow, rule.w_fast,
     last_injection_probability (the share of particles replaced, 0 when
-    localisation looks healthy), injected_total and injection_steps.
+    localisation looks healthy), injected_total and injection_steps (particles
+    injected by update, including a full re-injection when every particle is
+    ruled out). The posterior getters (estimate, get_spread, ...) behave exactly
+    as in ParticleFilter, because its own update computes them.
     """
 
     def __init__(self, grid, n_particles: int = 500, random_injection: bool = True, seed=None,
@@ -164,8 +167,18 @@ class AugmentedParticleFilter(ParticleFilter):
         self.injected_total = 0
         self.injection_steps = 0
         self._fresh = np.zeros(len(self.weights), dtype=bool)  # injected after the last scan
+        self._injected_this_update = 0
 
     def update(self, scan_ranges, scan_angles) -> None:
+        """ParticleFilter.update, injecting the share the Augmented MCL rule gives.
+
+        w_avg comes from the predicted particles before this scan reweights
+        them. ParticleFilter.update then does the weighting, caches the
+        posterior (pose, spread and anything it caches in future) before any
+        resampling, and injects self.injection_fraction, which is set to the
+        rule's share for the call. Its inject_random calls are counted and
+        their particles marked by the override below.
+        """
         ranges = np.asarray(scan_ranges, float)
         angles = np.asarray(scan_angles, float)
         if angles.ndim != 1 or angles.shape != ranges.shape:  # same check and message
@@ -174,47 +187,43 @@ class AugmentedParticleFilter(ParticleFilter):
             raise ValueError("max_range must be positive")
         limit = np.finfo(float).max if math.isinf(self.max_range) else self.max_range
 
-        # w_avg of the predicted particles, before this scan reweights them,
-        # leaving out the random guesses injected after the previous scan.
+        # Leave out the random guesses injected after the previous scan.
         loglik, n_beams = scan_log_likelihoods(self, ranges, angles, limit)
         fresh = self._fresh if self._fresh.shape == loglik.shape else np.zeros_like(loglik, bool)
         if self.exclude_injected and fresh.any() and not fresh.all():
             loglik = loglik[~fresh]
         self.last_w_avg = average_likelihood(loglik, n_beams)
-
-        injected = 0
-        try:
-            GridParticleFilter.update(self, angles, ranges, limit)
-        except ValueError as error:
-            if not self.random_injection or not str(error).startswith("all hypotheses lost"):
-                raise
-            injected += self.inject_random(1.0)
-            GridParticleFilter.update(self, angles, ranges, limit)
-        pose = GridParticleFilter.estimate(self)
-        pose[:2] += self.origin
-        self._posterior_pose = tuple(map(float, pose))
-        self._posterior_spread = self._compute_spread()  # before injection, as ParticleFilter
-
         share = self.rule.share(self.last_w_avg) if self.random_injection else 0.0
         self.last_injection_probability = share
-        added = self._inject(share)
-        injected += added
-        self.injected_total += injected
-        self.injection_steps += int(injected > 0)
 
-    def _inject(self, fraction: float) -> int:
-        """Resample, then replace ceil(fraction * N) particles with random free poses.
+        self._injected_this_update = 0
+        fixed_fraction = self.injection_fraction
+        self.injection_fraction = share
+        try:
+            super().update(ranges, angles)
+        finally:
+            self.injection_fraction = fixed_fraction
+        if share == 0:  # the update only resampled, so no particle is a fresh guess
+            self._fresh = np.zeros(len(self.weights), dtype=bool)
+        self.injected_total += self._injected_this_update
+        self.injection_steps += int(self._injected_this_update > 0)
 
-        The same steps and random draws as GridParticleFilter.inject_random
-        (fraction 0 just resamples), but it also remembers which particles
-        are new so the next scan can leave them out of w_avg.
+    def inject_random(self, fraction) -> int:
+        """ParticleFilter.inject_random, also counting and marking the new particles.
+
+        The same steps and random draws: resample, then replace
+        ceil(fraction * N) particles with random free-space poses. The new
+        particles are remembered so the next scan can leave them out of w_avg.
         """
-        self.resample()
-        self._fresh = np.zeros(len(self.weights), dtype=bool)
-        if fraction <= 0:
+        if not 0 <= fraction <= 1:
+            raise ValueError("fraction must be between 0 and 1")
+        if fraction == 0:
             return 0
+        self.resample()
         count = int(np.ceil(len(self.weights) * fraction))
         indices = self.rng.choice(len(self.weights), count, replace=False)
         self.particles[indices] = self._sample_free(count)
+        self._fresh = np.zeros(len(self.weights), dtype=bool)
         self._fresh[indices] = True
+        self._injected_this_update += count
         return count
