@@ -17,7 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import pytest
 
 from core.llm.base import FrontierRanker, LLMAnswer
-from core.llm.live import (DEFAULT_INFERENCE_POWER_W, ERROR_KINDS, STAT_KEYS, LiveRanker,
+from core.llm.live import (DEFAULT_INFERENCE_POWER_W, ERROR_KINDS, LOG, STAT_KEYS, LiveRanker,
                            num_predict_for, ranking_schema)
 from core.llm.prompt import build_prompt
 from core.types import Frontier
@@ -85,6 +85,33 @@ def check_stats(r):
     assert sum(s[f"error_{kind}"] for kind in ERROR_KINDS) == s["error"]
 
 
+class WarningRecorder(logging.Handler):
+    def __init__(self):
+        super().__init__(logging.WARNING)
+        self.messages = []
+
+    def emit(self, record):
+        self.messages.append(record.getMessage())
+
+
+@pytest.fixture
+def live_warnings():
+    """The warnings core.llm.live logs during a test, as a list of messages.
+
+    The handler sits on the module's own logger, not on the root logger that
+    pytest's caplog listens to. In the team's ROS 2 Docker image, ROS's launch
+    pytest plugins make every new logger non-propagating, and pytest 7 only
+    listens on the root logger, so caplog stays empty there.
+    """
+    recorder = WarningRecorder()
+    old_level = LOG.level
+    LOG.addHandler(recorder)
+    LOG.setLevel(logging.WARNING)
+    yield recorder.messages
+    LOG.removeHandler(recorder)
+    LOG.setLevel(old_level)
+
+
 # ------------------------------------------------------------------ set-up
 
 def test_keeps_the_stub_signature_and_defaults():
@@ -120,7 +147,7 @@ def test_schema_and_token_cap():
 
 # ------------------------------------------------------------------ success
 
-def test_success_returns_the_model_ranking_with_latency_and_energy():
+def test_success_returns_the_model_ranking_with_latency_and_energy(live_warnings):
     r, opener = make(reply('{"ranking": [1, 0, 2]}'), seconds=2.0, inference_power_w=18.0)
     answer = r.rank(FRONTIERS, "mug", "map:abc")
     assert isinstance(answer, LLMAnswer)
@@ -136,6 +163,7 @@ def test_success_returns_the_model_ranking_with_latency_and_energy():
     assert rec.server["eval_count"] == 12 and rec.server["done_reason"] == "stop"
     assert (rec.ranking, rec.latency_s, rec.energy_wh) == (
         answer.ranking, answer.latency_s, answer.energy_wh)
+    assert live_warnings == []
 
 
 def test_request_matches_the_ollama_api():
@@ -173,10 +201,9 @@ def test_request_carries_no_geometry_or_map_key():
     ('{"ranking": [2, 2, 9]}', [2, 0, 1]),
     ('Here you go: {"ranking": [2, 1, 0]}', [2, 1, 0]),
 ])
-def test_bad_reply_is_repaired_and_keeps_latency_and_energy(text, ranking, caplog):
+def test_bad_reply_is_repaired_and_keeps_latency_and_energy(text, ranking, live_warnings):
     r, _ = make(reply(text), seconds=1.5, inference_power_w=10.0)
-    with caplog.at_level(logging.WARNING, logger="core.llm.live"):
-        answer = r.rank(FRONTIERS, "mug", "k")
+    answer = r.rank(FRONTIERS, "mug", "k")
     assert answer.ranking == ranking
     assert answer.latency_s == pytest.approx(1.5)
     assert answer.energy_wh == pytest.approx(10.0 * 1.5 / 3600.0)
@@ -184,7 +211,7 @@ def test_bad_reply_is_repaired_and_keeps_latency_and_energy(text, ranking, caplo
     check_stats(r)
     assert r.last.outcome == "bad_reply" and r.last.raw_reply == text
     assert r.last.parse.problems and not r.last.parse.valid
-    assert "repaired" in caplog.text
+    assert len(live_warnings) == 1 and "repaired" in live_warnings[0]
 
 
 @pytest.mark.parametrize("payload, detail", [
@@ -197,16 +224,15 @@ def test_bad_reply_is_repaired_and_keeps_latency_and_energy(text, ranking, caplo
     (["response"], "no 'response'"),
     ({"error": "model 'x' not found"}, "model 'x' not found"),
 ])
-def test_unusable_server_reply_is_a_counted_error(payload, detail, caplog):
+def test_unusable_server_reply_is_a_counted_error(payload, detail, live_warnings):
     r, _ = make(payload, seconds=0.25)
-    with caplog.at_level(logging.WARNING, logger="core.llm.live"):
-        answer = r.rank(FRONTIERS, "mug", "k")
+    answer = r.rank(FRONTIERS, "mug", "k")
     assert answer.ranking == [0, 1, 2] and answer.latency_s == pytest.approx(0.25)
     assert r.stats["error_bad_response"] == r.stats["error"] == 1
     check_stats(r)
     assert r.last.outcome == "error" and r.last.parse is None
     assert r.last.error.startswith("bad_response:") and detail in r.last.error
-    assert "failed" in caplog.text
+    assert len(live_warnings) == 1 and "failed" in live_warnings[0]
 
 
 # ------------------------------------------------------------------ transport errors
@@ -227,7 +253,7 @@ def http_error(code, body=b'{"error": "model not found"}'):
     (http_error(404), "http"),
     (http_error(500, b""), "http"),
 ])
-def test_transport_errors_fall_back_and_are_counted(exc, kind):
+def test_transport_errors_fall_back_and_are_counted(exc, kind, live_warnings):
     r, _ = make(exc, seconds=4.0, inference_power_w=9.0)
     answer = r.rank(FRONTIERS, "mug", "k")
     assert answer.ranking == [0, 1, 2]
@@ -236,6 +262,14 @@ def test_transport_errors_fall_back_and_are_counted(exc, kind):
     assert r.stats[f"error_{kind}"] == r.stats["error"] == 1
     check_stats(r)
     assert r.last.outcome == "error" and r.last.error.startswith(kind + ":")
+    assert len(live_warnings) == 1 and "failed" in live_warnings[0]
+
+
+def test_warnings_are_captured_when_the_logger_does_not_propagate(live_warnings, monkeypatch):
+    monkeypatch.setattr(LOG, "propagate", False)  # what ROS 2's launch logger class does
+    r, _ = make(reply("not json"))
+    r.rank(FRONTIERS, "mug", "k")
+    assert len(live_warnings) == 1 and "repaired" in live_warnings[0]
 
 
 def test_http_error_keeps_the_server_message():
