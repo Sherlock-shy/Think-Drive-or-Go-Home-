@@ -10,7 +10,7 @@ services:
     volumes:
       - .:/ws/repo
     ports:
-      - "6080:6080"   # noVNC desktop (Gazebo, RViz)
+      - "127.0.0.1:6080:6080"   # noVNC desktop (Gazebo, RViz)
     environment:
       - HEADLESS=${HEADLESS:-0}
       - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-20}
