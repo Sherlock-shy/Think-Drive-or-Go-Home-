@@ -121,8 +121,20 @@ def test_confidence_rejects_invalid_threshold(threshold):
             {"frontier_count": 0.0, "llm_score_ambiguity": 0.9},
             Action.RETURN_DOCK,
         ),
-        (
+                (
             {"llm_score_ambiguity": 0.5},
+            Action.FOLLOW_PLANNER,
+        ),
+        (
+            {"llm_score_ambiguity": 0.749},
+            Action.FOLLOW_PLANNER,
+        ),
+        (
+            {"llm_score_ambiguity": 0.75},
+            Action.ASK_WAIT,
+        ),
+        (
+            {"llm_score_ambiguity": 0.9},
             Action.ASK_WAIT,
         ),
         (
@@ -137,3 +149,27 @@ def test_hand_tuned_rule_priorities(changes, expected):
 
     assert policy.act(obs) == expected
     assert policy.act(obs.to_array()) == expected
+
+@pytest.mark.parametrize(
+    "battery_frac, expected",
+    [
+        (0.399, Action.RETURN_DOCK),
+        (0.400, Action.RETURN_DOCK),
+        (0.401, Action.ASK_WAIT),
+    ],
+)
+def test_hand_tuned_rule_battery_margin(battery_frac, expected):
+    policy = HandTunedRule()
+    obs = make_observation(
+        battery_frac=battery_frac,
+        energy_to_dock=0.25,
+        frontier_count=1.0,
+        llm_score_ambiguity=0.9,
+    )
+    assert policy.act(obs) == expected
+
+
+def test_hand_tuned_rule_selected_parameters():
+    policy = HandTunedRule()
+    assert policy.battery_margin == 0.15
+    assert policy.ambiguity_threshold == 0.75
