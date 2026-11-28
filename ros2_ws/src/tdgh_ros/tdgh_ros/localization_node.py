@@ -33,6 +33,8 @@ class LocalizationNode(Node):
         self.publish_tf = self.declare_parameter("publish_tf", False).value
         if self.publish_tf:
             self.get_logger().warning("publish_tf=true: do not run this together with slam_toolbox")
+        self.set_map_period_s = self.declare_parameter("set_map_period_s", 5.0).value
+        self._last_set_map = None
         self.pf = None
         self.pf_ready = True  # becomes False once core raises NotImplementedError
         self.last_odom = None
@@ -42,13 +44,27 @@ class LocalizationNode(Node):
         self.create_subscription(Odometry, common.ODOM, self.on_odom, 20)
         self.create_subscription(LaserScan, common.SCAN, self.on_scan, qos_profile_sensor_data)
 
+    def _now_s(self) -> float:
+        return self.get_clock().now().nanoseconds * 1e-9
+
     def on_map(self, msg):
+        now = self._now_s()
+        if self.pf is not None and now - self._last_set_map < self.set_map_period_s:
+            return  # set_map() is slow, so skip most of the SLAM map updates
         data, res, origin = common.grid_from_msg(msg)
         grid = CoreGrid(data, res, origin)
         if self.pf is None:
-            self.pf = ParticleFilter(grid, self.n_particles, self.random_injection)
+            self._build_filter(grid)
         else:
-            self.pf.grid = grid  # SLAM map grows; keep particles
+            self._try(self.pf.set_map, grid)  # keeps the particles as the map grows
+        self._last_set_map = now
+
+    def _build_filter(self, grid):
+        try:
+            self.pf = ParticleFilter(grid, self.n_particles, self.random_injection)
+        except Exception as exc:  # e.g. the first map has no free cells yet: retry on the next map
+            self.get_logger().warning(f"cannot build the particle filter yet: {exc!r}",
+                                      throttle_duration_sec=5.0)
 
     def on_odom(self, msg: Odometry):
         p = msg.pose.pose
@@ -80,8 +96,8 @@ class LocalizationNode(Node):
         out.pose.pose.position.x, out.pose.pose.position.y = float(est[0]), float(est[1])
         out.pose.pose.orientation = common.quat_from_yaw(float(est[2]))
         self.pose_pub.publish(out)
-        particles = getattr(self.pf, "particles", None)  # optional: (N, 3) array
-        if particles is not None:
+        particles = self._try(self.pf.get_particles_world)  # (N, 3) in world coordinates
+        if np.ndim(particles) == 2:  # False means the call failed
             pa = PoseArray(header=out.header)
             for x, y, t in np.asarray(particles)[:, :3]:
                 pose = Pose()
@@ -97,6 +113,9 @@ class LocalizationNode(Node):
         except NotImplementedError:
             self.pf_ready = False
             self.get_logger().warning("particle filter not implemented yet, publishing odom pose instead")
+            return False
+        except Exception as exc:  # e.g. ValueError: skip this call, keep the node alive
+            self.get_logger().warning(f"{fn.__name__} failed: {exc!r}", throttle_duration_sec=5.0)
             return False
 
     def publish_placeholder(self, odom: Odometry):

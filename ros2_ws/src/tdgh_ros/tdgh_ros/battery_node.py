@@ -16,6 +16,7 @@ from geometry_msgs.msg import PoseStamped
 from nav_msgs.msg import Odometry
 from nav_msgs.srv import GetPlan
 from sensor_msgs.msg import BatteryState
+from tf2_ros import Buffer, TransformListener
 
 from core.battery import Battery, BatteryParams
 from tdgh_interfaces.msg import BatteryStatus, EnergyEvent
@@ -48,10 +49,16 @@ class BatteryNode(Node):
         )
         self.dock = (self.declare_parameter("dock_x", 0.0).value,
                      self.declare_parameter("dock_y", 0.0).value)
+        # no A* path to the dock: assume the route is this many times the straight-line distance
+        self.unreachable_dock_factor = self.declare_parameter("unreachable_dock_factor", 1.5).value
+        self.moving_speed_mps = self.declare_parameter("moving_speed_mps", 0.02).value  # slower = idle
         self.battery = make_battery(p, self.get_logger())
         self.last_xy = None
         self.last_tick = None
+        self.driven_since_tick = 0.0
         self.dist_to_dock = math.nan
+        self.tf_buffer = Buffer()
+        TransformListener(self.tf_buffer, self)
         self.path_client = self.create_client(GetPlan, common.COMPUTE_PATH)
         self.path_pending = False
 
@@ -65,7 +72,9 @@ class BatteryNode(Node):
     def on_odom(self, msg):
         xy = (msg.pose.pose.position.x, msg.pose.pose.position.y)
         if self.last_xy is not None:
-            self.battery.drain_drive(math.hypot(xy[0] - self.last_xy[0], xy[1] - self.last_xy[1]))
+            step = math.hypot(xy[0] - self.last_xy[0], xy[1] - self.last_xy[1])
+            self.battery.drain_drive(step)
+            self.driven_since_tick += step
         self.last_xy = xy
 
     def on_energy(self, msg: EnergyEvent):
@@ -87,15 +96,31 @@ class BatteryNode(Node):
 
     def on_dock_path(self, fut):
         self.path_pending = False
-        poses = fut.result().plan.poses if fut.result() else []
+        try:
+            resp = fut.result()
+        except Exception as exc:
+            self.get_logger().warning(f"compute_path failed: {exc!r}", throttle_duration_sec=5.0)
+            resp = None
+        poses = resp.plan.poses if resp else []
         if poses:
             pts = [(q.pose.position.x, q.pose.position.y) for q in poses]
             self.dist_to_dock = fallbacks.polyline_length(pts)
+        else:  # the old distance is out of date once the robot has moved
+            self.dist_to_dock = self.fallback_dock_distance()
+
+    def fallback_dock_distance(self) -> float:
+        p = common.lookup_robot_xy(self.tf_buffer)
+        if p is None:
+            return math.nan
+        return self.unreachable_dock_factor * math.hypot(p[0] - self.dock[0], p[1] - self.dock[1])
 
     def tick(self):
         now = self.get_clock().now()
         if self.last_tick is not None:
-            self.battery.drain_idle((now - self.last_tick).nanoseconds * 1e-9)
+            dt = (now - self.last_tick).nanoseconds * 1e-9
+            if self.driven_since_tick <= self.moving_speed_mps * dt:  # standing still
+                self.battery.drain_idle(dt)
+        self.driven_since_tick = 0.0
         self.last_tick = now
 
         b = self.battery
@@ -111,7 +136,7 @@ class BatteryNode(Node):
         self.status_pub.publish(s)
 
         bs = BatteryState(header=s.header, percentage=s.fraction, present=True,
-                          power_supply_status=BatteryState.POWER_SUPPLY_STATUS_DISCHARGING)
+                        power_supply_status=BatteryState.POWER_SUPPLY_STATUS_DISCHARGING)
         bs.charge = bs.capacity = math.nan
         self.state_pub.publish(bs)
 

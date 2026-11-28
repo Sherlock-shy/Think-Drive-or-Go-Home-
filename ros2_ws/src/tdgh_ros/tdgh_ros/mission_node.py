@@ -22,7 +22,6 @@ asks planner_node (A*) for the path and sends it to Nav2's FollowPath instead.
 from __future__ import annotations
 
 import math
-import time
 
 import numpy as np
 import rclpy
@@ -61,7 +60,8 @@ class MissionNode(Node):
         self.max_frontiers = dp("max_frontiers", 20).value
         self.max_llm_latency_s = dp("max_llm_latency_s", 30.0).value
         self.max_query_gap_s = dp("max_query_gap_s", 300.0).value
-        self.map_area_m2 = dp("map_area_m2", 0.0).value  # 0: use current map extent
+        self.map_area_m2 = dp("map_area_m2", 0.0).value  # building area; 0 = current map extent
+        self.llm_top_k = dp("llm_top_k", 3).value  # frontiers shown to the LLM
         self.blacklist_radius_m = dp("blacklist_radius_m", 0.5).value
         self.shield_margin_wh = dp("shield_margin_wh", 1.0).value
         self.shield_min_obstacle_m = dp("shield_min_obstacle_m", 0.12).value
@@ -90,6 +90,7 @@ class MissionNode(Node):
         self.nav_handle = None
         self.nav_started = 0.0
         self.pending_llm_frontiers = None
+        self.decision_e_dock_wh = 0.0  # what the DQN saw, reused for the shield
 
         self.tf_buffer = Buffer()
         TransformListener(self.tf_buffer, self)
@@ -129,12 +130,19 @@ class MissionNode(Node):
     def on_map(self, msg):
         data, res, _ = common.grid_from_msg(msg)
         known = int(np.count_nonzero(data != UNKNOWN))
+        if self.map_area_m2 <= 0:
+            self.get_logger().warning("map_area_m2 not set: explored_frac will not match training",
+                                      throttle_duration_sec=60.0)
         total = self.map_area_m2 / (res * res) if self.map_area_m2 > 0 else data.size
         self.explored_frac = float(min(1.0, known / max(total, 1)))
 
     def robot_xy(self):
         p = common.lookup_robot_xy(self.tf_buffer)
         return None if p is None else p[:2]
+
+    def now_s(self) -> float:
+        """Sim time in seconds (wall time would run ~5x too fast at a 20% real-time factor)."""
+        return self.get_clock().now().nanoseconds * 1e-9
 
     # ------------------------------------------------------------ main loop
     def tick(self):
@@ -152,7 +160,7 @@ class MissionNode(Node):
                 self.phase = IDLE
             return
 
-        if self.phase == DRIVING and time.monotonic() - self.nav_started > self.goal_timeout_s:
+        if self.phase == DRIVING and self.now_s() - self.nav_started > self.goal_timeout_s:
             self.get_logger().warning("goal timed out")
             self.cancel_nav()
             self.on_goal_finished(succeeded=False)
@@ -164,6 +172,9 @@ class MissionNode(Node):
             if not self.candidate_frontiers():
                 self.get_logger().info("no frontiers left: returning to dock")
                 return self.go_home(Outcome.HOME_NO_OBJECT)
+            if not math.isfinite(self.battery.energy_to_dock_wh):  # unknown must not be sent as 0
+                self.get_logger().warning("energy to dock unknown, waiting", throttle_duration_sec=5.0)
+                return
             self.start_decision()
 
     # ------------------------------------------------------------ observation
@@ -184,10 +195,10 @@ class MissionNode(Node):
         b = self.battery
         cand = self.candidate_frontiers()
         xy = self.robot_xy() or (0.0, 0.0)
-        e_dock = b.energy_to_dock_wh / b.capacity_wh if math.isfinite(b.energy_to_dock_wh) else 0.0
+        e_dock = b.energy_to_dock_wh / b.capacity_wh  # finite: tick() checks before deciding
         spread = fallbacks.angle_spread(xy, cand[0][1], cand[1][1]) if len(cand) >= 2 else 0.0
         since = 1.0 if self.last_query_t is None else min(
-            1.0, (time.monotonic() - self.last_query_t) / self.max_query_gap_s)
+            1.0, (self.now_s() - self.last_query_t) / self.max_query_gap_s)
         return Observation(
             battery_frac=float(b.fraction),
             energy_to_dock=float(e_dock),
@@ -203,6 +214,7 @@ class MissionNode(Node):
     # ------------------------------------------------------------ decision
     def start_decision(self):
         self.phase = DECIDING
+        self.decision_e_dock_wh = float(self.battery.energy_to_dock_wh)
         obs = self.build_observation()
         req = Decide.Request(observation=obs.to_array().tolist())
         self.decide_client.call_async(req).add_done_callback(lambda f: self.on_decided(f, obs))
@@ -213,8 +225,8 @@ class MissionNode(Node):
         resp = fut.result()
         requested = Action(resp.action) if resp is not None else Action.FOLLOW_PLANNER
         b = self.battery
-        e_dock_wh = b.energy_to_dock_wh if math.isfinite(b.energy_to_dock_wh) else 0.0
-        action, intervened = self.shield_impl(requested, b.remaining_wh, e_dock_wh, self.nearest_obstacle_m)
+        action, intervened = self.shield_impl(requested, b.remaining_wh, self.decision_e_dock_wh,
+                                              self.nearest_obstacle_m)
 
         d = Decision(step=self.step, observation=obs.to_array().tolist(),
                      requested_action=int(requested), action=int(action if action is not None else 255),
@@ -249,41 +261,53 @@ class MissionNode(Node):
             self.ask_llm(drive_meanwhile=True)
 
     # ------------------------------------------------------------ LLM
+    def follow_planner(self):
+        cand = self.candidate_frontiers()
+        if cand:
+            self.navigate(cand[0][1])
+        else:
+            self.phase = IDLE
+
     def ask_llm(self, drive_meanwhile: bool):
-        if not self.rank_client.server_is_ready():
+        top = self.candidate_frontiers()[: self.llm_top_k]  # nearest first
+        if not top or not self.rank_client.server_is_ready():
             self.get_logger().warning("llm_node not available, following the planner")
             if not drive_meanwhile:
-                self.navigate(self.candidate_frontiers()[0][1])
+                self.follow_planner()
             return
-        frontiers = list(self.frontiers.frontiers)
+        frontiers = [self.frontiers.frontiers[i] for i, _ in top]
         self.pending_llm_frontiers = frontiers
-        self.last_query_t = time.monotonic()
+        self.last_query_t = self.now_s()
+        asked_at_step = self.step  # lets on_llm_answer spot answers to old questions
         goal = RankFrontiers.Goal(frontiers=frontiers, target_object=self.target_object,
-                                  map_key=f"{self.get_name()}-{self.step}")
+                                  map_key=f"{self.get_name()}-{asked_at_step}")
         fut = self.rank_client.send_goal_async(goal)
-        fut.add_done_callback(lambda f: self.on_llm_accepted(f, frontiers, drive_meanwhile))
+        fut.add_done_callback(
+            lambda f: self.on_llm_accepted(f, frontiers, drive_meanwhile, asked_at_step))
 
-    def on_llm_accepted(self, fut, frontiers, drive_meanwhile):
+    def on_llm_accepted(self, fut, frontiers, drive_meanwhile, asked_at_step):
         handle = fut.result()
         if handle is None or not handle.accepted:
-            return self.on_llm_answer(None, frontiers, drive_meanwhile)
+            return self.on_llm_answer(None, frontiers, drive_meanwhile, asked_at_step)
         handle.get_result_async().add_done_callback(
-            lambda f: self.on_llm_answer(f.result().result, frontiers, drive_meanwhile))
+            lambda f: self.on_llm_answer(f.result().result, frontiers, drive_meanwhile, asked_at_step))
 
-    def on_llm_answer(self, result, frontiers, drive_meanwhile):
+    def on_llm_answer(self, result, frontiers, drive_meanwhile, asked_at_step):
+        ok = result is not None and result.success
+        if ok:
+            self.llm_latencies.append(result.latency_s)  # late answers still measure latency
         if self.phase in (DONE,) or self.outcome_on_arrival is not None:
             return  # already heading home; drop the answer
-        if result is None or not result.success or not result.ranking:
-            self.get_logger().warning("LLM gave no ranking, following the planner")
-            if not drive_meanwhile:
-                cand = self.candidate_frontiers()
-                if cand:
-                    self.navigate(cand[0][1])
-                else:
-                    self.phase = IDLE
+        if asked_at_step != self.step or self.phase not in (ASKING, DRIVING):
+            self.get_logger().info(f"dropping stale LLM answer from step {asked_at_step}")
             return
-        self.llm_latencies.append(result.latency_s)
-        best = frontiers[result.ranking[0]]
+        ranking = list(result.ranking) if ok else []
+        if not ranking or not 0 <= ranking[0] < len(frontiers):
+            self.get_logger().warning("LLM gave no usable ranking, following the planner")
+            if not drive_meanwhile:
+                self.follow_planner()
+            return
+        best = frontiers[ranking[0]]
         target = (best.centroid.x, best.centroid.y)
         if drive_meanwhile:
             if self.current_target is not None and math.dist(target, self.current_target) < self.blacklist_radius_m:
@@ -306,7 +330,7 @@ class MissionNode(Node):
         token = self.nav_token
         self.current_target = xy
         self.phase = DRIVING
-        self.nav_started = time.monotonic()
+        self.nav_started = self.now_s()
         goal_pose = self.pose_stamped(xy)
         if self.use_custom_planner:
             req = GetPlan.Request(goal=goal_pose)  # empty start = current pose
