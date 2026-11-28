@@ -80,4 +80,5 @@ class StepInfo(TypedDict, total=False):
     object_found: bool        # the target object has been found (so far)
     outcome: str              # last step only: an Outcome value from core/reward.py
     path_length_m: float      # last step only: total distance driven this episode
-    optimal_path_m: float     # last step only: shortest dock -> object -> dock distance (SPL)
+    optimal_path_m: float     # last step only: shortest find-and-return distance (SPL): mock dock ->
+                              # object -> dock; sim2d 2 x dock -> nearest cell the object is seen from

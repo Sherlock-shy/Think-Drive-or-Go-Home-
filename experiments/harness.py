@@ -2,8 +2,7 @@
 
 Works with any Gymnasium env that has a 1-D Box observation and a Discrete
 action space: the mock task env (experiments/mock_env.py), CartPole-v1 (a
-check of the learning step) and, once it exists, the 2D simulator
-(sim2d/env.py).
+check of the learning step) and the 2D simulator (sim2d/env.py, env "tdgh").
 
 Episode seeds: episode i of a split ("train", "valid", "test") is reset with
 a seed that depends only on (seed, split, i). So every policy evaluated with
@@ -12,6 +11,7 @@ test episodes. Periodic evals during training use "valid"; the final eval and
 experiments/evaluate.py use "test".
 """
 import csv
+import dataclasses
 import json
 import math
 import time
@@ -26,7 +26,7 @@ from core.policies.base import Policy
 from core.policies.dqn import DQNAgent, feature_indices, make_features
 from core.reward import Outcome
 from core.types import ACTION_SETS, Observation
-from experiments.config import ENV_NAMES, TASK_ENVS, TrainConfig, config_to_dict
+from experiments.config import ENV_NAMES, TASK_ENVS, TrainConfig, config_to_dict, resolve_sim
 from experiments.mock_env import MockEnvConfig, MockTDGHEnv
 
 RESULTS_DIR = Path(__file__).resolve().parent / "results"
@@ -41,8 +41,9 @@ LEARNING_STEP_MESSAGE = (
     "'python -m pytest tests/test_dqn.py' and 'python -m experiments.cartpole_check', "
     "then train again.")
 TDGH_STUB_MESSAGE = (
-    "sim2d.env.TDGHEnv (the 2D simulator) is still a stub. Use env 'mock' until it exists, "
-    "then connect its constructor in experiments/harness.py (make_env).")
+    "sim2d.env.TDGHEnv (the 2D simulator) raised NotImplementedError while it was being built: "
+    "part of it is still a stub (see the error above). Use env 'mock' until it exists, "
+    "or finish that part first.")
 
 
 class LearningStepNotImplemented(NotImplementedError):
@@ -52,22 +53,38 @@ class LearningStepNotImplemented(NotImplementedError):
 # ------------------------------------------------------------------ envs and seeds
 
 def make_env(name: str, n_actions: int = 4, battery_size: str = "medium",
-             mock_overrides: dict | None = None) -> gym.Env:
-    """Env by name: "mock" (MockTDGHEnv), "cartpole" (CartPole-v1) or "tdgh" (sim2d)."""
+             mock_overrides: dict | None = None, sim_overrides: dict | None = None) -> gym.Env:
+    """Env by name: "mock" (MockTDGHEnv), "cartpole" (CartPole-v1) or "tdgh" (sim2d.env.TDGHEnv).
+
+    mock_overrides are MockEnvConfig fields, sim_overrides Sim2DConfig fields.
+    """
     if name == "cartpole":
         return gym.make("CartPole-v1")
     if name == "mock":
         return MockTDGHEnv(MockEnvConfig.from_dict(mock_overrides or {}), n_actions=n_actions,
                            battery_size=battery_size)
     if name == "tdgh":
-        from sim2d.env import TDGHEnv  # imported here: the simulator is a separate module
+        from sim2d.config import Sim2DConfig  # imported here: the simulator is a separate module
+        from sim2d.env import TDGHEnv
         try:
-            # Placeholder arguments until the simulator's constructor is settled.
-            return TDGHEnv(map_path=None, battery_params={"battery_size": battery_size},
-                           ranker=None, shield=None, n_actions=n_actions)
+            return TDGHEnv(Sim2DConfig.from_dict(sim_overrides or {}), n_actions=n_actions,
+                           battery_size=battery_size)
         except NotImplementedError as e:
             raise NotImplementedError(TDGH_STUB_MESSAGE) from e
     raise ValueError(f"unknown env {name!r}, expected one of {ENV_NAMES}")
+
+
+def energy_settings(env: gym.Env) -> dict:
+    """capacity_wh and llm_call_wh of a task env, for run summaries and eval headers ({} otherwise).
+
+    capacity_wh is a dict of every size when the env draws one per episode ("mixed").
+    """
+    env = getattr(env, "unwrapped", env)  # no attribute look-ups through gymnasium wrappers
+    cfg, size = getattr(env, "cfg", None), getattr(env, "battery_size", None)
+    if cfg is None or not hasattr(cfg, "battery_wh") or not hasattr(cfg, "llm_call_wh"):
+        return {}
+    capacity = cfg.battery_wh[size] if size in cfg.battery_wh else dict(cfg.battery_wh)
+    return {"capacity_wh": capacity, "llm_call_wh": cfg.llm_call_wh}
 
 
 def episode_seed(seed: int | None, index: int, split: str = "test") -> int | None:
@@ -374,9 +391,14 @@ def train(cfg: TrainConfig, out_dir, *, env: gym.Env | None = None, eval_env: gy
     holds a run raises FileExistsError, unless overwrite=True, which deletes
     that run's files first. env / eval_env replace the envs built from cfg
     (for tests). log=None is silent. Raises LearningStepNotImplemented while
-    DQNAgent.train_step is the stub.
+    DQNAgent.train_step is the stub. For env "tdgh", cfg.sim is first resolved
+    to every Sim2DConfig setting (config.resolve_sim), so config.json and the
+    checkpoints record the whole world the policy was trained in.
     """
     log = log or (lambda *args, **kwargs: None)
+    if cfg.env == "tdgh":
+        # Record (and train in) the whole world, not just the overrides: see config.resolve_sim.
+        cfg = dataclasses.replace(cfg, sim=resolve_sim(cfg.sim))
     out_dir = Path(out_dir)
     old = run_outputs(out_dir)
     if old and not overwrite:
@@ -390,10 +412,10 @@ def train(cfg: TrainConfig, out_dir, *, env: gym.Env | None = None, eval_env: gy
                                          encoding="utf-8")
     owned = []  # envs built here, closed at the end
     if env is None:
-        env = make_env(cfg.env, cfg.n_actions, cfg.battery_size, cfg.mock)
+        env = make_env(cfg.env, cfg.n_actions, cfg.battery_size, cfg.mock, cfg.sim)
         owned.append(env)
     if eval_env is None and cfg.eval_episodes > 0:
-        eval_env = make_env(cfg.env, cfg.n_actions, cfg.battery_size, cfg.mock)
+        eval_env = make_env(cfg.env, cfg.n_actions, cfg.battery_size, cfg.mock, cfg.sim)
         owned.append(eval_env)
     try:
         return _train(cfg, out_dir, ckpt_dir, env, eval_env, log)
@@ -414,7 +436,7 @@ def _train(cfg, out_dir, ckpt_dir, env, eval_env, log) -> dict:
     agent = DQNAgent(n_features, n_actions, dqn, seed=cfg.seed)
     agent.metadata.update(env=cfg.env, n_actions=n_actions, battery_blind=blind,
                           battery_size=cfg.battery_size, seed=cfg.seed, mock=dict(cfg.mock),
-                          episodes=0)
+                          sim=dict(cfg.sim), episodes=0)
     losses: list[float] = []  # this episode's train_step losses
     train_calls = 0
 
@@ -506,6 +528,7 @@ def _train(cfg, out_dir, ckpt_dir, env, eval_env, log) -> dict:
     summary = {
         "status": "solved" if solved_at else "completed",
         "env": cfg.env, "n_actions": n_actions, "battery_size": cfg.battery_size,
+        **energy_settings(env),
         "battery_blind": blind, "seed": cfg.seed, "n_features": n_features,
         "episodes": done, "steps": agent.steps, "updates": agent.updates,
         "train_step_calls": train_calls, "seconds": round(time.perf_counter() - t0, 3),

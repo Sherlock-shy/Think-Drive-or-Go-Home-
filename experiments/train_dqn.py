@@ -3,6 +3,7 @@
     python -m experiments.train_dqn                    # mock env, experiments/configs/dqn_mock.json
     python -m experiments.train_dqn --battery small --battery-blind --seed 1
     python -m experiments.train_dqn --config experiments/configs/dqn_cartpole.json
+    python -m experiments.train_dqn --config experiments/configs/dqn_sim2d.json --battery small
 
 Writes config.json, episodes.csv, evals.csv, checkpoints/, best.pt (once
 training has started), final.pt and summary.json to --out (default: a new
@@ -30,7 +31,8 @@ def build_parser() -> argparse.ArgumentParser:
                    help="JSON config (default: experiments/configs/dqn_mock.json)")
     p.add_argument("--seed", type=int)
     p.add_argument("--episodes", type=int)
-    p.add_argument("--battery", dest="battery_size", help="battery size: small, medium or large")
+    p.add_argument("--battery", dest="battery_size",
+                   help="battery size: small, medium or large (one size per run)")
     p.add_argument("--battery-blind", action=argparse.BooleanOptionalAction, default=None,
                    help="drop the battery features (ablation)")
     p.add_argument("--n-actions", type=int, choices=sorted(ACTION_SETS))

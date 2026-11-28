@@ -7,11 +7,14 @@
 so keep eval files there too.
 
 The env, battery size and battery-blind flag come from the checkpoint's
-metadata unless given. Episodes come from the "test" split, so they never
-overlap with training. Each --seeds value is a different set of test
-episodes for this one checkpoint; with several, the table adds mean +- std
-across them (sample std). That spread is test-episode noise only: for error
-bars across training seeds, train one run per --seed and evaluate each run.
+metadata unless given. For the 2D simulator (env tdgh) the world is rebuilt
+from the settings the run recorded, so later changes to the defaults in
+sim2d/config.py do not change it (a note lists any that differ). Episodes
+come from the "test" split, so they never overlap with training. Each
+--seeds value is a different set of test episodes for this one checkpoint;
+with several, the table adds mean +- std across them (sample std). That
+spread is test-episode noise only: for error bars across training seeds,
+train one run per --seed and evaluate each run.
 """
 import argparse
 import json
@@ -21,8 +24,8 @@ from pathlib import Path
 import torch
 
 from core.policies.dqn import DQNAgent
-from experiments.config import ENV_NAMES, TASK_ENVS
-from experiments.harness import aggregate_seeds, evaluate_agent, make_env, summarise
+from experiments.config import ENV_NAMES, TASK_ENVS, resolve_sim
+from experiments.harness import aggregate_seeds, energy_settings, evaluate_agent, make_env, summarise
 
 COLUMNS = (  # (heading, summarise key, format)
     ("success", "success_rate", "{:.3f}"),
@@ -62,6 +65,34 @@ def format_outcomes(per_seed: dict) -> str:
     return "\n".join(lines)
 
 
+def sim_note(recorded: dict | None) -> str | None:
+    """How a tdgh checkpoint's recorded sim settings compare with the current defaults (None: the same)."""
+    current, recorded = resolve_sim({}), recorded or {}
+    missing = [name for name in current if name not in recorded]
+    if missing:
+        return (f"warning: this checkpoint records only some sim settings (an older run), so "
+                f"{len(missing)} of them ({', '.join(missing[:3])}, ...) come from the current "
+                "sim2d/config.py defaults, which may differ from training")
+    trained = resolve_sim(recorded)
+    changed = [name for name in current if trained[name] != current[name]]
+    if changed:
+        return (f"note: the training world differs from the current sim2d/config.py defaults in "
+                f"{', '.join(changed)}; evaluating in the training world")
+    return None
+
+
+def energy_text(settings: dict) -> str:
+    """' (1.1 Wh, LLM call 0.05 Wh)' for the header; '' without settings."""
+    if not settings:
+        return ""
+    capacity = settings["capacity_wh"]
+    if isinstance(capacity, dict):
+        capacity = " / ".join(f"{size} {wh:g}" for size, wh in capacity.items())
+    else:
+        capacity = f"{capacity:g}"
+    return f" ({capacity} Wh, LLM call {settings['llm_call_wh']:g} Wh)"
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="python -m experiments.evaluate", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -70,7 +101,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--episodes", type=int, default=100, help="episodes per seed (default 100)")
     p.add_argument("--seeds", type=int, nargs="+", default=[0],
                    help="test-episode seeds for this checkpoint (default 0); not training seeds")
-    p.add_argument("--battery", help="battery size (default: the training one)")
+    p.add_argument("--battery", help="battery size (default: the training one); "
+                                     "tdgh also 'mixed', a size drawn per episode")
     p.add_argument("--device", default="cpu")
     p.add_argument("--out", type=Path, help="write the results to this JSON file")
     p.add_argument("--threads", type=int, default=1,
@@ -94,19 +126,25 @@ def main(argv=None) -> int:
     battery = args.battery or meta.get("battery_size", "medium")
     try:
         env = make_env(env_name, n_actions=agent.n_actions, battery_size=battery,
-                       mock_overrides=meta.get("mock") if env_name == "mock" else None)
+                       mock_overrides=meta.get("mock") if env_name == "mock" else None,
+                       sim_overrides=meta.get("sim") if env_name == "tdgh" else None)
     except NotImplementedError as e:
         sys.stdout.flush()
         print(f"evaluate: {e}", file=sys.stderr)
         return 2
     except ValueError as e:
         parser.error(str(e))
+    note = sim_note(meta.get("sim")) if env_name == "tdgh" else None
+    settings = energy_settings(env)
     per_seed = {seed: summarise(evaluate_agent(agent, env, args.episodes, seed=seed, split="test"))
                 for seed in args.seeds}
     env.close()
     across = aggregate_seeds(list(per_seed.values())) if len(per_seed) > 1 else None
     blind = bool(meta.get("battery_blind", False))
-    task = f", battery {battery}{', battery-blind' if blind else ''}" if env_name in TASK_ENVS else ""
+    task = (f", battery {battery}{energy_text(settings)}{', battery-blind' if blind else ''}"
+            if env_name in TASK_ENVS else "")
+    if note:
+        print(note)
     print(f"{args.checkpoint}: env {env_name}, {agent.n_actions} actions{task}, "
           f"{args.episodes} test episodes per seed")
     print(format_table(per_seed, across))
@@ -114,7 +152,7 @@ def main(argv=None) -> int:
     if args.out is not None:
         result = {
             "checkpoint": str(args.checkpoint), "env": env_name, "n_actions": agent.n_actions,
-            "battery_size": battery, "battery_blind": blind, "episodes": args.episodes,
+            "battery_size": battery, **settings, "battery_blind": blind, "episodes": args.episodes,
             "seeds": list(args.seeds), "split": "test", "metadata": meta,
             "per_seed": {str(seed): s for seed, s in per_seed.items()}, "across_seeds": across,
         }
