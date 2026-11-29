@@ -8,6 +8,7 @@ map frame; its length is what battery_node and mission_node use as the
 travel distance. mission_node can also execute it via Nav2's FollowPath
 (use_custom_planner:=true), so the A* path is what the robot drives.
 """
+import numpy as np
 import rclpy
 from rclpy.node import Node
 from geometry_msgs.msg import PoseStamped
@@ -15,15 +16,34 @@ from nav_msgs.msg import OccupancyGrid, Path
 from nav_msgs.srv import GetPlan
 from tf2_ros import Buffer, TransformListener
 
-from core.grid import OccupancyGrid as CoreGrid
+from core.grid import FREE, OCCUPIED, OccupancyGrid as CoreGrid
 from core.planner import astar
 from tdgh_ros import common, fallbacks
+
+
+def inflate_walls(data: np.ndarray, radius_cells: int) -> np.ndarray:
+    """Copy of the map where free cells within radius_cells of a wall become occupied."""
+    walls = data == OCCUPIED
+    grown = walls.copy()
+    h, w = walls.shape
+    for dr in range(-radius_cells, radius_cells + 1):
+        for dc in range(-radius_cells, radius_cells + 1):
+            if dr * dr + dc * dc > radius_cells ** 2 or abs(dr) >= h or abs(dc) >= w:
+                continue  # outside the disk, or a shift bigger than a tiny first map
+            dst = (slice(max(dr, 0), h + min(dr, 0)), slice(max(dc, 0), w + min(dc, 0)))
+            src = (slice(max(-dr, 0), h + min(-dr, 0)), slice(max(-dc, 0), w + min(-dc, 0)))
+            grown[dst] |= walls[src]
+    out = data.copy()
+    out[grown & (data == FREE)] = OCCUPIED
+    return out
 
 
 class PlannerNode(Node):
     def __init__(self):
         super().__init__("planner_node")
+        self.robot_radius_m = self.declare_parameter("robot_radius_m", 0.22).value
         self.grid = None  # (data, res, origin)
+        self.inflated = None  # same map with the walls grown by the robot radius
         self.tf_buffer = Buffer()
         TransformListener(self.tf_buffer, self)
         self.create_subscription(OccupancyGrid, common.MAP, self.on_map, common.MAP_QOS)
@@ -32,14 +52,19 @@ class PlannerNode(Node):
         self.plan = common.CoreOrFallback(self.get_logger(), "astar", self._core_plan, self._fallback_plan)
 
     def on_map(self, msg):
-        self.grid = common.grid_from_msg(msg)
+        data, res, origin = common.grid_from_msg(msg)
+        self.grid = (data, res, origin)
+        self.inflated = inflate_walls(data, int(np.ceil(self.robot_radius_m / res)))
 
     def _core_plan(self, start_xy, goal_xy):
         data, res, origin = self.grid
         s = fallbacks.world_to_cell(*start_xy, res, origin)
         g = fallbacks.world_to_cell(*goal_xy, res, origin)
-        cells = astar(CoreGrid(data, res, origin), s, g)
-        return None if cells is None else [fallbacks.cell_to_world(c, res, origin) for c in cells]
+        for cells_data in (self.inflated, data):  # raw map as a fallback: the robot may start or end next to a wall
+            cells = astar(CoreGrid(cells_data, res, origin), s, g)
+            if cells is not None:
+                return [fallbacks.cell_to_world(c, res, origin) for c in cells]
+        return None
 
     @staticmethod
     def _fallback_plan(start_xy, goal_xy):

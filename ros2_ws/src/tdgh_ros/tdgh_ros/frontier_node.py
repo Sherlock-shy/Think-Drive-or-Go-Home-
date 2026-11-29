@@ -17,7 +17,7 @@ from tdgh_ros import common, fallbacks
 class FrontierNode(Node):
     def __init__(self):
         super().__init__("frontier_node")
-        self.min_size = self.declare_parameter("min_size", 3).value
+        self.min_size = self.declare_parameter("min_size", 8).value  # cells: skips tiny noise frontiers
         self.detect = common.CoreOrFallback(
             self.get_logger(), "detect_frontiers",
             lambda grid: detect_frontiers(grid, self.min_size),

@@ -28,7 +28,7 @@ Topic names live in one place: `tdgh_ros/common.py`. Custom types are in the `td
 | `/tdgh/frontiers` | `tdgh_interfaces/FrontierArray` | frontier → mission | `centroid` in the map frame (m) and `row`/`col` cell |
 | `/tdgh/compute_path` | srv `nav_msgs/GetPlan` | planner ← battery, mission | An empty `start.header.frame_id` means "from the robot's current pose". An empty `plan` means unreachable |
 | `/tdgh/pf_pose` | `geometry_msgs/PoseWithCovarianceStamped` | PF → (evaluation) | Placeholder publishes the odom pose in frame `odom` |
-| `/tdgh/particles` | `geometry_msgs/PoseArray` | PF → RViz | Published if `ParticleFilter` has a `particles` (N×3) attribute |
+| `/tdgh/particles` | `geometry_msgs/PoseArray` | PF → RViz | N×3 particle poses in the map frame (m, m, rad), from `ParticleFilter.get_particles_world()` |
 | `/tdgh/battery` | `tdgh_interfaces/BatteryStatus` | battery → mission | 2 Hz. `energy_to_dock_wh` = `energy_for_distance(A* path length to the dock)`; NaN until known |
 | `/battery_state` | `sensor_msgs/BatteryState` | battery → tools | Same data as a standard type |
 | `/tdgh/energy_events` | `tdgh_interfaces/EnergyEvent` | llm → battery | `source="llm"` triggers `Battery.drain_llm_call()` |
