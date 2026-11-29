@@ -378,7 +378,7 @@ class MissionNode(Node):
                 return self.finish(self.outcome_on_arrival)
             self.get_logger().warning("failed to reach the dock, retrying")
             return self.navigate(self.dock)
-        if not succeeded and self.current_target is not None:
+        if self.current_target is not None:  # reached or failed: never pick it again
             self.blacklist.append(self.current_target)
         self.current_target = None
         self.phase = IDLE
