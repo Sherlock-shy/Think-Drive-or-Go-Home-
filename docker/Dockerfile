@@ -70,7 +70,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         mesa-utils libgl1-mesa-dri \
     && rm -rf /var/lib/apt/lists/*
 
-# Python deps for core/ (DQN etc.). numpy comes from apt (ROS is built against it).
+# Python deps for core/ (DQN etc.). numpy is pinned in requirements.txt.
 # --ignore-installed: apt-installed Python packages (e.g. typing_extensions) have
 # no pip RECORD file, so pip cannot uninstall them. This installs the pinned
 # versions over them instead of failing.
