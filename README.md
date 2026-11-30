@@ -24,6 +24,20 @@ pip install -e .[dev]
 pytest
 ```
 
+## ROS 2 / Gazebo
+
+Everything ROS runs in one pinned Docker image (ROS 2 Jazzy, Gazebo Harmonic, TurtleBot3, slam_toolbox, Nav2). It builds natively on Apple Silicon.
+
+```bash
+docker compose build
+docker compose run --rm --service-ports ros
+# in the container:
+cd ros2_ws && colcon build --symlink-install && source install/setup.bash && cd ..
+ros2 launch tdgh_ros bringup.launch.py      # GUI at http://localhost:6080/vnc.html
+```
+
+Setup details: [docs/ros_setup.md](docs/ros_setup.md). Topic, service and action contract, and who owns which node: [docs/ros_interfaces.md](docs/ros_interfaces.md).
+
 ## RL quickstart
 
 Run from the repo root. Training runs on the 2D simulator (`sim2d/env.py`, env `tdgh`, config `experiments/configs/dqn_sim2d.json`) or on `experiments/mock_env.py`, a decision-level stand-in (env `mock`, the default config). Energy and latency numbers are placeholders until the measured ones arrive.
