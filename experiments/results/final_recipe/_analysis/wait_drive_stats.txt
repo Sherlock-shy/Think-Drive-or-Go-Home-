@@ -1,0 +1,142 @@
+81 jobs; maps 4000-6999, seed 0, test split
+checks: all pass. Per network and map, whether any call happened is the same in all 4 ways; the 17789 network-maps with no call are identical in all 4 ways; on the 20684 network-maps where as trained and flipped each made one call, the kinds are opposite; all-wait never drives or wastes distance, all-drive never waits; the rule's two versions call on the same maps.
+
+=== small battery (8 networks)
+  DQN trained          success 0.676 +-0.008  unsafe 0.018  time  289.0 s  energy 0.622 Wh  SPL 0.366  wasted 0.36 m  calls wait 0.40 drive 0.56  LLM agrees: wait-calls 46%, drive-calls 47%
+  DQN wait             success 0.674 +-0.007  unsafe 0.018  time  292.0 s  energy 0.624 Wh  SPL 0.370  wasted 0.00 m  calls wait 0.96 drive 0.00  LLM agrees: wait-calls 47%, drive-calls 0%
+  DQN drive            success 0.677 +-0.007  unsafe 0.019  time  287.4 s  energy 0.621 Wh  SPL 0.360  wasted 0.66 m  calls wait 0.00 drive 0.95  LLM agrees: wait-calls 0%, drive-calls 46%
+  DQN flip             success 0.675 +-0.007  unsafe 0.019  time  290.2 s  energy 0.623 Wh  SPL 0.365  wasted 0.30 m  calls wait 0.56 drive 0.40  LLM agrees: wait-calls 47%, drive-calls 46%
+  NeverAsk             success 0.635         unsafe 0.365  time  295.2 s  energy 0.590 Wh  SPL 0.324  wasted 0.00 m  calls wait 0.00 drive 0.00  LLM agrees: wait-calls 0%, drive-calls 0%
+  AskWhenClear-wait    success 0.690         unsafe 0.310  time  277.3 s  energy 0.584 Wh  SPL 0.375  wasted 0.00 m  calls wait 0.70 drive 0.00  LLM agrees: wait-calls 50%, drive-calls 0%
+  AskWhenClear-drive   success 0.694         unsafe 0.306  time  273.6 s  energy 0.581 Wh  SPL 0.367  wasted 0.47 m  calls wait 0.00 drive 0.69  LLM agrees: wait-calls 0%, drive-calls 50%
+  as trained, share of calls that wait: mean 42%, networks 26%-66%
+  SUCCESS, crossed 95% intervals in points, with the pre-registered verdicts:
+    HEADLINE all-wait minus all-drive   -0.32 [-0.74, +0.11] -> no practical difference
+      planned nested interval [-0.54, -0.10] -> no practical difference; most cautious [-0.78, +0.14] -> no practical difference; per network -0.50, -0.27, -0.07, -0.50, -0.37, -0.20, -0.50, -0.17; McNemar p<0.05 in 1/8 (descriptive)
+      where it goes, all-wait minus all-drive, share of maps in points:
+        home_no_object  +0.46 [-0.00, +0.93]
+        shield          -0.08 [-0.24, +0.08]
+        battery_dead    -0.06 [-0.20, +0.09]
+        timeout         +0.00 [+0.00, +0.00]
+    wait minus as trained            -0.23 [-0.52, +0.06] -> no practical difference; per converted ask -0.46 points (descriptive; 0.56 asks per episode change kind)
+    drive minus as trained           +0.10 [-0.15, +0.35] -> no practical difference; per converted ask +0.27 points (descriptive; 0.40 asks per episode change kind)
+    flip minus as trained            -0.13 [-0.46, +0.21] -> no practical difference
+    information, as planned: as trained minus flipped +0.13 [-0.21, +0.46] -> as trained does not beat flipped: no information by the planned test
+    information, mix-adjusted (added after the results): as trained minus (its wait share x all-wait + the rest x all-drive) +0.04 [-0.13, +0.19] -> no detectable information
+    rule AskWhenClear, wait minus drive -0.43 [-0.80, -0.10] -> no practical difference; McNemar p 0.024
+  for scale, the value of asking (descriptive):
+    rule wait minus NeverAsk       +5.43 [+4.37, +6.47]
+    rule drive minus NeverAsk      +5.87 [+4.80, +6.93]
+    DQN as trained minus NeverAsk  +4.10 [+2.83, +5.31]
+  other measures, wait minus drive (crossed 95% intervals):
+    DQN  unsafe     -0.14 [-0.36, +0.08] points
+    rule unsafe     +0.43 [+0.10, +0.80] points
+    DQN  time_s     +4.60 [+3.56, +5.70] s
+    rule time_s     +3.69 [+2.90, +4.49] s
+    DQN  energy_wh  +3.50 [+1.42, +5.60] mWh
+    rule energy_wh  +2.99 [+1.43, +4.63] mWh
+    DQN  spl        +1.06 [+0.77, +1.36] (x100)
+    rule spl        +0.84 [+0.57, +1.11] (x100)
+    DQN  wasted_m   -0.66 [-0.73, -0.59] m
+    rule wasted_m   -0.47 [-0.51, -0.43] m
+    DQN  time_s     +5.18 [+4.31, +6.11] s on maps where both succeed
+    DQN  energy_wh  +3.92 [+2.25, +5.63] mWh on maps where both succeed
+
+=== medium battery (5 networks)
+  DQN trained          success 0.880 +-0.012  unsafe 0.014  time  339.3 s  energy 0.726 Wh  SPL 0.410  wasted 0.48 m  calls wait 0.22 drive 0.78  LLM agrees: wait-calls 42%, drive-calls 45%
+  DQN wait             success 0.876 +-0.012  unsafe 0.015  time  343.6 s  energy 0.730 Wh  SPL 0.417  wasted 0.00 m  calls wait 1.02 drive 0.00  LLM agrees: wait-calls 45%, drive-calls 0%
+  DQN drive            success 0.882 +-0.010  unsafe 0.014  time  338.0 s  energy 0.725 Wh  SPL 0.409  wasted 0.63 m  calls wait 0.00 drive 1.00  LLM agrees: wait-calls 0%, drive-calls 45%
+  DQN flip             success 0.878 +-0.011  unsafe 0.015  time  342.1 s  energy 0.728 Wh  SPL 0.416  wasted 0.14 m  calls wait 0.80 drive 0.22  LLM agrees: wait-calls 46%, drive-calls 42%
+  NeverAsk             success 0.872         unsafe 0.128  time  367.0 s  energy 0.734 Wh  SPL 0.377  wasted 0.00 m  calls wait 0.00 drive 0.00  LLM agrees: wait-calls 0%, drive-calls 0%
+  AskWhenClear-wait    success 0.893         unsafe 0.107  time  336.6 s  energy 0.709 Wh  SPL 0.425  wasted 0.00 m  calls wait 0.86 drive 0.00  LLM agrees: wait-calls 51%, drive-calls 0%
+  AskWhenClear-drive   success 0.898         unsafe 0.102  time  331.1 s  energy 0.704 Wh  SPL 0.417  wasted 0.53 m  calls wait 0.00 drive 0.85  LLM agrees: wait-calls 0%, drive-calls 50%
+  as trained, share of calls that wait: mean 23%, networks 5%-48%
+  SUCCESS, crossed 95% intervals in points, with the pre-registered verdicts:
+    HEADLINE all-wait minus all-drive   -0.67 [-1.10, -0.27] -> unclear
+      planned nested interval [-0.99, -0.37] -> no practical difference; most cautious [-1.19, -0.16] -> unclear; per network -0.30, -1.00, -0.57, -0.57, -0.93; McNemar p<0.05 in 4/5 (descriptive)
+      where it goes, all-wait minus all-drive, share of maps in points:
+        home_no_object  +0.56 [+0.14, +1.03]
+        shield          -0.01 [-0.17, +0.17]
+        battery_dead    +0.12 [-0.01, +0.26]
+        timeout         +0.00 [+0.00, +0.00]
+    wait minus as trained            -0.40 [-0.77, -0.08] -> no practical difference; per converted ask -0.53 points (descriptive; 0.78 asks per episode change kind)
+    drive minus as trained           +0.27 [+0.04, +0.61] -> no practical difference; per converted ask +0.88 points (descriptive; 0.22 asks per episode change kind)
+    flip minus as trained            -0.13 [-0.58, +0.33] -> no practical difference
+    information, as planned: as trained minus flipped +0.13 [-0.33, +0.58] -> as trained does not beat flipped: no information by the planned test
+    information, mix-adjusted (added after the results): as trained minus (its wait share x all-wait + the rest x all-drive) -0.09 [-0.28, +0.05] -> no detectable information
+    rule AskWhenClear, wait minus drive -0.43 [-0.77, -0.10] -> no practical difference; McNemar p 0.015
+  for scale, the value of asking (descriptive):
+    rule wait minus NeverAsk       +2.17 [+1.27, +3.10]
+    rule drive minus NeverAsk      +2.60 [+1.73, +3.47]
+    DQN as trained minus NeverAsk  +0.80 [-0.49, +2.05]
+  other measures, wait minus drive (crossed 95% intervals):
+    DQN  unsafe     +0.11 [-0.09, +0.33] points
+    rule unsafe     +0.43 [+0.10, +0.77] points
+    DQN  time_s     +5.56 [+3.93, +7.38] s
+    rule time_s     +5.48 [+4.15, +6.86] s
+    DQN  energy_wh  +5.10 [+2.15, +8.22] mWh
+    rule energy_wh  +5.51 [+2.84, +8.34] mWh
+    DQN  spl        +0.85 [+0.41, +1.31] (x100)
+    rule spl        +0.85 [+0.60, +1.10] (x100)
+    DQN  wasted_m   -0.63 [-0.80, -0.48] m
+    rule wasted_m   -0.53 [-0.58, -0.49] m
+    DQN  time_s     +4.64 [+3.23, +6.39] s on maps where both succeed
+    DQN  energy_wh  +3.21 [+0.87, +5.66] mWh on maps where both succeed
+
+=== large battery (5 networks)
+  DQN trained          success 0.997 +-0.001  unsafe 0.001  time  359.1 s  energy 0.784 Wh  SPL 0.435  wasted 0.70 m  calls wait 0.36 drive 1.04  LLM agrees: wait-calls 47%, drive-calls 41%
+  DQN wait             success 0.997 +-0.001  unsafe 0.001  time  365.2 s  energy 0.792 Wh  SPL 0.443  wasted 0.00 m  calls wait 1.47 drive 0.00  LLM agrees: wait-calls 42%, drive-calls 0%
+  DQN drive            success 0.997 +-0.001  unsafe 0.001  time  356.7 s  energy 0.781 Wh  SPL 0.430  wasted 0.93 m  calls wait 0.00 drive 1.39  LLM agrees: wait-calls 0%, drive-calls 42%
+  DQN flip             success 0.997 +-0.001  unsafe 0.001  time  362.5 s  energy 0.789 Wh  SPL 0.438  wasted 0.23 m  calls wait 1.11 drive 0.35  LLM agrees: wait-calls 41%, drive-calls 48%
+  NeverAsk             success 0.998         unsafe 0.002  time  391.7 s  energy 0.783 Wh  SPL 0.398  wasted 0.00 m  calls wait 0.00 drive 0.00  LLM agrees: wait-calls 0%, drive-calls 0%
+  AskWhenClear-wait    success 0.998         unsafe 0.002  time  358.1 s  energy 0.755 Wh  SPL 0.444  wasted 0.00 m  calls wait 0.93 drive 0.00  LLM agrees: wait-calls 50%, drive-calls 0%
+  AskWhenClear-drive   success 0.998         unsafe 0.002  time  351.1 s  energy 0.747 Wh  SPL 0.435  wasted 0.57 m  calls wait 0.00 drive 0.92  LLM agrees: wait-calls 0%, drive-calls 50%
+  as trained, share of calls that wait: mean 38%, networks 1%-73%
+  SUCCESS, crossed 95% intervals in points, with the pre-registered verdicts:
+    HEADLINE all-wait minus all-drive   -0.03 [-0.15, +0.07] -> no practical difference
+      planned nested interval [-0.12, +0.04] -> no practical difference; most cautious [-0.13, +0.07] -> no practical difference; per network +0.00, +0.00, +0.00, -0.07, -0.10; McNemar p<0.05 in 0/5 (descriptive)
+      where it goes, all-wait minus all-drive, share of maps in points:
+        home_no_object  +0.05 [-0.04, +0.16]
+        shield          -0.01 [-0.08, +0.06]
+        battery_dead    -0.01 [-0.05, +0.03]
+        timeout         +0.00 [+0.00, +0.00]
+    wait minus as trained            -0.05 [-0.15, +0.05] -> no practical difference; per converted ask -0.08 points (descriptive; 1.04 asks per episode change kind)
+    drive minus as trained           -0.01 [-0.07, +0.03] -> no practical difference; per converted ask -0.02 points (descriptive; 0.36 asks per episode change kind)
+    flip minus as trained            -0.02 [-0.13, +0.07] -> no practical difference
+    information, as planned: as trained minus flipped +0.02 [-0.07, +0.13] -> as trained does not beat flipped: no information by the planned test
+    information, mix-adjusted (added after the results): as trained minus (its wait share x all-wait + the rest x all-drive) +0.02 [-0.01, +0.08] -> no detectable information
+    rule AskWhenClear, wait minus drive +0.00 [-0.10, +0.10] -> no practical difference; McNemar p 1.000
+  for scale, the value of asking (descriptive):
+    rule wait minus NeverAsk       +0.00 [-0.13, +0.13]
+    rule drive minus NeverAsk      +0.00 [-0.13, +0.13]
+    DQN as trained minus NeverAsk  -0.08 [-0.23, +0.04]
+  other measures, wait minus drive (crossed 95% intervals):
+    DQN  unsafe     -0.02 [-0.09, +0.06] points
+    rule unsafe     +0.00 [-0.10, +0.10] points
+    DQN  time_s     +8.55 [+4.91, +13.55] s
+    rule time_s     +7.00 [+5.21, +8.88] s
+    DQN  energy_wh  +10.99 [+4.53, +20.25] mWh
+    rule energy_wh  +8.24 [+4.61, +12.06] mWh
+    DQN  spl        +1.27 [+0.85, +1.88] (x100)
+    rule spl        +0.93 [+0.69, +1.17] (x100)
+    DQN  wasted_m   -0.93 [-1.56, -0.54] m
+    rule wasted_m   -0.57 [-0.61, -0.52] m
+    DQN  time_s     +8.39 [+4.69, +13.39] s on maps where both succeed
+    DQN  energy_wh  +10.65 [+4.10, +19.87] mWh on maps where both succeed
+
+=== VERDICTS on success (pre-registered rule; crossed intervals, the planned nested verdict in brackets)
+  small  all-wait minus all-drive   -0.32 [-0.74, +0.11] -> no practical difference
+  small  wait minus as trained      -0.23 [-0.52, +0.06] -> no practical difference
+  small  drive minus as trained     +0.10 [-0.15, +0.35] -> no practical difference
+  small  flip minus as trained      -0.13 [-0.46, +0.21] -> no practical difference
+  small  rule: wait minus drive     -0.43 [-0.80, -0.10] -> no practical difference
+  medium all-wait minus all-drive   -0.67 [-1.10, -0.27] -> unclear   (nested: no practical difference)
+  medium wait minus as trained      -0.40 [-0.77, -0.08] -> no practical difference
+  medium drive minus as trained     +0.27 [+0.04, +0.61] -> no practical difference
+  medium flip minus as trained      -0.13 [-0.58, +0.33] -> no practical difference
+  medium rule: wait minus drive     -0.43 [-0.77, -0.10] -> no practical difference
+  large  all-wait minus all-drive   -0.03 [-0.15, +0.07] -> no practical difference
+  large  wait minus as trained      -0.05 [-0.15, +0.05] -> no practical difference
+  large  drive minus as trained     -0.01 [-0.07, +0.03] -> no practical difference
+  large  flip minus as trained      -0.02 [-0.13, +0.07] -> no practical difference
+  large  rule: wait minus drive     +0.00 [-0.10, +0.10] -> no practical difference

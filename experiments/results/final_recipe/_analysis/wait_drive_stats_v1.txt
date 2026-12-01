@@ -1,0 +1,111 @@
+81 jobs (expected 81); maps 4000-6999, seed 0, test split; checks: all pass
+
+=== small battery
+  DQN trained              success 0.676 +-0.008  unsafe 0.018  time  289.0 s  energy 0.622 Wh  SPL 0.366  wasted 0.36 m  calls wait 0.40 drive 0.56  LLM agrees with planner: wait-calls 46%, drive-calls 47%
+  DQN wait                 success 0.674 +-0.007  unsafe 0.018  time  292.0 s  energy 0.624 Wh  SPL 0.370  wasted 0.00 m  calls wait 0.96 drive 0.00  LLM agrees with planner: wait-calls 47%, drive-calls 0%
+  DQN drive                success 0.677 +-0.007  unsafe 0.019  time  287.4 s  energy 0.621 Wh  SPL 0.360  wasted 0.66 m  calls wait 0.00 drive 0.95  LLM agrees with planner: wait-calls 0%, drive-calls 46%
+  DQN flip                 success 0.675 +-0.007  unsafe 0.019  time  290.2 s  energy 0.623 Wh  SPL 0.365  wasted 0.30 m  calls wait 0.56 drive 0.40  LLM agrees with planner: wait-calls 47%, drive-calls 46%
+  NeverAsk                 success 0.635         unsafe 0.365  time  295.2 s  energy 0.590 Wh  SPL 0.324  wasted 0.00 m  calls wait 0.00 drive 0.00  LLM agrees with planner: wait-calls 0%, drive-calls 0%
+  AskWhenClear-wait        success 0.690         unsafe 0.310  time  277.3 s  energy 0.584 Wh  SPL 0.375  wasted 0.00 m  calls wait 0.70 drive 0.00  LLM agrees with planner: wait-calls 50%, drive-calls 0%
+  AskWhenClear-drive       success 0.694         unsafe 0.306  time  273.6 s  energy 0.581 Wh  SPL 0.367  wasted 0.47 m  calls wait 0.00 drive 0.69  LLM agrees with planner: wait-calls 0%, drive-calls 50%
+  as trained, share of calls that wait: mean 42%, seeds 26%-66%
+  SUCCESS gaps (pre-registered decision rule):
+    all-wait minus all-drive           -0.003 [-0.005, -0.001]  McNemar p<0.05 in 1/8 seeds  -> no practical difference
+    all-wait minus as trained          -0.002 [-0.004, -0.000]  McNemar p<0.05 in 1/8 seeds  -> no practical difference
+    all-drive minus as trained         +0.001 [-0.001, +0.003]  McNemar p<0.05 in 1/8 seeds  -> no practical difference
+    flipped minus as trained           -0.001 [-0.004, +0.002]  McNemar p<0.05 in 1/8 seeds  -> no practical difference
+    as trained minus flipped: +0.001 [-0.002, +0.004] -> the per-moment choice carries no detectable information
+    rule: drive minus wait             +0.004 [+0.001, +0.008]  McNemar p<0.05 in 1/1 seeds  -> no practical difference
+  other measures, all-wait minus all-drive (DQN) and drive minus wait (rule):
+    DQN unsafe                         -0.001 [-0.003, +0.000] (share of maps)
+    rule unsafe                        -0.004 [-0.008, -0.001] (share of maps)
+    DQN time_s                         +4.598 [+3.989, +5.251] s
+    rule time_s                        -3.686 [-4.476, -2.876] s
+    DQN energy_wh                      +0.003 [+0.002, +0.005] Wh
+    rule energy_wh                     -0.003 [-0.005, -0.001] Wh
+    DQN spl                            +0.011 [+0.009, +0.012]
+    rule spl                           -0.008 [-0.011, -0.006]
+    DQN wasted_m                       -0.662 [-0.719, -0.598] m
+    rule wasted_m                      +0.466 [+0.426, +0.506] m
+    DQN time_s, maps where both succeed +5.184 [+4.634, +5.784] s
+    DQN energy_wh, maps where both succeed +0.004 [+0.003, +0.005] Wh
+  side note, not planned: DQN as trained minus NeverAsk on these new maps +0.041 [+0.033, +0.048]
+
+=== medium battery
+  DQN trained              success 0.880 +-0.012  unsafe 0.014  time  339.3 s  energy 0.726 Wh  SPL 0.410  wasted 0.48 m  calls wait 0.22 drive 0.78  LLM agrees with planner: wait-calls 42%, drive-calls 45%
+  DQN wait                 success 0.876 +-0.012  unsafe 0.015  time  343.6 s  energy 0.730 Wh  SPL 0.417  wasted 0.00 m  calls wait 1.02 drive 0.00  LLM agrees with planner: wait-calls 45%, drive-calls 0%
+  DQN drive                success 0.882 +-0.010  unsafe 0.014  time  338.0 s  energy 0.725 Wh  SPL 0.409  wasted 0.63 m  calls wait 0.00 drive 1.00  LLM agrees with planner: wait-calls 0%, drive-calls 45%
+  DQN flip                 success 0.878 +-0.011  unsafe 0.015  time  342.1 s  energy 0.728 Wh  SPL 0.416  wasted 0.14 m  calls wait 0.80 drive 0.22  LLM agrees with planner: wait-calls 46%, drive-calls 42%
+  NeverAsk                 success 0.872         unsafe 0.128  time  367.0 s  energy 0.734 Wh  SPL 0.377  wasted 0.00 m  calls wait 0.00 drive 0.00  LLM agrees with planner: wait-calls 0%, drive-calls 0%
+  AskWhenClear-wait        success 0.893         unsafe 0.107  time  336.6 s  energy 0.709 Wh  SPL 0.425  wasted 0.00 m  calls wait 0.86 drive 0.00  LLM agrees with planner: wait-calls 51%, drive-calls 0%
+  AskWhenClear-drive       success 0.898         unsafe 0.102  time  331.1 s  energy 0.704 Wh  SPL 0.417  wasted 0.53 m  calls wait 0.00 drive 0.85  LLM agrees with planner: wait-calls 0%, drive-calls 50%
+  as trained, share of calls that wait: mean 23%, seeds 5%-48%
+  SUCCESS gaps (pre-registered decision rule):
+    all-wait minus all-drive           -0.007 [-0.010, -0.004]  McNemar p<0.05 in 4/5 seeds  -> unclear
+    all-wait minus as trained          -0.004 [-0.007, -0.002]  McNemar p<0.05 in 2/5 seeds  -> no practical difference
+    all-drive minus as trained         +0.003 [+0.000, +0.006]  McNemar p<0.05 in 1/5 seeds  -> no practical difference
+    flipped minus as trained           -0.001 [-0.005, +0.003]  McNemar p<0.05 in 1/5 seeds  -> no practical difference
+    as trained minus flipped: +0.001 [-0.003, +0.005] -> the per-moment choice carries no detectable information
+    rule: drive minus wait             +0.004 [+0.001, +0.008]  McNemar p<0.05 in 1/1 seeds  -> no practical difference
+  other measures, all-wait minus all-drive (DQN) and drive minus wait (rule):
+    DQN unsafe                         +0.001 [-0.000, +0.003] (share of maps)
+    rule unsafe                        -0.004 [-0.008, -0.001] (share of maps)
+    DQN time_s                         +5.564 [+4.387, +6.964] s
+    rule time_s                        -5.481 [-6.792, -4.107] s
+    DQN energy_wh                      +0.005 [+0.003, +0.007] Wh
+    rule energy_wh                     -0.006 [-0.008, -0.003] Wh
+    DQN spl                            +0.009 [+0.004, +0.012]
+    rule spl                           -0.008 [-0.011, -0.006]
+    DQN wasted_m                       -0.627 [-0.803, -0.487] m
+    rule wasted_m                      +0.534 [+0.491, +0.575] m
+    DQN time_s, maps where both succeed +4.635 [+3.455, +6.160] s
+    DQN energy_wh, maps where both succeed +0.003 [+0.002, +0.005] Wh
+  side note, not planned: DQN as trained minus NeverAsk on these new maps +0.008 [-0.002, +0.018]
+
+=== large battery
+  DQN trained              success 0.997 +-0.001  unsafe 0.001  time  359.1 s  energy 0.784 Wh  SPL 0.435  wasted 0.70 m  calls wait 0.36 drive 1.04  LLM agrees with planner: wait-calls 47%, drive-calls 41%
+  DQN wait                 success 0.997 +-0.001  unsafe 0.001  time  365.2 s  energy 0.792 Wh  SPL 0.443  wasted 0.00 m  calls wait 1.47 drive 0.00  LLM agrees with planner: wait-calls 42%, drive-calls 0%
+  DQN drive                success 0.997 +-0.001  unsafe 0.001  time  356.7 s  energy 0.781 Wh  SPL 0.430  wasted 0.93 m  calls wait 0.00 drive 1.39  LLM agrees with planner: wait-calls 0%, drive-calls 42%
+  DQN flip                 success 0.997 +-0.001  unsafe 0.001  time  362.5 s  energy 0.789 Wh  SPL 0.438  wasted 0.23 m  calls wait 1.11 drive 0.35  LLM agrees with planner: wait-calls 41%, drive-calls 48%
+  NeverAsk                 success 0.998         unsafe 0.002  time  391.7 s  energy 0.783 Wh  SPL 0.398  wasted 0.00 m  calls wait 0.00 drive 0.00  LLM agrees with planner: wait-calls 0%, drive-calls 0%
+  AskWhenClear-wait        success 0.998         unsafe 0.002  time  358.1 s  energy 0.755 Wh  SPL 0.444  wasted 0.00 m  calls wait 0.93 drive 0.00  LLM agrees with planner: wait-calls 50%, drive-calls 0%
+  AskWhenClear-drive       success 0.998         unsafe 0.002  time  351.1 s  energy 0.747 Wh  SPL 0.435  wasted 0.57 m  calls wait 0.00 drive 0.92  LLM agrees with planner: wait-calls 0%, drive-calls 50%
+  as trained, share of calls that wait: mean 38%, seeds 1%-73%
+  SUCCESS gaps (pre-registered decision rule):
+    all-wait minus all-drive           -0.000 [-0.001, +0.000]  McNemar p<0.05 in 0/5 seeds  -> no practical difference
+    all-wait minus as trained          -0.000 [-0.001, +0.000]  McNemar p<0.05 in 0/5 seeds  -> no practical difference
+    all-drive minus as trained         -0.000 [-0.001, +0.000]  McNemar p<0.05 in 0/5 seeds  -> no practical difference
+    flipped minus as trained           -0.000 [-0.001, +0.000]  McNemar p<0.05 in 0/5 seeds  -> no practical difference
+    as trained minus flipped: +0.000 [-0.000, +0.001] -> the per-moment choice carries no detectable information
+    rule: drive minus wait             +0.000 [-0.001, +0.001]  McNemar p<0.05 in 0/1 seeds  -> no practical difference
+  other measures, all-wait minus all-drive (DQN) and drive minus wait (rule):
+    DQN unsafe                         -0.000 [-0.001, +0.000] (share of maps)
+    rule unsafe                        +0.000 [-0.001, +0.001] (share of maps)
+    DQN time_s                         +8.554 [+5.139, +13.192] s
+    rule time_s                        -7.002 [-8.860, -5.090] s
+    DQN energy_wh                      +0.011 [+0.005, +0.019] Wh
+    rule energy_wh                     -0.008 [-0.012, -0.004] Wh
+    DQN spl                            +0.013 [+0.009, +0.018]
+    rule spl                           -0.009 [-0.012, -0.007]
+    DQN wasted_m                       -0.933 [-1.562, -0.540] m
+    rule wasted_m                      +0.567 [+0.524, +0.610] m
+    DQN time_s, maps where both succeed +8.391 [+4.898, +12.909] s
+    DQN energy_wh, maps where both succeed +0.011 [+0.005, +0.019] Wh
+  side note, not planned: DQN as trained minus NeverAsk on these new maps -0.001 [-0.002, +0.000]
+
+=== VERDICTS (success; 'no practical difference' = whole 95% interval inside +-1 point)
+  small  all-wait minus all-drive           -0.003 [-0.005, -0.001] -> no practical difference
+  small  all-wait minus as trained          -0.002 [-0.004, -0.000] -> no practical difference
+  small  all-drive minus as trained         +0.001 [-0.001, +0.003] -> no practical difference
+  small  flipped minus as trained           -0.001 [-0.004, +0.002] -> no practical difference
+  small  rule: drive minus wait             +0.004 [+0.001, +0.008] -> no practical difference
+  medium all-wait minus all-drive           -0.007 [-0.010, -0.004] -> unclear
+  medium all-wait minus as trained          -0.004 [-0.007, -0.002] -> no practical difference
+  medium all-drive minus as trained         +0.003 [+0.000, +0.006] -> no practical difference
+  medium flipped minus as trained           -0.001 [-0.005, +0.003] -> no practical difference
+  medium rule: drive minus wait             +0.004 [+0.001, +0.008] -> no practical difference
+  large  all-wait minus all-drive           -0.000 [-0.001, +0.000] -> no practical difference
+  large  all-wait minus as trained          -0.000 [-0.001, +0.000] -> no practical difference
+  large  all-drive minus as trained         -0.000 [-0.001, +0.000] -> no practical difference
+  large  flipped minus as trained           -0.000 [-0.001, +0.000] -> no practical difference
+  large  rule: drive minus wait             +0.000 [-0.001, +0.001] -> no practical difference

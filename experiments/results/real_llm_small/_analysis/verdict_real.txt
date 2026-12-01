@@ -1,0 +1,69 @@
+One-time scoring: seed-0 test maps 7000-9999, small battery, default reward.
+
+== measured world
+  policy                                               success [95%]          sd     unsafe home-empty SPL   Wh    calls time  reward ask clear/weak/none
+  DQN trained in the measured world, selected, 8 seeds 0.646 [0.632, 0.660]  0.006  0.021  0.332      0.323 0.632  5.06   309  5.97  0.95/0.72/0.41
+  same, final.pt                                       0.643 [0.627, 0.658]  0.013  0.020  0.337      0.319 0.637  6.24   310  5.95  0.94/0.77/0.57
+  transfer: placeholder-trained DQN, 8 seeds           0.648 [0.627, 0.668]  0.019  0.008  0.344      0.328 0.607  0.90   302  6.06  0.87/0.06/0.01
+  NeverAsk                                             0.644 [0.627, 0.661]    -    0.356  0.000      0.318 0.596  0.00   298  4.59  0.00/0.00/0.00
+  AskWhenClear                                         0.677 [0.660, 0.694]    -    0.323  0.000      0.337 0.581  0.82   290  5.07  1.00/0.00/0.00
+  AskWhenClear+home                                    0.676 [0.659, 0.693]    -    0.018  0.306      0.337 0.631  0.82   315  6.28  0.95/0.00/0.00
+  AskWhenClear+ideal                                   0.722 [0.706, 0.738]    -    0.278  0.000      0.379 0.553  0.76   277  5.76  1.00/0.00/0.00
+  AlwaysAskWait                                        0.632 [0.614, 0.649]    -    0.368  0.000      0.310 0.604  9.19   290  4.38  1.00/1.00/1.00
+  PeriodicAsk3                                         0.635 [0.617, 0.652]    -    0.365  0.000      0.312 0.602  3.75   296  4.43  0.36/0.35/0.37
+  ConfidenceThreshold0.5                               0.602 [0.585, 0.620]    -    0.398  0.000      0.292 0.620  8.79   299  3.94  0.00/1.00/1.00
+  HandTunedRule                                        0.602 [0.585, 0.620]    -    0.360  0.037      0.292 0.625  8.79   302  4.09  0.00/1.00/0.99
+  AlwaysAskDrive                                       0.632 [0.614, 0.649]    -    0.368  0.000      0.310 0.604  9.19   290  4.38  1.00/1.00/1.00
+== placeholder world
+  policy                                               success [95%]          sd     unsafe home-empty SPL   Wh    calls time  reward ask clear/weak/none
+  placeholder-trained DQN, selected, 8 seeds           0.689 [0.673, 0.705]  0.008  0.017  0.293      0.364 0.627  1.00   291  6.47  0.95/0.15/0.01
+  NeverAsk                                             0.644 [0.627, 0.661]    -    0.356  0.000      0.318 0.596  0.00   298  4.59  0.00/0.00/0.00
+  AskWhenClear                                         0.705 [0.688, 0.721]    -    0.295  0.000      0.373 0.590  0.75   279  5.49  1.00/0.00/0.00
+  AskWhenClear+home                                    0.704 [0.687, 0.720]    -    0.016  0.281      0.373 0.636  0.75   302  6.60  0.96/0.00/0.00
+  AlwaysAskWait                                        0.445 [0.427, 0.463]    -    0.555  0.000      0.279 0.722  6.26   229  1.53  1.00/1.00/1.00
+  PeriodicAsk3                                         0.536 [0.518, 0.554]    -    0.464  0.000      0.305 0.657  3.20   261  2.90  0.37/0.35/0.38
+  ConfidenceThreshold0.5                               0.389 [0.371, 0.406]    -    0.611  0.000      0.230 0.740  6.20   240  0.68  0.00/1.00/1.00
+  HandTunedRule                                        0.389 [0.371, 0.406]    -    0.482  0.129      0.230 0.756  6.20   248  1.19  0.00/0.98/0.98
+  AlwaysAskDrive                                       0.464 [0.446, 0.482]    -    0.536  0.000      0.260 0.711  6.18   205  1.79  1.00/1.00/1.00
+== split worlds (added before scoring)
+  policy                                               success [95%]          sd     unsafe home-empty SPL   Wh    calls time  reward ask clear/weak/none
+  AskWhenClear, only the accuracy measured             0.661 [0.644, 0.677]    -    0.339  0.000      0.333 0.615  0.80   291  4.81  1.00/0.00/0.00
+  AskWhenClear, only cost and latency measured         0.720 [0.704, 0.736]    -    0.280  0.000      0.377 0.556  0.76   277  5.73  1.00/0.00/0.00
+
+per-seed success, measured-world DQN: 0.646 0.650 0.657 0.642 0.637 0.653 0.643 0.644
+per-seed calls per episode, measured-world DQN: 5.27 4.82 5.19 6.58 6.31 3.24 5.24 3.85
+selected episodes: {'small_real_seed0': 19500, 'small_real_seed1': 17500, 'small_real_seed2': 12500, 'small_real_seed3': 18500, 'small_real_seed4': 12500, 'small_real_seed5': 11000, 'small_real_seed6': 17500, 'small_real_seed7': 13000}
+go-home buffers: {'real:NeverAsk': '0', 'real:AskWhenClear': '0', 'ph:AskWhenClear': '0'}
+
+== VERDICTS (measured world; rules fixed before any runs, amended before scoring)
+  Beats NeverAsk:       NO  gap +0.2 [-1.4, +1.8] points (most cautious [-1.7, +2.1]); unsafe endings: worst network 0.034 (mean 0.021), limit 0.05; McNemar p<0.05 ahead in 0 and behind in 0 of 8; ahead in 4 of 8; most cautious gives NO; with the cap on the mean instead: NO
+  Matches AskWhenClear: NO  gap -3.1 [-4.7, -1.5] points (most cautious [-4.9, -1.3]); McNemar p<0.05 ahead in 0 and behind in 8 of 8; ahead in 0 of 8; most cautious gives NO
+  Beats the safe rule:  NO  gap -3.0 [-4.6, -1.4] points (most cautious [-4.8, -1.2]); McNemar p<0.05 ahead in 0 and behind in 8 of 8; ahead in 0 of 8; most cautious gives NO
+  Converged:            YES  last 2k 0.6322 vs previous 2k 0.6284 (+0.38 points)
+
+== DESCRIBED (intervals, no verdict)
+  H-cheap, calls per episode, measured-world DQN (own world) minus placeholder-trained DQN (own world): +4.06 [+3.23, +4.87] calls (most cautious [+2.99, +5.13])
+     ask rate at clear moments, measured-world DQN minus placeholder-trained: +0.002 [-0.032, +0.032] (0.950, per network 0.85-0.98, against 0.947, per network 0.91-0.98)
+     ask rate at weak  moments, measured-world DQN minus placeholder-trained: +0.575 [+0.453, +0.692] (0.722, per network 0.48-0.92, against 0.146, per network 0.01-0.25)
+     ask rate at none  moments, measured-world DQN minus placeholder-trained: +0.405 [+0.307, +0.503] (0.411, per network 0.22-0.60, against 0.007, per network 0.00-0.04)
+  H-weak: AskWhenClear minus NeverAsk (NeverAsk is the same in every world)
+     placeholder world +6.0 [+4.9, +7.2] points (most cautious [+4.9, +7.2])
+     measured world    +3.3 [+2.1, +4.5] points (most cautious [+2.1, +4.5])
+     only the accuracy measured +1.6 [+0.3, +2.9] points (most cautious [+0.3, +2.9]); only cost and latency measured +7.6 [+6.5, +8.7] points (most cautious [+6.5, +8.7])
+     change, net effect of the measured LLM (weaker, cheaper, faster): -2.7 [-3.7, -1.8] points (most cautious [-3.7, -1.8])
+     of which: accuracy alone -4.4 [-5.4, -3.4] points (most cautious [-5.4, -3.4]); cost and latency alone +1.6 [+1.1, +2.0] points (most cautious [+1.1, +2.0])
+  ideal free LLM ceiling minus NeverAsk: +7.8 [+6.7, +8.9] points (most cautious [+6.7, +8.9])
+  The guess (not a rule): DQN's lead over NeverAsk, measured world minus placeholder world = measured-world DQN minus placeholder-trained DQN, each in its own world (net: accuracy, cost and latency, and retraining): -4.3 [-5.9, -2.8] points (most cautious [-6.0, -2.6])
+     for scale: placeholder-trained DQN minus NeverAsk in its own world +4.5 [+3.2, +5.8] points (most cautious [+2.9, +6.0])
+  transfer: placeholder-trained DQN in the measured world minus in its own world: -4.2 [-5.9, -2.5] points (most cautious [-6.2, -2.1]); calls -0.10 [-0.23, +0.02] calls (most cautious [-0.27, +0.06])
+     (its latency input drops from 0.27-0.30 in training to 0.023-0.026 here. The merged ROS node would also feed far below the training range with the live model, but not the same: it starts each episode at 2.0 s / 30 = 0.067 and falls slowly towards 0.026; mission_node.py:86, :210)
+  measured-trained minus placeholder-trained, both in the measured world (paired by seed number): -0.1 [-2.0, +1.8] points (most cautious [-2.3, +2.1])
+  placeholder-trained DQN minus NeverAsk in the measured world: +0.3 [-1.5, +2.0] points (most cautious [-1.8, +2.5])
+  measured-world DQN minus NeverAsk:
+     home without object +33.2 [+31.8, +34.7] points (most cautious [+31.6, +34.8]); shield -33.0 [-34.7, -31.2] points (most cautious [-35.1, -30.9]); battery dead -0.4 [-0.9, +0.1] points (most cautious [-1.0, +0.2]); unsafe -33.4 [-35.1, -31.6] points (most cautious [-35.5, -31.3])
+     SPL +0.005 [-0.007, +0.016] (most cautious [-0.009, +0.018]); energy +36.0 [+26.4, +45.1] mWh (most cautious [+25.0, +47.0]); time +11.6 [+6.9, +16.0] s (most cautious [+6.4, +16.9])
+  measured-world DQN minus placeholder-trained DQN, each in its own world:
+     home without object +3.9 [+2.3, +5.5] points (most cautious [+2.0, +5.7]); shield +0.3 [-0.2, +0.8] points (most cautious [-0.3, +0.8]); battery dead +0.2 [-0.2, +0.6] points (most cautious [-0.3, +0.6]); unsafe +0.4 [-0.2, +1.1] points (most cautious [-0.3, +1.1])
+     SPL -0.041 [-0.051, -0.030] (most cautious [-0.053, -0.029]); energy +4.7 [-5.6, +14.4] mWh (most cautious [-7.4, +16.8]); time +19.0 [+15.1, +22.9] s (most cautious [+14.5, +23.4])
+
+checks passed: labels, maps 7000-9999, worlds, transfer flags, world differences and per-map fields as planned; NeverAsk never asks and is identical, map by map, in both worlds; AlwaysAskDrive equals AlwaysAskWait, map by map, in the measured world
