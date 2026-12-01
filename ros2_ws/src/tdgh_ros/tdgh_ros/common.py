@@ -24,6 +24,8 @@ RANK_FRONTIERS = "/tdgh/rank_frontiers"
 DECIDE = "/tdgh/decide"
 DECISION = "/tdgh/decision"
 OBJECT_FOUND = "/tdgh/object_found"
+SEEN_OBJECTS = "/tdgh/seen_objects"
+OBJECT_MARKERS = "/tdgh/object_markers"
 EPISODE_OUTCOME = "/tdgh/episode_outcome"
 
 MAP_FRAME = "map"
