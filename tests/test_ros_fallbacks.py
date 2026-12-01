@@ -95,3 +95,22 @@ def test_interface_files_listed_in_cmake():
     assert files
     for f in files:
         assert f'"{f}"' in cmake, f"{f} missing from rosidl_generate_interfaces"
+
+
+def test_launch_arguments_are_not_shadowed_by_tdgh_yaml():
+    # tdgh_nodes.launch.py names its nodes but gives no namespace, so launch_ros passes a node's
+    # launch-argument parameters under "/**", and a node's own section in tdgh.yaml beats "/**".
+    # A parameter set in both places silently keeps the yaml value (policy:= and llm_backend:= did nothing).
+    pkg = ROOT / "ros2_ws" / "src" / "tdgh_ros"
+    launch = (pkg / "launch" / "tdgh_nodes.launch.py").read_text()
+    config = (pkg / "config" / "tdgh.yaml").read_text()
+    sim = re.search(r"^\s+sim = \{(.*?)\}", launch, flags=re.M | re.S)  # given to every node
+    every_node = set(re.findall(r'"(\w+)":', sim.group(1)))
+    own = {name: set(re.findall(r'"(\w+)":', body))
+           for name, body in re.findall(r'node\("(\w+)", \{(.*?)\}\)', launch, flags=re.S)}
+    assert every_node == {"use_sim_time"} and {"policy_node", "llm_node"} <= set(own)
+    for name in re.findall(r'node\("(\w+)"', launch):
+        params = every_node | own.get(name, set())
+        section = re.search(rf"^{name}:\n(.*?)(?=^[\w/]|\Z)", config, flags=re.M | re.S)
+        in_yaml = set(re.findall(r"^\s+(\w+):", section.group(1), flags=re.M)) if section else set()
+        assert not params & in_yaml, f"{name}: {sorted(params & in_yaml)} also set in tdgh.yaml"

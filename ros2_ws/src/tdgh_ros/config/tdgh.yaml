@@ -1,5 +1,8 @@
 # Parameters for our nodes. Units: metres, seconds, Wh, W.
 # The dock is the map origin (= where the robot spawns, since SLAM starts there).
+# Parameters that tdgh_nodes.launch.py sets from its launch arguments are left out: a value
+# in a node's section here would beat the launch argument without a warning
+# (docs/ros_interfaces.md).
 /**:
   ros__parameters:
     dock_x: 0.0
@@ -25,7 +28,6 @@ battery_node:
 
 llm_node:
   ros__parameters:
-    backend: stub            # stub | live | recorded
     model: llama3.2:3b
     cache_path: ""
     stub_latency_s: 2.0
@@ -33,14 +35,10 @@ llm_node:
 
 policy_node:
   ros__parameters:
-    policy: rule
-    checkpoint: ""
     rule_reserve_frac: 0.1
 
 mission_node:
   ros__parameters:
-    target_object: chair
-    use_custom_planner: false
     autostart: true
     goal_timeout_s: 90.0
     dock_tolerance_m: 0.4
