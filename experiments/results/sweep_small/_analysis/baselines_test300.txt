@@ -1,0 +1,12 @@
+battery small (1.1 Wh), 300 test episodes:
+  NeverAsk                 success 0.65  spl 0.326  Wh 0.604  calls 0.00  agree -  dec med 13 p99 21  | success 196, shield 100, stranded 4  (n=300)
+  AlwaysAskWait            success 0.41  spl 0.268  Wh 0.728  calls 6.41  agree 0.37  dec med 9 p99 10  | success 123, shield 166, stranded 11  (n=300)
+  PeriodicAsk3             success 0.56  spl 0.317  Wh 0.669  calls 3.25  agree 0.35  dec med 11 p99 14  | success 169, shield 123, stranded 8  (n=300)
+  ConfidenceThreshold0.5   success 0.35  spl 0.224  Wh 0.740  calls 6.35  agree 0.37  dec med 9 p99 11  | success 106, shield 185, stranded 9  (n=300)
+  HandTunedRule            success 0.35  spl 0.224  Wh 0.757  calls 6.35  agree 0.37  dec med 9 p99 11  | success 106, home_no_object 38, shield 147, dead_going_home 9  (n=300)
+  AlwaysAskDrive           success 0.44  spl 0.249  Wh 0.736  calls 6.41  agree 0.38  dec med 8 p99 10  | success 132, shield 153, stranded 13, dead_with_object 1, dead_exploring 1  (n=300)
+  AskWhenClear             success 0.71  spl 0.375  Wh 0.592  calls 0.68  agree 0.51  dec med 11 p99 20  | success 213, shield 85, stranded 2  (n=300)
+  AskWhenClear+return      success 0.65  spl 0.358  Wh 0.605  calls 0.62  agree 0.50  dec med 11 p99 19  | success 194, home_no_object 105, dead_going_home 1  (n=300)
+  AskWhenClear+ideal       success 0.73  spl 0.379  Wh 0.561  calls 0.68  agree 0.50  dec med 11 p99 20  | success 218, shield 79, stranded 2, dead_with_object 1  (n=300)
+  NeverAsk decision points by llm_score_ambiguity: 0.00: 9%, 0.67: 17%, 1.00: 74%
+24439 decision steps, 187 steps/s per worker, 76 s wall

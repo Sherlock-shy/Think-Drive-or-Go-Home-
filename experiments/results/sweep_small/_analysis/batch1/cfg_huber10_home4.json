@@ -1,0 +1,40 @@
+{
+  "env": "tdgh",
+  "episodes": 10000,
+  "seed": 0,
+  "battery_size": "small",
+  "battery_blind": false,
+  "n_actions": 4,
+  "eval_every": 500,
+  "eval_episodes": 300,
+  "checkpoint_every": 500,
+  "solved_mean_return": null,
+  "dqn": {
+    "gamma": 0.99,
+    "lr": 0.0005,
+    "batch_size": 64,
+    "buffer_size": 50000,
+    "hidden_sizes": [
+      64,
+      64
+    ],
+    "double_dqn": true,
+    "huber_delta": 10,
+    "grad_clip_norm": 10.0,
+    "eps_start": 1.0,
+    "eps_end": 0.05,
+    "eps_decay_steps": 8000,
+    "warmup_steps": 1000,
+    "train_every": 1,
+    "target_update_every": 500,
+    "time_scale_s": null,
+    "device": "cpu"
+  },
+  "mock": {},
+  "sim": {
+    "reward": {
+      "energy_cost_per_wh": 1,
+      "home_no_object": -4
+    }
+  }
+}

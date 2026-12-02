@@ -1,0 +1,995 @@
+{
+ "checks": [
+  "labels, maps 7000-9999, worlds, transfer flags, world differences and per-map fields as planned",
+  "NeverAsk never asks and is identical, map by map, in both worlds",
+  "AlwaysAskDrive equals AlwaysAskWait, map by map, in the measured world"
+ ],
+ "table": {
+  "measured world: DQN trained in the measured world, selected, 8 seeds": {
+   "n": 8,
+   "success": 0.6464583333333334,
+   "lo": 0.632290625,
+   "hi": 0.659625,
+   "sd_over_seeds": 0.006334429729659951,
+   "per_seed_success": [
+    0.6456666666666667,
+    0.6496666666666666,
+    0.6566666666666666,
+    0.6423333333333333,
+    0.637,
+    0.653,
+    0.643,
+    0.6443333333333333
+   ],
+   "unsafe": 0.0215,
+   "unsafe_max_seed": 0.033666666666666664,
+   "shield": 0.01125,
+   "battery_dead": 0.01025,
+   "home_no_object": 0.3320416666666667,
+   "spl": 0.3229676308628428,
+   "energy_wh": 0.631774753605459,
+   "calls": 5.061541666666667,
+   "per_seed_calls": [
+    5.273,
+    4.817333333333333,
+    5.190333333333333,
+    6.577333333333334,
+    6.307666666666667,
+    3.2363333333333335,
+    5.237,
+    3.8533333333333335
+   ],
+   "time_s": 309.4976607037083,
+   "reward": 5.973791666666667,
+   "ask_rate": {
+    "clear": 0.9495267332227377,
+    "weak": 0.7217030494237666,
+    "none": 0.41148467098025165
+   },
+   "return_spare_median_wh": 0.1370268058497459
+  },
+  "measured world: same, final.pt": {
+   "n": 8,
+   "success": 0.6426666666666667,
+   "lo": 0.6265833333333333,
+   "hi": 0.657875,
+   "sd_over_seeds": 0.013295183517421075,
+   "per_seed_success": [
+    0.6343333333333333,
+    0.6436666666666667,
+    0.634,
+    0.6553333333333333,
+    0.664,
+    0.621,
+    0.6446666666666667,
+    0.6443333333333333
+   ],
+   "unsafe": 0.019916666666666666,
+   "unsafe_max_seed": 0.028333333333333332,
+   "shield": 0.01125,
+   "battery_dead": 0.008666666666666666,
+   "home_no_object": 0.33741666666666664,
+   "spl": 0.31894472518472766,
+   "energy_wh": 0.6365645604393861,
+   "calls": 6.237166666666667,
+   "per_seed_calls": [
+    8.27,
+    6.3133333333333335,
+    6.295333333333334,
+    4.158,
+    3.7323333333333335,
+    8.334,
+    5.833,
+    6.961333333333333
+   ],
+   "time_s": 310.41594878080815,
+   "reward": 5.9463333333333335,
+   "ask_rate": {
+    "clear": 0.9436241694935177,
+    "weak": 0.7652439108653575,
+    "none": 0.5733363787948269
+   },
+   "return_spare_median_wh": 0.13559686513617636
+  },
+  "measured world: transfer: placeholder-trained DQN, 8 seeds": {
+   "n": 8,
+   "success": 0.6476666666666666,
+   "lo": 0.6272072916666667,
+   "hi": 0.6675010416666667,
+   "sd_over_seeds": 0.018977848406990967,
+   "per_seed_success": [
+    0.6546666666666666,
+    0.6536666666666666,
+    0.6296666666666667,
+    0.6683333333333333,
+    0.638,
+    0.6663333333333333,
+    0.6136666666666667,
+    0.657
+   ],
+   "unsafe": 0.008416666666666668,
+   "unsafe_max_seed": 0.024333333333333332,
+   "shield": 0.0027083333333333334,
+   "battery_dead": 0.0057083333333333335,
+   "home_no_object": 0.34391666666666665,
+   "spl": 0.32771000503214187,
+   "energy_wh": 0.6069342116854392,
+   "calls": 0.8972916666666666,
+   "per_seed_calls": [
+    0.6866666666666666,
+    0.7203333333333334,
+    0.6676666666666666,
+    0.8483333333333334,
+    1.1803333333333332,
+    1.277,
+    1.0183333333333333,
+    0.7796666666666666
+   ],
+   "time_s": 302.3347057545236,
+   "reward": 6.062125,
+   "ask_rate": {
+    "clear": 0.8705112517659425,
+    "weak": 0.05962406920658057,
+    "none": 0.008957066120784415
+   },
+   "return_spare_median_wh": 0.18221505568362772
+  },
+  "measured world: NeverAsk": {
+   "n": 1,
+   "success": 0.6443333333333333,
+   "lo": 0.6270281183814679,
+   "hi": 0.6612693737366252,
+   "sd_over_seeds": null,
+   "per_seed_success": null,
+   "unsafe": 0.3556666666666667,
+   "unsafe_max_seed": 0.3556666666666667,
+   "shield": 0.3413333333333333,
+   "battery_dead": 0.014333333333333333,
+   "home_no_object": 0.0,
+   "spl": 0.3183897062736363,
+   "energy_wh": 0.595755,
+   "calls": 0,
+   "per_seed_calls": null,
+   "time_s": 297.8775,
+   "reward": 4.593333333333334,
+   "ask_rate": {
+    "clear": 0.0,
+    "weak": 0.0,
+    "none": 0.0
+   },
+   "return_spare_median_wh": null
+  },
+  "measured world: AskWhenClear": {
+   "n": 1,
+   "success": 0.6773333333333333,
+   "lo": 0.6603865611560756,
+   "hi": 0.6938265238481404,
+   "sd_over_seeds": null,
+   "per_seed_success": null,
+   "unsafe": 0.32266666666666666,
+   "unsafe_max_seed": 0.32266666666666666,
+   "shield": 0.305,
+   "battery_dead": 0.017666666666666667,
+   "home_no_object": 0.0,
+   "spl": 0.33691250665926564,
+   "energy_wh": 0.5813454240994721,
+   "calls": 0.8233333333333334,
+   "per_seed_calls": null,
+   "time_s": 289.6305555210669,
+   "reward": 5.071666666666666,
+   "ask_rate": {
+    "clear": 1.0,
+    "weak": 0.0,
+    "none": 0.0
+   },
+   "return_spare_median_wh": null
+  },
+  "measured world: AskWhenClear+home": {
+   "n": 1,
+   "success": 0.6763333333333333,
+   "lo": 0.6593743369868555,
+   "hi": 0.69284130580869,
+   "sd_over_seeds": null,
+   "per_seed_success": null,
+   "unsafe": 0.017666666666666667,
+   "unsafe_max_seed": 0.017666666666666667,
+   "shield": 0.0003333333333333333,
+   "battery_dead": 0.017333333333333333,
+   "home_no_object": 0.306,
+   "spl": 0.3365487636483666,
+   "energy_wh": 0.6314432743010463,
+   "calls": 0.822,
+   "per_seed_calls": null,
+   "time_s": 314.6811345691504,
+   "reward": 6.282333333333334,
+   "ask_rate": {
+    "clear": 0.9506553585196608,
+    "weak": 0.0,
+    "none": 0.0
+   },
+   "return_spare_median_wh": 0.11000000983476639
+  },
+  "measured world: AskWhenClear+ideal": {
+   "n": 1,
+   "success": 0.7223333333333334,
+   "lo": 0.7060306822526087,
+   "hi": 0.738067302141775,
+   "sd_over_seeds": null,
+   "per_seed_success": null,
+   "unsafe": 0.2776666666666667,
+   "unsafe_max_seed": 0.2776666666666667,
+   "shield": 0.263,
+   "battery_dead": 0.014666666666666666,
+   "home_no_object": 0.0,
+   "spl": 0.37890947624708404,
+   "energy_wh": 0.55344,
+   "calls": 0.756,
+   "per_seed_calls": null,
+   "time_s": 276.72,
+   "reward": 5.761666666666667,
+   "ask_rate": {
+    "clear": 1.0,
+    "weak": 0.0,
+    "none": 0.0
+   },
+   "return_spare_median_wh": null
+  },
+  "measured world: AlwaysAskWait": {
+   "n": 1,
+   "success": 0.6316666666666667,
+   "lo": 0.6142477369097072,
+   "hi": 0.6487488205652276,
+   "sd_over_seeds": null,
+   "per_seed_success": null,
+   "unsafe": 0.36833333333333335,
+   "unsafe_max_seed": 0.36833333333333335,
+   "shield": 0.3496666666666667,
+   "battery_dead": 0.018666666666666668,
+   "home_no_object": 0.0,
+   "spl": 0.3096845828268918,
+   "energy_wh": 0.6038721061599919,
+   "calls": 9.192666666666666,
+   "per_seed_calls": null,
+   "time_s": 290.33202095327437,
+   "reward": 4.381666666666667,
+   "ask_rate": {
+    "clear": 1.0,
+    "weak": 1.0,
+    "none": 1.0
+   },
+   "return_spare_median_wh": null
+  },
+  "measured world: PeriodicAsk3": {
+   "n": 1,
+   "success": 0.6346666666666667,
+   "lo": 0.6172735053007243,
+   "hi": 0.6517153788002218,
+   "sd_over_seeds": null,
+   "per_seed_success": null,
+   "unsafe": 0.36533333333333334,
+   "unsafe_max_seed": 0.36533333333333334,
+   "shield": 0.347,
+   "battery_dead": 0.018333333333333333,
+   "home_no_object": 0.0,
+   "spl": 0.3122558933600569,
+   "energy_wh": 0.6018906846428492,
+   "calls": 3.7456666666666667,
+   "per_seed_calls": null,
+   "time_s": 296.198011716527,
+   "reward": 4.428333333333334,
+   "ask_rate": {
+    "clear": 0.35932721712538224,
+    "weak": 0.3498457630194157,
+    "none": 0.3674604847207587
+   },
+   "return_spare_median_wh": null
+  },
+  "measured world: ConfidenceThreshold0.5": {
+   "n": 1,
+   "success": 0.6023333333333334,
+   "lo": 0.5846996511419431,
+   "hi": 0.6197052682119937,
+   "sd_over_seeds": null,
+   "per_seed_success": null,
+   "unsafe": 0.39766666666666667,
+   "unsafe_max_seed": 0.39766666666666667,
+   "shield": 0.379,
+   "battery_dead": 0.018666666666666668,
+   "home_no_object": 0.0,
+   "spl": 0.29153279479141386,
+   "energy_wh": 0.6196437349307357,
+   "calls": 8.790333333333333,
+   "per_seed_calls": null,
+   "time_s": 298.7232727624999,
+   "reward": 3.941666666666667,
+   "ask_rate": {
+    "clear": 0.0,
+    "weak": 1.0,
+    "none": 1.0
+   },
+   "return_spare_median_wh": null
+  },
+  "measured world: HandTunedRule": {
+   "n": 1,
+   "success": 0.6023333333333334,
+   "lo": 0.5846996511419431,
+   "hi": 0.6197052682119937,
+   "sd_over_seeds": null,
+   "per_seed_success": null,
+   "unsafe": 0.36033333333333334,
+   "unsafe_max_seed": 0.36033333333333334,
+   "shield": 0.3416666666666667,
+   "battery_dead": 0.018666666666666668,
+   "home_no_object": 0.037333333333333336,
+   "spl": 0.29153279479141386,
+   "energy_wh": 0.6254687349307356,
+   "calls": 8.790333333333333,
+   "per_seed_calls": null,
+   "time_s": 301.6357727624999,
+   "reward": 4.091,
+   "ask_rate": {
+    "clear": 0.0,
+    "weak": 0.9955512572533849,
+    "none": 0.9947389720760825
+   },
+   "return_spare_median_wh": 0.01867421343922615
+  },
+  "measured world: AlwaysAskDrive": {
+   "n": 1,
+   "success": 0.6316666666666667,
+   "lo": 0.6142477369097072,
+   "hi": 0.6487488205652276,
+   "sd_over_seeds": null,
+   "per_seed_success": null,
+   "unsafe": 0.36833333333333335,
+   "unsafe_max_seed": 0.36833333333333335,
+   "shield": 0.3496666666666667,
+   "battery_dead": 0.018666666666666668,
+   "home_no_object": 0.0,
+   "spl": 0.3096845828268918,
+   "energy_wh": 0.6038721061599919,
+   "calls": 9.192666666666666,
+   "per_seed_calls": null,
+   "time_s": 290.33202095327437,
+   "reward": 4.381666666666667,
+   "ask_rate": {
+    "clear": 1.0,
+    "weak": 1.0,
+    "none": 1.0
+   },
+   "return_spare_median_wh": null
+  },
+  "placeholder world: placeholder-trained DQN, selected, 8 seeds": {
+   "n": 8,
+   "success": 0.6892499999999999,
+   "lo": 0.6728333333333334,
+   "hi": 0.7052510416666666,
+   "sd_over_seeds": 0.008166423708728068,
+   "per_seed_success": [
+    0.698,
+    0.6906666666666667,
+    0.692,
+    0.6966666666666667,
+    0.693,
+    0.678,
+    0.69,
+    0.6756666666666666
+   ],
+   "unsafe": 0.01725,
+   "unsafe_max_seed": 0.029666666666666668,
+   "shield": 0.008583333333333333,
+   "battery_dead": 0.008666666666666666,
+   "home_no_object": 0.2935,
+   "spl": 0.3636003667548501,
+   "energy_wh": 0.6270842386957913,
+   "calls": 1.0015,
+   "per_seed_calls": [
+    0.894,
+    1.0146666666666666,
+    0.875,
+    0.7726666666666666,
+    0.967,
+    1.3253333333333333,
+    1.041,
+    1.1223333333333334
+   ],
+   "time_s": 290.53809862221186,
+   "reward": 6.469416666666667,
+   "ask_rate": {
+    "clear": 0.9471101170139709,
+    "weak": 0.1464898596153645,
+    "none": 0.006665343552417958
+   },
+   "return_spare_median_wh": 0.14347062571905556
+  },
+  "placeholder world: NeverAsk": {
+   "n": 1,
+   "success": 0.6443333333333333,
+   "lo": 0.6270281183814679,
+   "hi": 0.6612693737366252,
+   "sd_over_seeds": null,
+   "per_seed_success": null,
+   "unsafe": 0.3556666666666667,
+   "unsafe_max_seed": 0.3556666666666667,
+   "shield": 0.3413333333333333,
+   "battery_dead": 0.014333333333333333,
+   "home_no_object": 0.0,
+   "spl": 0.3183897062736363,
+   "energy_wh": 0.595755,
+   "calls": 0,
+   "per_seed_calls": null,
+   "time_s": 297.8775,
+   "reward": 4.593333333333334,
+   "ask_rate": {
+    "clear": 0.0,
+    "weak": 0.0,
+    "none": 0.0
+   },
+   "return_spare_median_wh": null
+  },
+  "placeholder world: AskWhenClear": {
+   "n": 1,
+   "success": 0.7046666666666667,
+   "lo": 0.6880886244972149,
+   "hi": 0.7207212142106584,
+   "sd_over_seeds": null,
+   "per_seed_success": null,
+   "unsafe": 0.29533333333333334,
+   "unsafe_max_seed": 0.29533333333333334,
+   "shield": 0.2796666666666667,
+   "battery_dead": 0.015666666666666666,
+   "home_no_object": 0.0,
+   "spl": 0.3729376682216359,
+   "energy_wh": 0.5901336629995395,
+   "calls": 0.748,
+   "per_seed_calls": null,
+   "time_s": 279.3582739348347,
+   "reward": 5.491666666666666,
+   "ask_rate": {
+    "clear": 1.0,
+    "weak": 0.0,
+    "none": 0.0
+   },
+   "return_spare_median_wh": null
+  },
+  "placeholder world: AskWhenClear+home": {
+   "n": 1,
+   "success": 0.7036666666666667,
+   "lo": 0.6870739287893628,
+   "hi": 0.7197384677098402,
+   "sd_over_seeds": null,
+   "per_seed_success": null,
+   "unsafe": 0.015666666666666666,
+   "unsafe_max_seed": 0.015666666666666666,
+   "shield": 0.0003333333333333333,
+   "battery_dead": 0.015333333333333332,
+   "home_no_object": 0.2806666666666667,
+   "spl": 0.37257392521073684,
+   "energy_wh": 0.6360377556746207,
+   "calls": 0.7466666666666667,
+   "per_seed_calls": null,
+   "time_s": 302.3379573424078,
+   "reward": 6.601,
+   "ask_rate": {
+    "clear": 0.9564474807856533,
+    "weak": 0.0,
+    "none": 0.0
+   },
+   "return_spare_median_wh": 0.11000000163912774
+  },
+  "placeholder world: AlwaysAskWait": {
+   "n": 1,
+   "success": 0.445,
+   "lo": 0.4272978829196048,
+   "hi": 0.4628427956035238,
+   "sd_over_seeds": null,
+   "per_seed_success": null,
+   "unsafe": 0.555,
+   "unsafe_max_seed": 0.555,
+   "shield": 0.526,
+   "battery_dead": 0.029,
+   "home_no_object": 0.0,
+   "spl": 0.2790280222619693,
+   "energy_wh": 0.7217514128652587,
+   "calls": 6.263,
+   "per_seed_calls": null,
+   "time_s": 229.21444330981703,
+   "reward": 1.53,
+   "ask_rate": {
+    "clear": 1.0,
+    "weak": 1.0,
+    "none": 1.0
+   },
+   "return_spare_median_wh": null
+  },
+  "placeholder world: PeriodicAsk3": {
+   "n": 1,
+   "success": 0.536,
+   "lo": 0.5181194822721695,
+   "hi": 0.5537884372399646,
+   "sd_over_seeds": null,
+   "per_seed_success": null,
+   "unsafe": 0.464,
+   "unsafe_max_seed": 0.464,
+   "shield": 0.437,
+   "battery_dead": 0.027,
+   "home_no_object": 0.0,
+   "spl": 0.30507211478384705,
+   "energy_wh": 0.6571303264234833,
+   "calls": 3.2043333333333335,
+   "per_seed_calls": null,
+   "time_s": 261.1978544006183,
+   "reward": 2.905,
+   "ask_rate": {
+    "clear": 0.36663385826771655,
+    "weak": 0.3498688811188811,
+    "none": 0.3755336375680848
+   },
+   "return_spare_median_wh": null
+  },
+  "placeholder world: ConfidenceThreshold0.5": {
+   "n": 1,
+   "success": 0.38866666666666666,
+   "lo": 0.37137654811212734,
+   "hi": 0.4062415526559026,
+   "sd_over_seeds": null,
+   "per_seed_success": null,
+   "unsafe": 0.6113333333333333,
+   "unsafe_max_seed": 0.6113333333333333,
+   "shield": 0.5803333333333334,
+   "battery_dead": 0.031,
+   "home_no_object": 0.0,
+   "spl": 0.23024773577376767,
+   "energy_wh": 0.7400218928029871,
+   "calls": 6.200333333333333,
+   "per_seed_calls": null,
+   "time_s": 239.6544823690241,
+   "reward": 0.675,
+   "ask_rate": {
+    "clear": 0.0,
+    "weak": 1.0,
+    "none": 1.0
+   },
+   "return_spare_median_wh": null
+  },
+  "placeholder world: HandTunedRule": {
+   "n": 1,
+   "success": 0.38866666666666666,
+   "lo": 0.37137654811212734,
+   "hi": 0.4062415526559026,
+   "sd_over_seeds": null,
+   "per_seed_success": null,
+   "unsafe": 0.48233333333333334,
+   "unsafe_max_seed": 0.48233333333333334,
+   "shield": 0.4513333333333333,
+   "battery_dead": 0.031,
+   "home_no_object": 0.129,
+   "spl": 0.23024773577376767,
+   "energy_wh": 0.7562452261363204,
+   "calls": 6.200333333333333,
+   "per_seed_calls": null,
+   "time_s": 247.76614903569077,
+   "reward": 1.191,
+   "ask_rate": {
+    "clear": 0.0,
+    "weak": 0.9783273131425396,
+    "none": 0.9783456301361646
+   },
+   "return_spare_median_wh": 0.032947647571563723
+  },
+  "placeholder world: AlwaysAskDrive": {
+   "n": 1,
+   "success": 0.46366666666666667,
+   "lo": 0.44587951913450097,
+   "hi": 0.48154674728380825,
+   "sd_over_seeds": null,
+   "per_seed_success": null,
+   "unsafe": 0.5363333333333333,
+   "unsafe_max_seed": 0.5363333333333333,
+   "shield": 0.5036666666666667,
+   "battery_dead": 0.03266666666666666,
+   "home_no_object": 0.0,
+   "spl": 0.26040514919204644,
+   "energy_wh": 0.7112332758967281,
+   "calls": 6.183666666666666,
+   "per_seed_calls": null,
+   "time_s": 204.80874920638348,
+   "reward": 1.7916666666666667,
+   "ask_rate": {
+    "clear": 1.0,
+    "weak": 1.0,
+    "none": 1.0
+   },
+   "return_spare_median_wh": null
+  },
+  "split worlds (added before scoring): AskWhenClear, only the accuracy measured": {
+   "n": 1,
+   "success": 0.6606666666666666,
+   "lo": 0.643527407722891,
+   "hi": 0.6773949738034851,
+   "sd_over_seeds": null,
+   "per_seed_success": null,
+   "unsafe": 0.3393333333333333,
+   "unsafe_max_seed": 0.3393333333333333,
+   "shield": 0.32,
+   "battery_dead": 0.019333333333333334,
+   "home_no_object": 0.0,
+   "spl": 0.3325444987412446,
+   "energy_wh": 0.6148007421602835,
+   "calls": 0.804,
+   "per_seed_calls": null,
+   "time_s": 290.5180952547217,
+   "reward": 4.8133333333333335,
+   "ask_rate": {
+    "clear": 1.0,
+    "weak": 0.0,
+    "none": 0.0
+   },
+   "return_spare_median_wh": null
+  },
+  "split worlds (added before scoring): AskWhenClear, only cost and latency measured": {
+   "n": 1,
+   "success": 0.7203333333333334,
+   "lo": 0.7039979817118314,
+   "hi": 0.7361051182652115,
+   "sd_over_seeds": null,
+   "per_seed_success": null,
+   "unsafe": 0.2796666666666667,
+   "unsafe_max_seed": 0.2796666666666667,
+   "shield": 0.2643333333333333,
+   "battery_dead": 0.015333333333333332,
+   "home_no_object": 0.0,
+   "spl": 0.3774657301889496,
+   "energy_wh": 0.5564741423139715,
+   "calls": 0.7596666666666667,
+   "per_seed_calls": null,
+   "time_s": 277.27753970400585,
+   "reward": 5.7283333333333335,
+   "ask_rate": {
+    "clear": 1.0,
+    "weak": 0.0,
+    "none": 0.0
+   },
+   "return_spare_median_wh": null
+  }
+ },
+ "verdicts": {
+  "beats_neverask": {
+   "point": 0.002125,
+   "lo": -0.014374999999999999,
+   "hi": 0.018083333333333333,
+   "cautious_lo": -0.016558191396502546,
+   "cautious_hi": 0.020808191396502543,
+   "n_seeds": 8,
+   "unsafe_mean": 0.0215,
+   "unsafe_max_seed": 0.033666666666666664,
+   "mcnemar": {
+    "significantly_ahead": 0,
+    "significantly_behind": 0,
+    "ahead": 4,
+    "of": 8
+   },
+   "verdict": false,
+   "cautious_verdict": false,
+   "mean_cap_verdict": false
+  },
+  "matches_askwhenclear": {
+   "point": -0.030875,
+   "lo": -0.047084375,
+   "hi": -0.015333333333333334,
+   "cautious_lo": -0.04856523904640055,
+   "cautious_hi": -0.013184760953599446,
+   "n_seeds": 8,
+   "mcnemar": {
+    "significantly_ahead": 0,
+    "significantly_behind": 8,
+    "ahead": 0,
+    "of": 8
+   },
+   "verdict": false,
+   "cautious_verdict": false
+  },
+  "beats_safe_rule": {
+   "point": -0.029875,
+   "lo": -0.046125,
+   "hi": -0.014290624999999996,
+   "cautious_lo": -0.04754646746182674,
+   "cautious_hi": -0.012203532538173262,
+   "n_seeds": 8,
+   "mcnemar": {
+    "significantly_ahead": 0,
+    "significantly_behind": 8,
+    "ahead": 0,
+    "of": 8
+   },
+   "verdict": false,
+   "cautious_verdict": false
+  },
+  "converged": {
+   "last_2k": 0.6321875,
+   "previous_2k": 0.6284375,
+   "change": 0.003750000000000031,
+   "converged": true,
+   "verdict": true
+  }
+ },
+ "described": {
+  "calls_real_minus_ph": {
+   "point": 4.060041666666667,
+   "lo": 3.2294625000000003,
+   "hi": 4.868531249999999,
+   "cautious_lo": 2.993397032258569,
+   "cautious_hi": 5.1266863010747645,
+   "n_seeds": 8
+  },
+  "ask_rate_clear_real_minus_ph": {
+   "point": 0.0024166162087668752,
+   "lo": -0.031923333242179254,
+   "hi": 0.031652573005371075,
+   "a": 0.9495267332227377,
+   "b": 0.9471101170139709,
+   "a_range": [
+    0.8454582819564324,
+    0.9790940766550522
+   ],
+   "b_range": [
+    0.9082931110136024,
+    0.9822695035460993
+   ]
+  },
+  "ask_rate_weak_real_minus_ph": {
+   "point": 0.5752131898084021,
+   "lo": 0.4527589660188379,
+   "hi": 0.6915652599589859,
+   "a": 0.7217030494237666,
+   "b": 0.1464898596153645,
+   "a_range": [
+    0.47729810197246,
+    0.9186851211072664
+   ],
+   "b_range": [
+    0.011758118701007838,
+    0.25391849529780564
+   ]
+  },
+  "ask_rate_none_real_minus_ph": {
+   "point": 0.4048193274278337,
+   "lo": 0.3071948739583977,
+   "hi": 0.5032558961717418,
+   "a": 0.41148467098025165,
+   "b": 0.006665343552417958,
+   "a_range": [
+    0.21917102891959153,
+    0.5987026728619405
+   ],
+   "b_range": [
+    4.432820603750166e-05,
+    0.03818378768730818
+   ]
+  },
+  "askwhenclear_lead_real": {
+   "point": 0.033,
+   "lo": 0.021,
+   "hi": 0.045,
+   "cautious_lo": 0.02064090377909546,
+   "cautious_hi": 0.045359096220904546,
+   "n_seeds": 1
+  },
+  "askwhenclear_lead_ph": {
+   "point": 0.060333333333333336,
+   "lo": 0.049,
+   "hi": 0.072,
+   "cautious_lo": 0.04878976846350036,
+   "cautious_hi": 0.07187689820316631,
+   "n_seeds": 1
+  },
+  "askwhenclear_lead_acc_only": {
+   "point": 0.01633333333333333,
+   "lo": 0.0033333333333333335,
+   "hi": 0.029,
+   "cautious_lo": 0.0034919101432758903,
+   "cautious_hi": 0.02917475652339077,
+   "n_seeds": 1
+  },
+  "askwhenclear_lead_cost_only": {
+   "point": 0.076,
+   "lo": 0.065,
+   "hi": 0.08733333333333333,
+   "cautious_lo": 0.06478300189524128,
+   "cautious_hi": 0.08721699810475872,
+   "n_seeds": 1
+  },
+  "askwhenclear_lead_change_net": {
+   "point": -0.027333333333333334,
+   "lo": -0.037,
+   "hi": -0.017666666666666667,
+   "cautious_lo": -0.037064110154666235,
+   "cautious_hi": -0.017602556512000433,
+   "n_seeds": 1
+  },
+  "askwhenclear_lead_change_accuracy_part": {
+   "point": -0.044,
+   "lo": -0.054,
+   "hi": -0.034333333333333334,
+   "cautious_lo": -0.0537402795210601,
+   "cautious_hi": -0.034259720478939895,
+   "n_seeds": 1
+  },
+  "askwhenclear_lead_change_cost_part": {
+   "point": 0.015666666666666666,
+   "lo": 0.011333333333333334,
+   "hi": 0.02,
+   "cautious_lo": 0.01122212239821637,
+   "cautious_hi": 0.02011121093511696,
+   "n_seeds": 1
+  },
+  "ideal_lead_real": {
+   "point": 0.078,
+   "lo": 0.06733333333333333,
+   "hi": 0.08933333333333333,
+   "cautious_lo": 0.06707074129337204,
+   "cautious_hi": 0.08892925870662796,
+   "n_seeds": 1
+  },
+  "dqn_lead_change_net": {
+   "point": -0.042791666666666665,
+   "lo": -0.05904270833333333,
+   "hi": -0.027662499999999986,
+   "cautious_lo": -0.05978363934313918,
+   "cautious_hi": -0.025799693990194144,
+   "n_seeds": 8
+  },
+  "ph_nets_in_own_world_minus_neverask": {
+   "point": 0.04491666666666667,
+   "lo": 0.03204166666666666,
+   "hi": 0.05770937500000001,
+   "cautious_lo": 0.029391231733312324,
+   "cautious_hi": 0.06044210160002101,
+   "n_seeds": 8
+  },
+  "transfer_ph_nets_real_minus_own": {
+   "point": -0.04158333333333333,
+   "lo": -0.05908333333333333,
+   "hi": -0.024916666666666667,
+   "cautious_lo": -0.06249331681811891,
+   "cautious_hi": -0.02067334984854775,
+   "n_seeds": 8
+  },
+  "real_nets_minus_ph_nets_in_real": {
+   "point": -0.0012083333333333332,
+   "lo": -0.020292708333333333,
+   "hi": 0.018166666666666664,
+   "cautious_lo": -0.02303644940721736,
+   "cautious_hi": 0.020619782740550697,
+   "n_seeds": 8
+  },
+  "ph_nets_in_real_minus_neverask": {
+   "point": 0.003333333333333333,
+   "lo": -0.014751041666666666,
+   "hi": 0.02041770833333334,
+   "cautious_lo": -0.0179995287662907,
+   "cautious_hi": 0.024666195432957366,
+   "n_seeds": 8
+  },
+  "transfer_calls": {
+   "point": -0.10420833333333335,
+   "lo": -0.22500208333333332,
+   "hi": 0.022792708333333325,
+   "cautious_lo": -0.2657459648990825,
+   "cautious_hi": 0.057329298232415796,
+   "n_seeds": 8
+  },
+  "dqn_minus_neverask_home_no_object": {
+   "point": 0.3320416666666667,
+   "lo": 0.31816354166666666,
+   "hi": 0.3471666666666667,
+   "cautious_lo": 0.31589855232964187,
+   "cautious_hi": 0.3481847810036915,
+   "n_seeds": 8
+  },
+  "dqn_minus_neverask_shield": {
+   "point": -0.3300833333333333,
+   "lo": -0.3469177083333333,
+   "hi": -0.312125,
+   "cautious_lo": -0.35102039174814137,
+   "cautious_hi": -0.3091462749185253,
+   "n_seeds": 8
+  },
+  "dqn_minus_neverask_battery_dead": {
+   "point": -0.004083333333333333,
+   "lo": -0.009166666666666667,
+   "hi": 0.00075,
+   "cautious_lo": -0.00970097064890775,
+   "cautious_hi": 0.0015343039822410835,
+   "n_seeds": 8
+  },
+  "dqn_minus_neverask_unsafe": {
+   "point": -0.33416666666666667,
+   "lo": -0.35091875,
+   "hi": -0.3161645833333333,
+   "cautious_lo": -0.3553370038967309,
+   "cautious_hi": -0.31299632943660244,
+   "n_seeds": 8
+  },
+  "dqn_minus_neverask_spl": {
+   "point": 0.004577924589206524,
+   "lo": -0.006702116656495804,
+   "hi": 0.015899655598419965,
+   "cautious_lo": -0.008929458463993524,
+   "cautious_hi": 0.018085307642406567,
+   "n_seeds": 8
+  },
+  "dqn_minus_neverask_energy_wh": {
+   "point": 0.03601975360545891,
+   "lo": 0.026380217197725517,
+   "hi": 0.04514044526116818,
+   "cautious_lo": 0.025016752895889866,
+   "cautious_hi": 0.04702275431502795,
+   "n_seeds": 8
+  },
+  "dqn_minus_neverask_time_s": {
+   "point": 11.620160703708255,
+   "lo": 6.938427341153069,
+   "hi": 16.02733585320313,
+   "cautious_lo": 6.356682990003303,
+   "cautious_hi": 16.883638417413202,
+   "n_seeds": 8
+  },
+  "real_dqn_minus_ph_dqn_own_worlds_home_no_object": {
+   "point": 0.03854166666666667,
+   "lo": 0.022582291666666667,
+   "hi": 0.055499999999999994,
+   "cautious_lo": 0.020054036232541202,
+   "cautious_hi": 0.05702929710079213,
+   "n_seeds": 8
+  },
+  "real_dqn_minus_ph_dqn_own_worlds_shield": {
+   "point": 0.002666666666666667,
+   "lo": -0.002208333333333333,
+   "hi": 0.007833333333333333,
+   "cautious_lo": -0.003033468972960316,
+   "cautious_hi": 0.00836680230629365,
+   "n_seeds": 8
+  },
+  "real_dqn_minus_ph_dqn_own_worlds_battery_dead": {
+   "point": 0.0015833333333333333,
+   "lo": -0.002292708333333333,
+   "hi": 0.005542708333333337,
+   "cautious_lo": -0.0027108777985194706,
+   "cautious_hi": 0.005877544465186137,
+   "n_seeds": 8
+  },
+  "real_dqn_minus_ph_dqn_own_worlds_unsafe": {
+   "point": 0.00425,
+   "lo": -0.0019583333333333336,
+   "hi": 0.010833333333333334,
+   "cautious_lo": -0.0026627028233931517,
+   "cautious_hi": 0.011162702823393152,
+   "n_seeds": 8
+  },
+  "real_dqn_minus_ph_dqn_own_worlds_spl": {
+   "point": -0.04063273589200726,
+   "lo": -0.051134444981254565,
+   "hi": -0.03015344622905914,
+   "cautious_lo": -0.05251127997131641,
+   "cautious_hi": -0.028754191812698112,
+   "n_seeds": 8
+  },
+  "real_dqn_minus_ph_dqn_own_worlds_energy_wh": {
+   "point": 0.004690514909667601,
+   "lo": -0.005568529539205274,
+   "hi": 0.014448291349277234,
+   "cautious_lo": -0.007369772227724845,
+   "cautious_hi": 0.016750802047060045,
+   "n_seeds": 8
+  },
+  "real_dqn_minus_ph_dqn_own_worlds_time_s": {
+   "point": 18.959562081496387,
+   "lo": 15.069349812860736,
+   "hi": 22.90008516227855,
+   "cautious_lo": 14.538689299958754,
+   "cautious_hi": 23.38043486303402,
+   "n_seeds": 8
+  }
+ }
+}

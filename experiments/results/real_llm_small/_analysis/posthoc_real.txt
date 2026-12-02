@@ -1,0 +1,29 @@
+Post hoc, added after the results were seen (descriptive only). Success, paired by map:
+  [real] AlwaysAskWait            minus NeverAsk: -1.3 [-3.3, +0.6] points (most cautious [-3.3, +0.7])
+  [real] AlwaysAskDrive           minus NeverAsk: -1.3 [-3.3, +0.6] points (most cautious [-3.3, +0.7])
+  [real] PeriodicAsk3             minus NeverAsk: -1.0 [-2.9, +0.9] points (most cautious [-2.9, +1.0])
+  [real] ConfidenceThreshold0.5   minus NeverAsk: -4.2 [-6.2, -2.3] points (most cautious [-6.2, -2.2])
+  [real] HandTunedRule            minus NeverAsk: -4.2 [-6.2, -2.3] points (most cautious [-6.2, -2.2])
+  [ph] AlwaysAskWait            minus NeverAsk: -19.9 [-22.0, -17.9] points (most cautious [-22.0, -17.9])
+  [ph] AlwaysAskDrive           minus NeverAsk: -18.1 [-20.1, -16.1] points (most cautious [-20.1, -16.0])
+  [ph] PeriodicAsk3             minus NeverAsk: -10.8 [-12.8, -8.9] points (most cautious [-12.8, -8.9])
+  [ph] ConfidenceThreshold0.5   minus NeverAsk: -25.6 [-27.6, -23.7] points (most cautious [-27.6, -23.6])
+  [ph] HandTunedRule            minus NeverAsk: -25.6 [-27.6, -23.7] points (most cautious [-27.6, -23.6])
+  [real] DQN final.pt (8) minus NeverAsk: -0.2 [-2.0, +1.5] points (most cautious [-2.3, +2.0])
+  [real] AskWhenClear+home minus NeverAsk: +3.2 [+2.0, +4.4] points (most cautious [+2.0, +4.4])
+  [real] AskWhenClear+ideal minus AskWhenClear: +4.5 [+3.6, +5.5] points (most cautious [+3.5, +5.5])
+  real|AlwaysAskWait           mean energy 603.9 mWh, mean calls 9.19
+  ph|AlwaysAskWait             mean energy 721.8 mWh, mean calls 6.26
+  real|NeverAsk                mean energy 595.8 mWh, mean calls 0.00
+  real|ConfidenceThreshold0.5  mean energy 619.6 mWh, mean calls 8.79
+
+Retrained minus transfer networks, both with the measured LLM, paired by seed number:
+  unsafe               +1.31 [+0.51, +2.08] points (most cautious [+0.37, +2.25])
+  shield               +0.85 [+0.31, +1.43] points (most cautious [+0.17, +1.54])
+  home without object  -1.19 [-3.59, +1.17] points (most cautious [-3.97, +1.60])
+  energy               +24.84 [+10.18, +40.68] mWh (most cautious [+5.44, +44.24])
+  calls                +4.16 [+3.37, +4.90] calls (most cautious [+3.17, +5.15])
+
+(checked: episode_020000.pt and final.pt hold the same network weights in all 8 runs)
+Unselected final.pt (= episode 20,000): valid 0.629 (range 0.597-0.673), fresh 0.643 (range 0.621-0.664)
+Selected checkpoints: valid 0.679, fresh 0.646

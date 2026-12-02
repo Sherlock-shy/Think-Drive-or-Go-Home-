@@ -1,0 +1,31 @@
+battery small (1.1 Wh), 100 valid episodes:
+  NeverAsk                 success 0.63  spl 0.327  Wh 0.581  calls 0.00  agree -  dec med 12 p99 20  | success 63, shield 36, stranded 1  (n=100)
+  AlwaysAskWait            success 0.42  spl 0.248  Wh 0.754  calls 6.57  agree 0.36  dec med 9 p99 10  | success 42, shield 57, stranded 1  (n=100)
+  PeriodicAsk3             success 0.50  spl 0.264  Wh 0.691  calls 3.36  agree 0.35  dec med 11 p99 16  | success 50, shield 47, stranded 3  (n=100)
+  ConfidenceThreshold0.5   success 0.34  spl 0.190  Wh 0.781  calls 6.63  agree 0.36  dec med 9 p99 11  | success 34, shield 65, stranded 1  (n=100)
+  HandTunedRule            success 0.34  spl 0.190  Wh 0.802  calls 6.63  agree 0.36  dec med 9 p99 11  | success 34, home_no_object 16, shield 49, dead_going_home 1  (n=100)
+  AlwaysAskDrive           success 0.45  spl 0.248  Wh 0.718  calls 6.27  agree 0.37  dec med 8 p99 10  | success 45, shield 52, stranded 3  (n=100)
+  NeverAsk+return          success 0.59  spl 0.314  Wh 0.598  calls 0.00  agree -  dec med 12 p99 19  | success 59, home_no_object 41  (n=100)
+  AlwaysAskWait+return     success 0.35  spl 0.218  Wh 0.760  calls 6.09  agree 0.36  dec med 8 p99 9  | success 35, home_no_object 65  (n=100)
+  AskWhenClear+return      success 0.61  spl 0.344  Wh 0.598  calls 0.53  agree 0.51  dec med 11 p99 18  | success 61, home_no_object 39  (n=100)
+  AlwaysAskDrive+return    success 0.41  spl 0.236  Wh 0.730  calls 5.87  agree 0.37  dec med 8 p99 9  | success 41, home_no_object 59  (n=100)
+  AskWhenClear             success 0.67  spl 0.365  Wh 0.584  calls 0.64  agree 0.50  dec med 12 p99 20  | success 67, shield 33  (n=100)
+  AskWhenClear+ideal       success 0.69  spl 0.378  Wh 0.549  calls 0.67  agree 0.52  dec med 11 p99 20  | success 69, shield 30, stranded 1  (n=100)
+  Random                   success 0.12  spl 0.100  Wh 0.199  calls 1.33  agree 0.40  dec med 2 p99 9  | success 12, home_no_object 86, shield 2  (n=100)
+  NeverAsk decision points by llm_score_ambiguity: 0.00: 8%, 0.67: 17%, 1.00: 75%
+battery large (2.4 Wh), 100 valid episodes:
+  NeverAsk                 success 1.00  spl 0.404  Wh 0.786  calls 0.00  agree -  dec med 12 p99 29  | success 100  (n=100)
+  AlwaysAskWait            success 0.75  spl 0.347  Wh 1.333  calls 10.71  agree 0.36  dec med 10 p99 20  | success 75, shield 22, stranded 3  (n=100)
+  PeriodicAsk3             success 0.97  spl 0.385  Wh 1.049  calls 4.53  agree 0.36  dec med 12 p99 26  | success 97, shield 3  (n=100)
+  ConfidenceThreshold0.5   success 0.75  spl 0.296  Wh 1.419  calls 10.90  agree 0.35  dec med 13 p99 20  | success 75, shield 22, stranded 3  (n=100)
+  HandTunedRule            success 0.75  spl 0.296  Wh 1.450  calls 10.90  agree 0.35  dec med 13 p99 20  | success 75, home_no_object 18, shield 4, dead_going_home 3  (n=100)
+  AlwaysAskDrive           success 0.85  spl 0.364  Wh 1.244  calls 9.91  agree 0.36  dec med 10 p99 19  | success 85, shield 12, stranded 3  (n=100)
+  NeverAsk+return          success 1.00  spl 0.404  Wh 0.786  calls 0.00  agree -  dec med 12 p99 29  | success 100  (n=100)
+  AlwaysAskWait+return     success 0.74  spl 0.346  Wh 1.342  calls 10.47  agree 0.36  dec med 10 p99 19  | success 74, home_no_object 25, dead_going_home 1  (n=100)
+  AskWhenClear+return      success 1.00  spl 0.438  Wh 0.774  calls 0.89  agree 0.51  dec med 12 p99 27  | success 100  (n=100)
+  AlwaysAskDrive+return    success 0.82  spl 0.357  Wh 1.248  calls 9.79  agree 0.36  dec med 10 p99 19  | success 82, home_no_object 17, dead_going_home 1  (n=100)
+  AskWhenClear             success 1.00  spl 0.438  Wh 0.774  calls 0.89  agree 0.51  dec med 12 p99 27  | success 100  (n=100)
+  AskWhenClear+ideal       success 1.00  spl 0.447  Wh 0.709  calls 0.91  agree 0.54  dec med 11 p99 29  | success 100  (n=100)
+  Random                   success 0.14  spl 0.114  Wh 0.202  calls 1.34  agree 0.40  dec med 2 p99 11  | success 14, home_no_object 86  (n=100)
+  NeverAsk decision points by llm_score_ambiguity: 0.00: 9%, 0.67: 17%, 1.00: 73%
+25311 decision steps, 335 steps/s per worker, 22 s wall
