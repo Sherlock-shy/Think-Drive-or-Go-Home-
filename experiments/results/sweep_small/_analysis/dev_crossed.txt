@@ -1,0 +1,229 @@
+crossed bootstrap: 100,000 replicates over networks and one shared set of 500 maps per replicate
+
+=== Policy surgery, 500 dev maps (seed-0 test maps 0-499): success change vs the unedited network, points
+
+10k + energy cost (as is: 0.618):
+  no asks at no-clue moments                             +1.93  crossed [-0.07, +4.60] includes 0  cautious [-2.13, +6.00] includes 0  first (published) [+0.50, +3.40]  per network +2.80, +0.20, +2.80 (same sign as the mean: 3/3)  McNemar p<0.05 in 1/3 (1 with the sign of the mean)   <- CHANGED
+  shield decides when to go home                         +2.80  crossed [+1.53, +4.33] excludes 0  cautious [+0.32, +5.28] excludes 0  first (published) [+2.00, +3.70]  per network +2.40, +3.80, +2.20 (same sign as the mean: 3/3)  McNemar p<0.05 in 3/3 (3 with the sign of the mean)
+  both                                                   +4.93  crossed [+2.80, +7.33] excludes 0  cautious [+1.84, +8.03] excludes 0  first (published) [+3.30, +6.60]  per network +5.40, +4.40, +5.00 (same sign as the mean: 3/3)  McNemar p<0.05 in 3/3 (3 with the sign of the mean)
+  go home at the shield point (0 m)                      +2.80  crossed [+1.53, +4.33] excludes 0  cautious [+0.32, +5.28] excludes 0  first (published) [+2.00, +3.70]  per network +2.40, +3.80, +2.20 (same sign as the mean: 3/3)  McNemar p<0.05 in 3/3 (3 with the sign of the mean)
+  go home with 2.5 m spare                               +1.60  crossed [+0.13, +3.33] excludes 0  cautious [-1.80, +5.00] includes 0  first (published) [+0.90, +2.30]  per network +1.40, +3.00, +0.40 (same sign as the mean: 3/3)  McNemar p<0.05 in 2/3 (2 with the sign of the mean)
+  go home with 5 m spare                                 +0.00  crossed [-0.87, +0.93] includes 0  cautious [-1.38, +1.38] includes 0  first (published) [-0.60, +0.70]  per network -0.20, +0.40, -0.20 (same sign as the mean: 0/3)  McNemar p<0.05 in 0/3 (0 with the sign of the mean)
+  go home with 10 m spare                                -2.40  crossed [-3.60, -1.33] excludes 0  cautious [-4.00, -0.80] excludes 0  first (published) [-3.30, -1.60]  per network -2.40, -2.00, -2.80 (same sign as the mean: 3/3)  McNemar p<0.05 in 3/3 (3 with the sign of the mean)
+
+10k, no energy cost (as is: 0.609):
+  no asks at no-clue moments                             +4.80  crossed [+0.80, +9.20] excludes 0  cautious [-4.64, +14.24] includes 0  first (published) [+3.00, +6.60]  per network +0.60, +6.60, +7.20 (same sign as the mean: 3/3)  McNemar p<0.05 in 2/3 (2 with the sign of the mean)
+  shield decides when to go home                         +2.00  crossed [+0.53, +4.07] excludes 0  cautious [-2.32, +6.32] includes 0  first (published) [+1.30, +2.70]  per network +4.00, +1.00, +1.00 (same sign as the mean: 3/3)  McNemar p<0.05 in 1/3 (1 with the sign of the mean)
+  both                                                   +6.93  crossed [+4.00, +10.47] excludes 0  cautious [+0.94, +12.92] excludes 0  first (published) [+5.00, +8.70]  per network +4.60, +8.00, +8.20 (same sign as the mean: 3/3)  McNemar p<0.05 in 3/3 (3 with the sign of the mean)
+  go home at the shield point (0 m)                      +2.00  crossed [+0.53, +4.07] excludes 0  cautious [-2.32, +6.32] includes 0  first (published) [+1.30, +2.70]  per network +4.00, +1.00, +1.00 (same sign as the mean: 3/3)  McNemar p<0.05 in 1/3 (1 with the sign of the mean)
+  go home with 2.5 m spare                               +1.00  crossed [-0.53, +3.00] includes 0  cautious [-3.42, +5.42] includes 0  first (published) [+0.40, +1.70]  per network +3.00, +0.40, -0.40 (same sign as the mean: 2/3)  McNemar p<0.05 in 1/3 (1 with the sign of the mean)   <- CHANGED
+  go home with 5 m spare                                 +0.27  crossed [-1.00, +2.00] includes 0  cautious [-3.50, +4.03] includes 0  first (published) [-0.30, +0.80]  per network +2.00, -0.40, -0.80 (same sign as the mean: 1/3)  McNemar p<0.05 in 1/3 (1 with the sign of the mean)
+  go home with 10 m spare                                -2.47  crossed [-3.93, -1.07] excludes 0  cautious [-4.97, +0.04] includes 0  first (published) [-3.30, -1.70]  per network -1.40, -3.20, -2.80 (same sign as the mean: 3/3)  McNemar p<0.05 in 2/3 (2 with the sign of the mean)
+
+all 6 networks together (both settings treated as one population of 6 networks; never published before):
+  no asks at no-clue moments                             +3.37  crossed [+0.87, +6.47] excludes 0  cautious [-0.07, +6.80] includes 0  per network +2.80, +0.20, +2.80, +0.60, +6.60, +7.20 (same sign as the mean: 6/6)  McNemar p<0.05 in 3/6 (3 with the sign of the mean)
+  shield decides when to go home                         +2.40  crossed [+1.27, +3.80] excludes 0  cautious [+0.89, +3.91] excludes 0  per network +2.40, +3.80, +2.20, +4.00, +1.00, +1.00 (same sign as the mean: 6/6)  McNemar p<0.05 in 4/6 (4 with the sign of the mean)
+  both                                                   +5.93  crossed [+3.70, +8.53] excludes 0  cautious [+3.29, +8.57] excludes 0  per network +5.40, +4.40, +5.00, +4.60, +8.00, +8.20 (same sign as the mean: 6/6)  McNemar p<0.05 in 6/6 (6 with the sign of the mean)
+  go home at the shield point (0 m)                      +2.40  crossed [+1.27, +3.80] excludes 0  cautious [+0.89, +3.91] excludes 0  per network +2.40, +3.80, +2.20, +4.00, +1.00, +1.00 (same sign as the mean: 6/6)  McNemar p<0.05 in 4/6 (4 with the sign of the mean)
+  go home with 2.5 m spare                               +1.30  crossed [+0.13, +2.70] excludes 0  cautious [-0.31, +2.91] includes 0  per network +1.40, +3.00, +0.40, +3.00, +0.40, -0.40 (same sign as the mean: 5/6)  McNemar p<0.05 in 3/6 (3 with the sign of the mean)
+  go home with 5 m spare                                 +0.13  crossed [-0.70, +1.17] includes 0  cautious [-0.94, +1.20] includes 0  per network -0.20, +0.40, -0.20, +2.00, -0.40, -0.80 (same sign as the mean: 2/6)  McNemar p<0.05 in 1/6 (1 with the sign of the mean)
+  go home with 10 m spare                                -2.43  crossed [-3.47, -1.47] excludes 0  cautious [-3.32, -1.54] excludes 0  per network -2.40, -2.00, -2.80, -1.40, -3.20, -2.80 (same sign as the mean: 6/6)  McNemar p<0.05 in 5/6 (5 with the sign of the mean)
+
+=== Policy surgery: which habit costs more? (no asks at no-clue moments) minus (shield decides), points
+10k + energy cost:
+  no-clue edit minus shield-decides edit                 -0.87  crossed [-3.80, +2.27] includes 0  cautious [-7.04, +5.31] includes 0  per network +0.40, -3.60, +0.60 (same sign as the mean: 1/3)  McNemar p<0.05 in 1/3 (1 with the sign of the mean)
+10k, no energy cost:
+  no-clue edit minus shield-decides edit                 +2.80  crossed [-3.00, +8.20] includes 0  cautious [-10.77, +16.37] includes 0  per network -3.40, +5.60, +6.20 (same sign as the mean: 2/3)  McNemar p<0.05 in 3/3 (2 with the sign of the mean)
+all 6 networks:
+  no-clue edit minus shield-decides edit                 +0.97  crossed [-2.43, +4.80] includes 0  cautious [-3.71, +5.64] includes 0  per network +0.40, -3.60, +0.60, -3.40, +5.60, +6.20 (same sign as the mean: 4/6)  McNemar p<0.05 in 4/6 (2 with the sign of the mean)
+
+=== Policy surgery: against the rules on the same 500 maps, points (NeverAsk 0.642, AskWhenClear 0.704)
+  AskWhenClear minus NeverAsk (single runs)              +6.20  crossed [+3.40, +9.00] excludes 0  cautious [+3.34, +9.06] excludes 0  first (published) [+3.40, +9.20]  McNemar p<0.05 in 1/1 (1 with the sign of the mean)
+
+10k + energy cost:
+  DQN as_is minus NeverAsk                               -2.40  crossed [-6.67, +1.80] includes 0  cautious [-11.24, +6.44] includes 0  first (published) [-4.80, -0.10]  per network -2.60, -0.20, -4.40 (same sign as the mean: 3/3)  McNemar p<0.05 in 0/3 (0 with the sign of the mean)   <- CHANGED
+  DQN as_is minus AskWhenClear                           -8.60  crossed [-12.20, -5.27] excludes 0  cautious [-15.68, -1.52] excludes 0  first (printed only) [-10.60, -6.70]  per network -8.80, -6.40, -10.60 (same sign as the mean: 3/3)  McNemar p<0.05 in 3/3 (3 with the sign of the mean)
+  DQN both minus NeverAsk                                +2.53  crossed [-1.33, +6.20] includes 0  cautious [-5.49, +10.56] includes 0  first (published) [+0.50, +4.70]  per network +2.80, +4.20, +0.60 (same sign as the mean: 3/3)  McNemar p<0.05 in 1/3 (1 with the sign of the mean)   <- CHANGED
+  DQN both minus AskWhenClear                            -3.67  crossed [-6.80, -1.00] excludes 0  cautious [-9.72, +2.39] includes 0  first (published) [-5.20, -2.10]  per network -3.40, -2.00, -5.60 (same sign as the mean: 3/3)  McNemar p<0.05 in 2/3 (2 with the sign of the mean)
+
+10k, no energy cost:
+  DQN as_is minus NeverAsk                               -3.27  crossed [-8.20, +1.60] includes 0  cautious [-14.23, +7.69] includes 0  first (printed only) [-5.70, -0.90]  per network +0.60, -5.60, -4.80 (same sign as the mean: 2/3)  McNemar p<0.05 in 2/3 (2 with the sign of the mean)   <- CHANGED
+  DQN as_is minus AskWhenClear                           -9.47  crossed [-13.93, -5.33] excludes 0  cautious [-19.07, +0.14] includes 0  first (printed only) [-11.40, -7.50]  per network -5.60, -11.80, -11.00 (same sign as the mean: 3/3)  McNemar p<0.05 in 3/3 (3 with the sign of the mean)
+  DQN both minus NeverAsk                                +3.67  crossed [+0.00, +7.27] includes 0 (touches 0)  cautious [-4.03, +11.36] includes 0  first (printed only) [+1.60, +5.70]  per network +5.20, +2.40, +3.40 (same sign as the mean: 3/3)  McNemar p<0.05 in 1/3 (1 with the sign of the mean)   <- CHANGED
+  DQN both minus AskWhenClear                            -2.53  crossed [-5.13, -0.27] excludes 0  cautious [-7.49, +2.42] includes 0  first (printed only) [-3.90, -1.20]  per network -1.00, -3.80, -2.80 (same sign as the mean: 3/3)  McNemar p<0.05 in 2/3 (2 with the sign of the mean)
+
+sweep 1 check, the 6 final.pt networks as they are (the statistics review's crossed bootstrap gave -2.83 [-6.87, +1.13] and -9.03 [-12.43, -5.97]):
+  6 networks as is minus NeverAsk                        -2.83  crossed [-6.90, +1.20] includes 0  cautious [-7.89, +2.23] includes 0  per network -2.60, -0.20, -4.40, +0.60, -5.60, -4.80 (same sign as the mean: 5/6)  McNemar p<0.05 in 2/6 (2 with the sign of the mean)
+  6 networks as is minus AskWhenClear                    -9.03  crossed [-12.40, -5.93] excludes 0  cautious [-12.99, -5.08] excludes 0  per network -8.80, -6.40, -10.60, -5.60, -11.80, -11.00 (same sign as the mean: 6/6)  McNemar p<0.05 in 6/6 (6 with the sign of the mean)
+
+=== Policy surgery: reward and energy per episode
+
+10k + energy cost, means over 3 networks x 500 maps:
+  default reward: as_is 5.76, no_noclue_asks 5.96, no_own_return 4.62, both 4.94, rule_0m 5.97, rule_2.5m 5.88, rule_5m 5.76, rule_10m 5.52
+  energy (Wh):    as_is 0.635, no_noclue_asks 0.621, no_own_return 0.614, both 0.604, rule_0m 0.667, rule_2.5m 0.660, rule_5m 0.648, rule_10m 0.631
+  own reward (default minus 1 x Wh): as_is 5.12, no_noclue_asks 5.34, no_own_return 4.00, both 4.33, rule_0m 5.31, rule_2.5m 5.22, rule_5m 5.11, rule_10m 4.89
+  default reward, no_noclue_asks minus as_is             +0.20  crossed [-0.02, +0.50] includes 0  cautious [-0.23, +0.63] includes 0  per network +0.29, +0.02, +0.29 (same sign as the mean: 3/3)
+  own reward, no_noclue_asks minus as_is                 +0.22  crossed [-0.01, +0.52] includes 0  cautious [-0.23, +0.66] includes 0  per network +0.31, +0.03, +0.31 (same sign as the mean: 3/3)
+  energy (mWh), no_noclue_asks minus as_is              -13.72  crossed [-25.67, -5.59] excludes 0  cautious [-32.41, +4.96] includes 0  per network -20.80, -6.19, -14.18 (same sign as the mean: 3/3)
+  default reward, no_own_return minus as_is              -1.14  crossed [-1.40, -0.85] excludes 0  cautious [-1.70, -0.57] excludes 0  per network -1.19, -0.92, -1.30 (same sign as the mean: 3/3)
+  own reward, no_own_return minus as_is                  -1.12  crossed [-1.38, -0.84] excludes 0  cautious [-1.66, -0.58] excludes 0  per network -1.17, -0.91, -1.27 (same sign as the mean: 3/3)
+  energy (mWh), no_own_return minus as_is               -21.22  crossed [-30.96, -9.63] excludes 0  cautious [-47.62, +5.18] includes 0  per network -26.22, -9.44, -28.00 (same sign as the mean: 3/3)
+  default reward, rule_0m minus as_is                    +0.22  crossed [+0.07, +0.39] excludes 0  cautious [-0.02, +0.45] includes 0  per network +0.20, +0.30, +0.15 (same sign as the mean: 3/3)
+  own reward, rule_0m minus as_is                        +0.18  crossed [+0.04, +0.35] excludes 0  cautious [-0.04, +0.41] includes 0  per network +0.17, +0.26, +0.12 (same sign as the mean: 3/3)
+  energy (mWh), rule_0m minus as_is                     +31.75  crossed [+25.46, +39.47] excludes 0  cautious [+16.30, +47.19] excludes 0  per network +29.69, +38.05, +27.50 (same sign as the mean: 3/3)
+  default reward, both minus as_is                       -0.82  crossed [-1.16, -0.47] excludes 0  cautious [-1.37, -0.27] excludes 0  per network -0.76, -0.83, -0.86 (same sign as the mean: 3/3)
+  own reward, both minus as_is                           -0.79  crossed [-1.13, -0.43] excludes 0  cautious [-1.35, -0.23] excludes 0  per network -0.72, -0.82, -0.82 (same sign as the mean: 3/3)
+  energy (mWh), both minus as_is                        -30.53  crossed [-48.36, -11.09] excludes 0  cautious [-76.05, +14.99] includes 0  per network -42.68, -9.81, -39.08 (same sign as the mean: 3/3)
+  default reward, rule_0m minus rule_5m                  +0.21  crossed [+0.06, +0.37] excludes 0  cautious [-0.01, +0.43] includes 0  per network +0.23, +0.26, +0.14 (same sign as the mean: 3/3)
+  own reward, rule_0m minus rule_5m                      +0.19  crossed [+0.04, +0.35] excludes 0  cautious [-0.02, +0.41] includes 0  per network +0.21, +0.24, +0.12 (same sign as the mean: 3/3)
+
+10k, no energy cost, means over 3 networks x 500 maps:
+  default reward: as_is 5.57, no_noclue_asks 6.14, no_own_return 4.34, both 5.11, rule_0m 5.75, rule_2.5m 5.72, rule_5m 5.65, rule_10m 5.42
+  energy (Wh):    as_is 0.656, no_noclue_asks 0.624, no_own_return 0.625, both 0.599, rule_0m 0.679, rule_2.5m 0.671, rule_5m 0.661, rule_10m 0.640
+  default reward, no_noclue_asks minus as_is             +0.56  crossed [+0.09, +1.08] excludes 0  cautious [-0.56, +1.69] includes 0  per network +0.07, +0.75, +0.87 (same sign as the mean: 3/3)
+  energy (mWh), no_noclue_asks minus as_is              -31.06  crossed [-56.24, -1.45] excludes 0  cautious [-96.75, +34.63] includes 0  per network -1.13, -45.56, -46.50 (same sign as the mean: 3/3)
+  default reward, no_own_return minus as_is              -1.23  crossed [-1.55, -0.84] excludes 0  cautious [-2.10, -0.36] excludes 0  per network -0.85, -1.47, -1.37 (same sign as the mean: 3/3)
+  energy (mWh), no_own_return minus as_is               -30.16  crossed [-46.29, -11.48] excludes 0  cautious [-76.13, +15.80] includes 0  per network -10.03, -45.74, -34.73 (same sign as the mean: 3/3)
+  default reward, rule_0m minus as_is                    +0.18  crossed [+0.02, +0.38] excludes 0  cautious [-0.19, +0.54] includes 0  per network +0.34, +0.07, +0.11 (same sign as the mean: 3/3)
+  energy (mWh), rule_0m minus as_is                     +23.95  crossed [+13.86, +35.13] excludes 0  cautious [-3.78, +51.68] includes 0  per network +35.46, +13.46, +22.91 (same sign as the mean: 3/3)
+  default reward, both minus as_is                       -0.46  crossed [-0.89, +0.04] includes 0  cautious [-1.37, +0.45] includes 0  per network -0.76, -0.40, -0.22 (same sign as the mean: 3/3)
+  energy (mWh), both minus as_is                        -56.51  crossed [-90.11, -11.29] excludes 0  cautious [-158.46, +45.45] includes 0  per network -9.68, -83.36, -76.48 (same sign as the mean: 3/3)
+  default reward, rule_0m minus rule_5m                  +0.10  crossed [-0.01, +0.22] includes 0  cautious [-0.09, +0.29] includes 0  per network +0.15, +0.06, +0.09 (same sign as the mean: 3/3)
+
+=== Policy surgery: the 0 m rule against the 5 m rule (success in points; battery deaths in points of episodes)
+10k + energy cost:
+  success, rule_0m minus rule_5m                         +2.80  crossed [+1.60, +4.13] excludes 0  cautious [+1.08, +4.52] excludes 0  per network +2.60, +3.40, +2.40 (same sign as the mean: 3/3)  McNemar p<0.05 in 3/3 (3 with the sign of the mean)
+  battery deaths, rule_0m minus rule_5m                  +1.00  crossed [+0.33, +1.87] excludes 0  cautious [-0.10, +2.10] includes 0  per network +0.60, +1.00, +1.40 (same sign as the mean: 3/3)
+    rule_0m  endings over 1500 episodes: success 969, home_no_object 507, battery_dead 21, shield 3
+    rule_5m  endings over 1500 episodes: success 927, home_no_object 567, battery_dead 6, shield 0
+10k, no energy cost:
+  success, rule_0m minus rule_5m                         +1.73  crossed [+0.87, +2.67] excludes 0  cautious [+0.27, +3.20] excludes 0  per network +2.00, +1.40, +1.80 (same sign as the mean: 3/3)  McNemar p<0.05 in 3/3 (3 with the sign of the mean)
+  battery deaths, rule_0m minus rule_5m                  +0.93  crossed [+0.33, +1.67] excludes 0  cautious [-0.14, +2.01] includes 0  per network +0.60, +1.00, +1.20 (same sign as the mean: 3/3)
+    rule_0m  endings over 1500 episodes: success 944, home_no_object 526, battery_dead 28, shield 2
+    rule_5m  endings over 1500 episodes: success 918, home_no_object 568, battery_dead 14, shield 0
+
+=== Policy surgery: no-clue asks per episode and the success gain from removing them
+  (unedited = the asks the unedited network makes at no-clue moments; blocked = the edits of no_noclue_asks,
+   which count a blocked ask again each time the network tries it at a later decision point)
+  10k_energy_seed0   unedited 0.730 per episode (in 365 of 500 episodes); blocked 1.46; calls as is 1.65; success gain +2.8
+  10k_energy_seed1   unedited 0.100 per episode (in 44 of 500 episodes); blocked 0.12; calls as is 0.90; success gain +0.2
+  10k_energy_seed2   unedited 0.558 per episode (in 195 of 500 episodes); blocked 0.67; calls as is 2.11; success gain +2.8
+  10k_base_seed0     unedited 0.026 per episode (in 13 of 500 episodes); blocked 0.03; calls as is 0.87; success gain +0.6
+  10k_base_seed1     unedited 1.688 per episode (in 446 of 500 episodes); blocked 3.49; calls as is 2.80; success gain +6.6
+  10k_base_seed2     unedited 1.448 per episode (in 383 of 500 episodes); blocked 1.78; calls as is 2.36; success gain +7.2
+
+=== Policy surgery: battery deaths per network, of 500 (dead on the way home / stranded mid-leg)
+  10k + energy cost    as_is          1 (0/0), 0 (0/0), 3 (3/0)
+  10k + energy cost    no_own_return  6 (0/4), 7 (0/7), 9 (0/9)
+  10k + energy cost    rule_0m        6 (4/0), 6 (6/0), 9 (9/0)
+  10k + energy cost    rule_2.5m      4 (3/0), 5 (5/0), 7 (7/0)
+  10k + energy cost    rule_5m        3 (2/0), 1 (1/0), 2 (2/0)
+  10k + energy cost    rule_10m       0 (0/0), 1 (1/0), 2 (2/0)
+  10k, no energy cost  as_is          1 (0/0), 5 (5/0), 7 (7/0)
+  10k, no energy cost  no_own_return  7 (0/6), 9 (0/9), 13 (0/13)
+  10k, no energy cost  rule_0m        6 (5/0), 9 (9/0), 13 (13/0)
+  10k, no energy cost  rule_2.5m      5 (4/0), 4 (4/0), 7 (7/0)
+  10k, no energy cost  rule_5m        3 (2/0), 4 (4/0), 7 (7/0)
+  10k, no energy cost  rule_10m       0 (0/0), 1 (1/0), 1 (1/0)
+
+=== Policy surgery: 'shield decides' against 'go home at the shield point', map by map (all 6 networks)
+  same success on 3000 of 3000 network-maps; endings (shield decides -> 0 m rule):
+    success          -> success          1913
+    shield           -> home_no_object   1031
+    stranded         -> dead_going_home  46
+    shield           -> shield           5
+    dead_with_object -> dead_with_object 2
+    stranded         -> home_no_object   2
+    dead_exploring   -> dead_exploring   1
+
+=== Batch 1, 500 dev maps, checkpoints chosen on the shared valid maps, seeds 0-2: success differences, points
+  (the same checkpoint scores the same on every map in both batch-1 files: 8 pairs checked)
+  10k_energy@csel          0.620 +- 0.024  (per seed 0.616, 0.646, 0.598; chosen checkpoints [10000, 8000, 10000])
+  huber10@csel             0.685 +- 0.017  (per seed 0.694, 0.666, 0.696; chosen checkpoints [20000, 18000, 18000])
+  huber10_no_energy@csel   0.643 +- 0.018  (per seed 0.654, 0.622, 0.652; chosen checkpoints [8000, 10000, 8000])
+  huber10_stable@csel      0.670 +- 0.028  (per seed 0.696, 0.674, 0.640; chosen checkpoints [20000, 18000, 20000])
+  reward_x0.1@csel         0.655 +- 0.048  (per seed 0.602, 0.694, 0.670; chosen checkpoints [9000, 10000, 7000])
+  huber10 minus the old recipe (10k + energy)            +6.53  crossed [+2.07, +11.00] excludes 0  cautious [-3.79, +16.86] includes 0  first (published) [+2.10, +10.40]  per network +7.80, +2.00, +9.80 (same sign as the mean: 3/3)  McNemar p<0.05 in 2/3 (2 with the sign of the mean)
+  huber10 minus NeverAsk                                 +4.33  crossed [+0.67, +7.80] excludes 0  cautious [-3.40, +12.06] includes 0  first (published) [+1.80, +6.80]  per network +5.20, +2.40, +5.40 (same sign as the mean: 3/3)  McNemar p<0.05 in 2/3 (2 with the sign of the mean)
+  huber10 minus AskWhenClear                             -1.87  crossed [-4.47, +0.13] includes 0  cautious [-6.81, +3.08] includes 0  first (published) [-4.10, -0.20]  per network -1.00, -3.80, -0.80 (same sign as the mean: 3/3)  McNemar p<0.05 in 1/3 (1 with the sign of the mean)   <- CHANGED
+  no energy cost minus with it (both huber10)            -4.27  crossed [-6.60, -2.00] excludes 0  cautious [-7.98, -0.56] excludes 0  first (published) [-6.00, -2.60]  per network -4.00, -4.40, -4.40 (same sign as the mean: 3/3)  McNemar p<0.05 in 3/3 (3 with the sign of the mean)
+  huber10_stable minus huber10                           -1.53  crossed [-5.73, +1.67] includes 0  cautious [-10.15, +7.08] includes 0  first (published) [-5.40, +1.40]  per network +0.20, +0.80, -5.60 (same sign as the mean: 1/3)  McNemar p<0.05 in 1/3 (1 with the sign of the mean)
+  reward_x0.1 minus huber10                              -3.00  crossed [-9.20, +2.60] includes 0  cautious [-17.94, +11.94] includes 0  first (published) [-9.10, +2.80]  per network -9.20, +2.80, -2.60 (same sign as the mean: 2/3)  McNemar p<0.05 in 3/3 (2 with the sign of the mean)
+
+=== Batch 1 at equal training length (10,000 episodes): single checkpoints, no choosing (eval_dev500.json),
+    except the last line, where both 10k arms chose on the shared valid maps by the same rule
+  huber10@10k: success per seed 0.650, 0.562, 0.554 (checkpoint [10000, 10000, 10000]); share of no-clue moments with an ask, per seed 0.084, 0.302, 0.311
+  huber10_stable@10k: success per seed 0.616, 0.602, 0.632 (checkpoint [10000, 10000, 10000]); share of no-clue moments with an ask, per seed 0.141, 0.103, 0.116
+  huber10_no_energy@final: success per seed 0.610, 0.622, 0.628 (checkpoint ['final.pt', 'final.pt', 'final.pt']); share of no-clue moments with an ask, per seed 0.104, 0.137, 0.065
+  reward_x0.1@final: success per seed 0.628, 0.694, 0.596 (checkpoint ['final.pt', 'final.pt', 'final.pt']); share of no-clue moments with an ask, per seed 0.143, 0.015, 0.241
+  10k_energy@final: success per seed 0.616, 0.640, 0.598 (checkpoint ['final.pt', 'final.pt', 'final.pt']); share of no-clue moments with an ask, per seed 0.097, 0.013, 0.078
+  10k_base@final: success per seed 0.648, 0.586, 0.594 (checkpoint ['final.pt', 'final.pt', 'final.pt']); share of no-clue moments with an ask, per seed 0.003, 0.241, 0.199
+  huber10@csel: share of no-clue moments with an ask, per seed 0.005, 0.023, 0.000
+  huber10_no_energy@csel: share of no-clue moments with an ask, per seed 0.005, 0.137, 0.011
+  10k_energy@csel: share of no-clue moments with an ask, per seed 0.097, 0.001, 0.078
+  (final.pt of a 10,000-episode run is its episode-10,000 checkpoint: True on every pair where the chosen checkpoint is episode 10,000)
+  huber10 at 10k minus the old recipe's final.pt         -2.93  crossed [-8.80, +3.00] includes 0  cautious [-17.18, +11.31] includes 0  per network +3.40, -7.80, -4.40 (same sign as the mean: 2/3)  McNemar p<0.05 in 2/3 (2 with the sign of the mean)
+  no energy cost (final.pt) minus huber10 at 10k         +3.13  crossed [-3.53, +9.00] includes 0  cautious [-12.32, +18.59] includes 0  per network -4.00, +6.00, +7.40 (same sign as the mean: 2/3)  McNemar p<0.05 in 3/3 (2 with the sign of the mean)
+  reward_x0.1 (final.pt) minus the old recipe's final.pt   +2.13  crossed [-1.80, +5.73] includes 0  cautious [-5.02, +9.28] includes 0  per network +1.20, +5.40, -0.20 (same sign as the mean: 2/3)  McNemar p<0.05 in 1/3 (1 with the sign of the mean)
+  huber10_stable at 10k minus huber10 at 10k             +2.80  crossed [-3.20, +8.53] includes 0  cautious [-11.39, +16.99] includes 0  per network -3.40, +4.00, +7.80 (same sign as the mean: 2/3)  McNemar p<0.05 in 2/3 (2 with the sign of the mean)
+  reward_x0.1 minus the old recipe, both chosen (csel)   +3.53  crossed [-1.40, +8.00] includes 0  cautious [-7.49, +14.56] includes 0  per network -1.40, +4.80, +7.20 (same sign as the mean: 2/3)  McNemar p<0.05 in 2/3 (2 with the sign of the mean)
+  reward_x0.1 (final.pt) minus huber10 at 10k            +5.07  crossed [-2.13, +13.00] includes 0  cautious [-14.21, +24.34] includes 0  per network -2.20, +13.20, +4.20 (same sign as the mean: 2/3)  McNemar p<0.05 in 2/3 (2 with the sign of the mean)
+
+=== Rule R1's return-timing band, from the batch-1 huber10 probes (reviewers/rl_dyn/probe_huber10_seed*_final.json)
+  (R1, fixed before batch 1: H1 holds only partly if the share of RETURN decisions made with more than 0.15 Wh
+   spare is 0.35-0.6; branch_rows are the probe's RETURN decisions; seed 1 was not probed)
+  huber10 seed 0: 27 of 80 returns above 0.15 Wh spare = 0.338
+  huber10 seed 2: 49 of 90 returns above 0.15 Wh spare = 0.544
+
+=== Sweep 1 (eval_sweep_300.json, seed-0 test maps 0-299): episodes that end home without the object, of 300
+  10k_base_seed0   106 (35.3%)  success 0.643
+  10k_base_seed1   115 (38.3%)  success 0.597
+  10k_base_seed2   106 (35.3%)  success 0.600
+  10k_energy_seed0 113 (37.7%)  success 0.617
+  10k_energy_seed1 107 (35.7%)  success 0.640
+  10k_energy_seed2 124 (41.3%)  success 0.573
+  4k_base_seed0    115 (38.3%)  success 0.593
+  4k_base_seed1     96 (32.0%)  success 0.660
+  4k_base_seed2    133 (44.3%)  success 0.557
+  4k_energy_seed0  127 (42.3%)  success 0.577
+  4k_energy_seed1  116 (38.7%)  success 0.587
+  4k_energy_seed2  172 (57.3%)  success 0.423
+
+=== Summary
+  published comparisons whose verdict on 0 changes from the first interval to the crossed one: 5
+    10k + energy cost: no asks at no-clue moments
+    10k, no energy cost: go home with 2.5 m spare
+    10k + energy cost: DQN as_is minus NeverAsk
+    10k + energy cost: DQN both minus NeverAsk
+    batch 1: huber10 minus AskWhenClear
+  printed-only comparisons (surgery_stats.py, never quoted in the notes) that change: 2
+    10k, no energy cost: DQN as_is minus NeverAsk
+    10k, no energy cost: DQN both minus NeverAsk
+  comparisons whose crossed interval excludes 0, by kind: {'success': 27, 'energy': 8, 'reward': 11, 'deaths': 2}; of these, the most cautious interval includes 0 for {'success': 12, 'energy': 7, 'reward': 6, 'deaths': 2} (27 in all):
+    10k + energy cost: go home with 2.5 m spare
+    10k, no energy cost: no asks at no-clue moments
+    10k, no energy cost: shield decides when to go home
+    10k, no energy cost: go home at the shield point (0 m)
+    10k, no energy cost: go home with 10 m spare
+    all 6 networks: no asks at no-clue moments
+    all 6 networks: go home with 2.5 m spare
+    10k + energy cost: DQN both minus AskWhenClear
+    10k, no energy cost: DQN as_is minus AskWhenClear
+    10k, no energy cost: DQN both minus AskWhenClear
+    10k + energy cost: energy (mWh), no_noclue_asks minus as_is
+    10k + energy cost: energy (mWh), no_own_return minus as_is
+    10k + energy cost: default reward, rule_0m minus as_is
+    10k + energy cost: own reward, rule_0m minus as_is
+    10k + energy cost: energy (mWh), both minus as_is
+    10k + energy cost: default reward, rule_0m minus rule_5m
+    10k + energy cost: own reward, rule_0m minus rule_5m
+    10k, no energy cost: default reward, no_noclue_asks minus as_is
+    10k, no energy cost: energy (mWh), no_noclue_asks minus as_is
+    10k, no energy cost: energy (mWh), no_own_return minus as_is
+    10k, no energy cost: default reward, rule_0m minus as_is
+    10k, no energy cost: energy (mWh), rule_0m minus as_is
+    10k, no energy cost: energy (mWh), both minus as_is
+    10k + energy cost: battery deaths, rule_0m minus rule_5m
+    10k, no energy cost: battery deaths, rule_0m minus rule_5m
+    batch 1: huber10 minus the old recipe (10k + energy)
+    batch 1: huber10 minus NeverAsk

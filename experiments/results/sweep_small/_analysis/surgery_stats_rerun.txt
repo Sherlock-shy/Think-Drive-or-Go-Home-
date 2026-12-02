@@ -1,0 +1,29 @@
+success differences, paired by test map, pooled over the 3 seeds (95% bootstrap interval)
+
+10k_base: as_is success 0.609
+  no_noclue_asks  vs as_is: +0.048  [+0.030, +0.066]
+  no_own_return   vs as_is: +0.020  [+0.013, +0.027]
+  both            vs as_is: +0.069  [+0.050, +0.087]
+  rule_0m         vs as_is: +0.020  [+0.013, +0.027]
+  rule_2.5m       vs as_is: +0.010  [+0.004, +0.017]
+  rule_5m         vs as_is: +0.003  [-0.003, +0.008]
+  rule_10m        vs as_is: -0.025  [-0.033, -0.017]
+  DQN as_is  vs NeverAsk    : -0.033  [-0.057, -0.009]
+  DQN both   vs NeverAsk    : +0.037  [+0.016, +0.057]
+  DQN as_is  vs AskWhenClear: -0.095  [-0.114, -0.075]
+  DQN both   vs AskWhenClear: -0.025  [-0.039, -0.012]
+
+10k_energy: as_is success 0.618
+  no_noclue_asks  vs as_is: +0.019  [+0.005, +0.034]
+  no_own_return   vs as_is: +0.028  [+0.020, +0.037]
+  both            vs as_is: +0.049  [+0.033, +0.066]
+  rule_0m         vs as_is: +0.028  [+0.020, +0.037]
+  rule_2.5m       vs as_is: +0.016  [+0.009, +0.023]
+  rule_5m         vs as_is: +0.000  [-0.006, +0.007]
+  rule_10m        vs as_is: -0.024  [-0.033, -0.016]
+  DQN as_is  vs NeverAsk    : -0.024  [-0.048, -0.001]
+  DQN both   vs NeverAsk    : +0.025  [+0.005, +0.047]
+  DQN as_is  vs AskWhenClear: -0.086  [-0.106, -0.067]
+  DQN both   vs AskWhenClear: -0.037  [-0.052, -0.021]
+
+AskWhenClear vs NeverAsk: +0.062  [+0.034, +0.092]

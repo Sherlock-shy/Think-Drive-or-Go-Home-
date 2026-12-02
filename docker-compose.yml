@@ -1,0 +1,23 @@
+# Dev container for the ROS 2 side. See docs/ros_setup.md.
+#   docker compose build
+#   docker compose run --rm --service-ports ros       # interactive shell
+services:
+  ros:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: tdgh-ros:jazzy-2026-10-05
+    volumes:
+      - .:/ws/repo
+    ports:
+      - "127.0.0.1:6080:6080"   # noVNC desktop (Gazebo, RViz)
+    environment:
+      - HEADLESS=${HEADLESS:-0}
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-20}
+      # Ollama running on the Mac host, for the live LLM ranker.
+      - OLLAMA_HOST=http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    shm_size: "1gb"
+    stdin_open: true
+    tty: true

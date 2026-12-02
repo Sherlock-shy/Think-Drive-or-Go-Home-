@@ -1,0 +1,22 @@
+LLM-planner agreement per LLM call, seed-0 test maps 4000-6999, placeholder LLM (descriptive, added 1 Dec)
+
+small: DQN, 8 unedited networks
+  all calls      10622/22879 = 0.464 pooled; mean over networks 0.466 (range 0.452-0.488)
+  ask-and-wait   4360/9486 = 0.460
+  ask-and-drive  6262/13393 = 0.468
+  AskWhenClear-wait  1047/2104 = 0.498
+  AskWhenClear-drive 1029/2077 = 0.495
+
+medium: DQN, 5 unedited networks
+  all calls      6693/15004 = 0.446 pooled; mean over networks 0.449 (range 0.414-0.497)
+  ask-and-wait   1355/3242 = 0.418
+  ask-and-drive  5338/11762 = 0.454
+  AskWhenClear-wait  1303/2579 = 0.505
+  AskWhenClear-drive 1283/2551 = 0.503
+
+large: DQN, 5 unedited networks
+  all calls      8901/20973 = 0.424 pooled; mean over networks 0.441 (range 0.383-0.499)
+  ask-and-wait   2535/5338 = 0.475
+  ask-and-drive  6366/15635 = 0.407
+  AskWhenClear-wait  1399/2788 = 0.502
+  AskWhenClear-drive 1376/2749 = 0.501

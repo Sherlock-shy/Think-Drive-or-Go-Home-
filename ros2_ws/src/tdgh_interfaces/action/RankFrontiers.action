@@ -1,0 +1,13 @@
+# /tdgh/rank_frontiers, served by llm_node, called by mission_node (ASK_WAIT / ASK_DRIVE).
+# An action (not a service) so the robot can keep driving while the LLM thinks, and cancel.
+Frontier[] frontiers
+string target_object
+string map_key                 # key for the recorded-answer cache
+---
+bool success
+string message
+int32[] ranking                # indices into goal.frontiers, best first
+float32 latency_s              # measured
+float32 energy_wh              # measured (also reported on /tdgh/energy_events)
+---
+float32 elapsed_s

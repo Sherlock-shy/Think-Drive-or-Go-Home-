@@ -1,0 +1,6 @@
+# /tdgh/decide, served by policy_node, called by mission_node at each decision point.
+float32[] observation          # core.types.OBS_FIELDS order, already scaled to ~[0, 1]
+---
+uint8 action                   # core.types.Action VALUE (not an index into ACTION_SETS)
+float32[] q_values             # one per action in ACTION_SETS[n_actions]; empty if not a Q-policy
+string policy                  # policy name, for logging

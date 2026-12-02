@@ -1,0 +1,804 @@
+{
+  "sim": {
+    "resolution_m": 0.5,
+    "building_m": [
+      20.0,
+      16.0
+    ],
+    "corridor_m": [
+      1.5,
+      2.5
+    ],
+    "rooms_per_side": [
+      3,
+      4
+    ],
+    "min_room_width_m": 2.5,
+    "door_m": 1.0,
+    "second_door_prob": 0.3,
+    "min_target_path_m": 6.0,
+    "inner_objects_per_room": 2,
+    "speed_mps": 0.2,
+    "sensor_range_m": 3.5,
+    "n_rays": 72,
+    "frontier_min_size": 1,
+    "masked_frontiers": true,
+    "nearby_radius_m": 3.0,
+    "max_objects_per_frontier": 3,
+    "llm_max_frontiers": 3,
+    "max_frontiers": 20,
+    "battery_wh": {
+      "small": 1.1,
+      "medium": 1.55,
+      "large": 2.4
+    },
+    "drive_wh_per_m": 0.01,
+    "idle_w": 4.0,
+    "llm_call_wh": 0.05,
+    "llm_latency_base_s": 6.0,
+    "llm_latency_per_frontier_s": 1.0,
+    "llm_latency_jitter": 0.25,
+    "llm_latency_max_s": 30.0,
+    "acc_clear": 0.95,
+    "acc_ambiguous": null,
+    "shield_enabled": true,
+    "shield_margin_wh": 0.15,
+    "min_obstacle_dist_m": 0.12,
+    "max_decisions": 60,
+    "time_norm_s": 300.0,
+    "reward": {
+      "success": 10.0,
+      "home_no_object": -1.0,
+      "shield": -5.0,
+      "battery_dead": -10.0,
+      "collision": -10.0,
+      "timeout": -10.0,
+      "energy_cost_per_wh": 0.0,
+      "time_cost_per_s": 0.0
+    }
+  },
+  "sim_overrides": {},
+  "split": "valid",
+  "episodes": 100,
+  "results": {
+    "small/NeverAsk": {
+      "summary": {
+        "episodes": 100,
+        "success_rate": 0.63,
+        "mean_return": 4.4,
+        "std_return": 7.323933369440222,
+        "mean_length": 11.3,
+        "mean_energy_wh": 0.58085,
+        "mean_time_s": 290.425,
+        "mean_llm_calls": 0.0,
+        "llm_agreement_rate": null,
+        "shield_interventions": 36,
+        "mean_wasted_distance_m": 0.0,
+        "mean_spl": 0.32669469562610204,
+        "outcomes": {
+          "success": 63,
+          "home_no_object": 0,
+          "shield": 36,
+          "battery_dead": 1,
+          "collision": 0,
+          "timeout": 0
+        }
+      },
+      "causes": {
+        "success": 63,
+        "shield": 36,
+        "stranded": 1
+      }
+    },
+    "small/AlwaysAskWait": {
+      "summary": {
+        "episodes": 100,
+        "success_rate": 0.42,
+        "mean_return": 1.25,
+        "std_return": 7.46240577829965,
+        "mean_length": 7.25,
+        "mean_energy_wh": 0.7542894178780191,
+        "mean_time_s": 238.9540130127076,
+        "mean_llm_calls": 6.57,
+        "llm_agreement_rate": 0.3637747336377473,
+        "shield_interventions": 57,
+        "mean_wasted_distance_m": 0.0,
+        "mean_spl": 0.24802246607711545,
+        "outcomes": {
+          "success": 42,
+          "home_no_object": 0,
+          "shield": 57,
+          "battery_dead": 1,
+          "collision": 0,
+          "timeout": 0
+        }
+      },
+      "causes": {
+        "shield": 57,
+        "success": 42,
+        "stranded": 1
+      }
+    },
+    "small/PeriodicAsk3": {
+      "summary": {
+        "episodes": 100,
+        "success_rate": 0.5,
+        "mean_return": 2.35,
+        "std_return": 7.695940488335393,
+        "mean_length": 9.65,
+        "mean_energy_wh": 0.6914479529232956,
+        "mean_time_s": 274.9456404711099,
+        "mean_llm_calls": 3.36,
+        "llm_agreement_rate": 0.3482142857142857,
+        "shield_interventions": 47,
+        "mean_wasted_distance_m": 0.0,
+        "mean_spl": 0.2639639331788582,
+        "outcomes": {
+          "success": 50,
+          "home_no_object": 0,
+          "shield": 47,
+          "battery_dead": 3,
+          "collision": 0,
+          "timeout": 0
+        }
+      },
+      "causes": {
+        "success": 50,
+        "shield": 47,
+        "stranded": 3
+      }
+    },
+    "small/ConfidenceThreshold0.5": {
+      "summary": {
+        "episodes": 100,
+        "success_rate": 0.34,
+        "mean_return": 0.05,
+        "std_return": 7.15873592193482,
+        "mean_length": 7.8,
+        "mean_energy_wh": 0.7808048435864811,
+        "mean_time_s": 251.13789615032337,
+        "mean_llm_calls": 6.63,
+        "llm_agreement_rate": 0.36048265460030166,
+        "shield_interventions": 65,
+        "mean_wasted_distance_m": 0.0,
+        "mean_spl": 0.1904040100749656,
+        "outcomes": {
+          "success": 34,
+          "home_no_object": 0,
+          "shield": 65,
+          "battery_dead": 1,
+          "collision": 0,
+          "timeout": 0
+        }
+      },
+      "causes": {
+        "shield": 65,
+        "success": 34,
+        "stranded": 1
+      }
+    },
+    "small/HandTunedRule": {
+      "summary": {
+        "episodes": 100,
+        "success_rate": 0.34,
+        "mean_return": 0.69,
+        "std_return": 6.850832066252974,
+        "mean_length": 7.8,
+        "mean_energy_wh": 0.8019548435864811,
+        "mean_time_s": 261.71289615032333,
+        "mean_llm_calls": 6.63,
+        "llm_agreement_rate": 0.36048265460030166,
+        "shield_interventions": 49,
+        "mean_wasted_distance_m": 0.0,
+        "mean_spl": 0.1904040100749656,
+        "outcomes": {
+          "success": 34,
+          "home_no_object": 16,
+          "shield": 49,
+          "battery_dead": 1,
+          "collision": 0,
+          "timeout": 0
+        }
+      },
+      "causes": {
+        "shield": 49,
+        "home_no_object": 16,
+        "success": 34,
+        "dead_going_home": 1
+      }
+    },
+    "small/AlwaysAskDrive": {
+      "summary": {
+        "episodes": 100,
+        "success_rate": 0.45,
+        "mean_return": 1.6,
+        "std_return": 7.644605941446557,
+        "mean_length": 6.94,
+        "mean_energy_wh": 0.7180951824051632,
+        "mean_time_s": 206.311239306706,
+        "mean_llm_calls": 6.27,
+        "llm_agreement_rate": 0.3700159489633174,
+        "shield_interventions": 52,
+        "mean_wasted_distance_m": 4.53,
+        "mean_spl": 0.2482286528787234,
+        "outcomes": {
+          "success": 45,
+          "home_no_object": 0,
+          "shield": 52,
+          "battery_dead": 3,
+          "collision": 0,
+          "timeout": 0
+        }
+      },
+      "causes": {
+        "success": 45,
+        "shield": 52,
+        "stranded": 3
+      }
+    },
+    "small/NeverAsk+return": {
+      "summary": {
+        "episodes": 100,
+        "success_rate": 0.59,
+        "mean_return": 5.49,
+        "std_return": 5.410166356037493,
+        "mean_length": 10.64,
+        "mean_energy_wh": 0.5984,
+        "mean_time_s": 299.2,
+        "mean_llm_calls": 0.0,
+        "llm_agreement_rate": null,
+        "shield_interventions": 0,
+        "mean_wasted_distance_m": 0.0,
+        "mean_spl": 0.3139688141020153,
+        "outcomes": {
+          "success": 59,
+          "home_no_object": 41,
+          "shield": 0,
+          "battery_dead": 0,
+          "collision": 0,
+          "timeout": 0
+        }
+      },
+      "causes": {
+        "success": 59,
+        "home_no_object": 41
+      }
+    },
+    "small/AlwaysAskWait+return": {
+      "summary": {
+        "episodes": 100,
+        "success_rate": 0.35,
+        "mean_return": 2.85,
+        "std_return": 5.246665607793201,
+        "mean_length": 6.83,
+        "mean_energy_wh": 0.7598238734846007,
+        "mean_time_s": 251.79148613614043,
+        "mean_llm_calls": 6.09,
+        "llm_agreement_rate": 0.35960591133004927,
+        "shield_interventions": 0,
+        "mean_wasted_distance_m": 0.0,
+        "mean_spl": 0.21820389873305537,
+        "outcomes": {
+          "success": 35,
+          "home_no_object": 65,
+          "shield": 0,
+          "battery_dead": 0,
+          "collision": 0,
+          "timeout": 0
+        }
+      },
+      "causes": {
+        "home_no_object": 65,
+        "success": 35
+      }
+    },
+    "small/AskWhenClear+return": {
+      "summary": {
+        "episodes": 100,
+        "success_rate": 0.61,
+        "mean_return": 5.71,
+        "std_return": 5.365249295233167,
+        "mean_length": 10.05,
+        "mean_energy_wh": 0.597662176941294,
+        "mean_time_s": 287.6459592471645,
+        "mean_llm_calls": 0.53,
+        "llm_agreement_rate": 0.5094339622641509,
+        "shield_interventions": 0,
+        "mean_wasted_distance_m": 0.0,
+        "mean_spl": 0.34393095442794414,
+        "outcomes": {
+          "success": 61,
+          "home_no_object": 39,
+          "shield": 0,
+          "battery_dead": 0,
+          "collision": 0,
+          "timeout": 0
+        }
+      },
+      "causes": {
+        "success": 61,
+        "home_no_object": 39
+      }
+    },
+    "small/AlwaysAskDrive+return": {
+      "summary": {
+        "episodes": 100,
+        "success_rate": 0.41,
+        "mean_return": 3.51,
+        "std_return": 5.410166356037493,
+        "mean_length": 6.56,
+        "mean_energy_wh": 0.7302278515604195,
+        "mean_time_s": 222.1750664043775,
+        "mean_llm_calls": 5.87,
+        "llm_agreement_rate": 0.3679727427597956,
+        "shield_interventions": 0,
+        "mean_wasted_distance_m": 4.24,
+        "mean_spl": 0.23604267759894335,
+        "outcomes": {
+          "success": 41,
+          "home_no_object": 59,
+          "shield": 0,
+          "battery_dead": 0,
+          "collision": 0,
+          "timeout": 0
+        }
+      },
+      "causes": {
+        "success": 41,
+        "home_no_object": 59
+      }
+    },
+    "small/AskWhenClear": {
+      "summary": {
+        "episodes": 100,
+        "success_rate": 0.67,
+        "mean_return": 5.05,
+        "std_return": 7.0531907673052485,
+        "mean_length": 10.59,
+        "mean_energy_wh": 0.5844841249393196,
+        "mean_time_s": 278.75571244538764,
+        "mean_llm_calls": 0.64,
+        "llm_agreement_rate": 0.5,
+        "shield_interventions": 33,
+        "mean_wasted_distance_m": 0.0,
+        "mean_spl": 0.3648139033086683,
+        "outcomes": {
+          "success": 67,
+          "home_no_object": 0,
+          "shield": 33,
+          "battery_dead": 0,
+          "collision": 0,
+          "timeout": 0
+        }
+      },
+      "causes": {
+        "success": 67,
+        "shield": 33
+      }
+    },
+    "small/AskWhenClear+ideal": {
+      "summary": {
+        "episodes": 100,
+        "success_rate": 0.69,
+        "mean_return": 5.3,
+        "std_return": 7.02922470831599,
+        "mean_length": 10.5,
+        "mean_energy_wh": 0.5488500000000001,
+        "mean_time_s": 274.425,
+        "mean_llm_calls": 0.67,
+        "llm_agreement_rate": 0.5223880597014925,
+        "shield_interventions": 30,
+        "mean_wasted_distance_m": 0.0,
+        "mean_spl": 0.3779903738969036,
+        "outcomes": {
+          "success": 69,
+          "home_no_object": 0,
+          "shield": 30,
+          "battery_dead": 1,
+          "collision": 0,
+          "timeout": 0
+        }
+      },
+      "causes": {
+        "success": 69,
+        "shield": 30,
+        "stranded": 1
+      }
+    },
+    "small/Random": {
+      "summary": {
+        "episodes": 100,
+        "success_rate": 0.12,
+        "mean_return": 0.24,
+        "std_return": 3.6472455360175577,
+        "mean_length": 2.92,
+        "mean_energy_wh": 0.19888530265643753,
+        "mean_time_s": 69.24677239079381,
+        "mean_llm_calls": 1.33,
+        "llm_agreement_rate": 0.39849624060150374,
+        "shield_interventions": 2,
+        "mean_wasted_distance_m": 0.42,
+        "mean_spl": 0.09997184578706317,
+        "outcomes": {
+          "success": 12,
+          "home_no_object": 86,
+          "shield": 2,
+          "battery_dead": 0,
+          "collision": 0,
+          "timeout": 0
+        }
+      },
+      "causes": {
+        "home_no_object": 86,
+        "success": 12,
+        "shield": 2
+      }
+    },
+    "large/NeverAsk": {
+      "summary": {
+        "episodes": 100,
+        "success_rate": 1.0,
+        "mean_return": 10.0,
+        "std_return": 0.0,
+        "mean_length": 13.04,
+        "mean_energy_wh": 0.7860999999999998,
+        "mean_time_s": 393.05,
+        "mean_llm_calls": 0.0,
+        "llm_agreement_rate": null,
+        "shield_interventions": 0,
+        "mean_wasted_distance_m": 0.0,
+        "mean_spl": 0.40436846757556466,
+        "outcomes": {
+          "success": 100,
+          "home_no_object": 0,
+          "shield": 0,
+          "battery_dead": 0,
+          "collision": 0,
+          "timeout": 0
+        }
+      },
+      "causes": {
+        "success": 100
+      }
+    },
+    "large/AlwaysAskWait": {
+      "summary": {
+        "episodes": 100,
+        "success_rate": 0.75,
+        "mean_return": 6.1,
+        "std_return": 6.80367547726962,
+        "mean_length": 11.1,
+        "mean_energy_wh": 1.3333920283240521,
+        "mean_time_s": 441.37461224109364,
+        "mean_llm_calls": 10.71,
+        "llm_agreement_rate": 0.3585434173669468,
+        "shield_interventions": 22,
+        "mean_wasted_distance_m": 0.0,
+        "mean_spl": 0.3468770923269849,
+        "outcomes": {
+          "success": 75,
+          "home_no_object": 0,
+          "shield": 22,
+          "battery_dead": 3,
+          "collision": 0,
+          "timeout": 0
+        }
+      },
+      "causes": {
+        "success": 75,
+        "shield": 22,
+        "stranded": 3
+      }
+    },
+    "large/PeriodicAsk3": {
+      "summary": {
+        "episodes": 100,
+        "success_rate": 0.97,
+        "mean_return": 9.55,
+        "std_return": 2.5588083163847966,
+        "mean_length": 12.62,
+        "mean_energy_wh": 1.0485839541791,
+        "mean_time_s": 428.89555876119005,
+        "mean_llm_calls": 4.53,
+        "llm_agreement_rate": 0.3620309050772627,
+        "shield_interventions": 3,
+        "mean_wasted_distance_m": 0.0,
+        "mean_spl": 0.3845431525655341,
+        "outcomes": {
+          "success": 97,
+          "home_no_object": 0,
+          "shield": 3,
+          "battery_dead": 0,
+          "collision": 0,
+          "timeout": 0
+        }
+      },
+      "causes": {
+        "success": 97,
+        "shield": 3
+      }
+    },
+    "large/ConfidenceThreshold0.5": {
+      "summary": {
+        "episodes": 100,
+        "success_rate": 0.75,
+        "mean_return": 6.1,
+        "std_return": 6.80367547726962,
+        "mean_length": 12.19,
+        "mean_energy_wh": 1.4194664929412406,
+        "mean_time_s": 480.64607519090094,
+        "mean_llm_calls": 10.9,
+        "llm_agreement_rate": 0.3532110091743119,
+        "shield_interventions": 22,
+        "mean_wasted_distance_m": 0.0,
+        "mean_spl": 0.2959504849844093,
+        "outcomes": {
+          "success": 75,
+          "home_no_object": 0,
+          "shield": 22,
+          "battery_dead": 3,
+          "collision": 0,
+          "timeout": 0
+        }
+      },
+      "causes": {
+        "success": 75,
+        "shield": 22,
+        "stranded": 3
+      }
+    },
+    "large/HandTunedRule": {
+      "summary": {
+        "episodes": 100,
+        "success_rate": 0.75,
+        "mean_return": 6.82,
+        "std_return": 5.715557715568971,
+        "mean_length": 12.19,
+        "mean_energy_wh": 1.450266492941241,
+        "mean_time_s": 496.046075190901,
+        "mean_llm_calls": 10.9,
+        "llm_agreement_rate": 0.3532110091743119,
+        "shield_interventions": 4,
+        "mean_wasted_distance_m": 0.0,
+        "mean_spl": 0.2959504849844093,
+        "outcomes": {
+          "success": 75,
+          "home_no_object": 18,
+          "shield": 4,
+          "battery_dead": 3,
+          "collision": 0,
+          "timeout": 0
+        }
+      },
+      "causes": {
+        "success": 75,
+        "home_no_object": 18,
+        "shield": 4,
+        "dead_going_home": 3
+      }
+    },
+    "large/AlwaysAskDrive": {
+      "summary": {
+        "episodes": 100,
+        "success_rate": 0.85,
+        "mean_return": 7.6,
+        "std_return": 5.7654141221598305,
+        "mean_length": 10.28,
+        "mean_energy_wh": 1.2436478524069445,
+        "mean_time_s": 380.0877768134132,
+        "mean_llm_calls": 9.91,
+        "llm_agreement_rate": 0.35923309788092833,
+        "shield_interventions": 12,
+        "mean_wasted_distance_m": 6.62,
+        "mean_spl": 0.3637024421628162,
+        "outcomes": {
+          "success": 85,
+          "home_no_object": 0,
+          "shield": 12,
+          "battery_dead": 3,
+          "collision": 0,
+          "timeout": 0
+        }
+      },
+      "causes": {
+        "success": 85,
+        "shield": 12,
+        "stranded": 3
+      }
+    },
+    "large/NeverAsk+return": {
+      "summary": {
+        "episodes": 100,
+        "success_rate": 1.0,
+        "mean_return": 10.0,
+        "std_return": 0.0,
+        "mean_length": 13.04,
+        "mean_energy_wh": 0.7860999999999998,
+        "mean_time_s": 393.05,
+        "mean_llm_calls": 0.0,
+        "llm_agreement_rate": null,
+        "shield_interventions": 0,
+        "mean_wasted_distance_m": 0.0,
+        "mean_spl": 0.40436846757556466,
+        "outcomes": {
+          "success": 100,
+          "home_no_object": 0,
+          "shield": 0,
+          "battery_dead": 0,
+          "collision": 0,
+          "timeout": 0
+        }
+      },
+      "causes": {
+        "success": 100
+      }
+    },
+    "large/AlwaysAskWait+return": {
+      "summary": {
+        "episodes": 100,
+        "success_rate": 0.74,
+        "mean_return": 7.05,
+        "std_return": 5.054453481831641,
+        "mean_length": 10.87,
+        "mean_energy_wh": 1.3416804930257331,
+        "mean_time_s": 450.5998403455449,
+        "mean_llm_calls": 10.47,
+        "llm_agreement_rate": 0.35912129894937916,
+        "shield_interventions": 0,
+        "mean_wasted_distance_m": 0.0,
+        "mean_spl": 0.3456740848081879,
+        "outcomes": {
+          "success": 74,
+          "home_no_object": 25,
+          "shield": 0,
+          "battery_dead": 1,
+          "collision": 0,
+          "timeout": 0
+        }
+      },
+      "causes": {
+        "success": 74,
+        "home_no_object": 25,
+        "dead_going_home": 1
+      }
+    },
+    "large/AskWhenClear+return": {
+      "summary": {
+        "episodes": 100,
+        "success_rate": 1.0,
+        "mean_return": 10.0,
+        "std_return": 0.0,
+        "mean_length": 12.02,
+        "mean_energy_wh": 0.7744027740742833,
+        "mean_time_s": 368.47249666685485,
+        "mean_llm_calls": 0.89,
+        "llm_agreement_rate": 0.5056179775280899,
+        "shield_interventions": 0,
+        "mean_wasted_distance_m": 0.0,
+        "mean_spl": 0.4382204877965149,
+        "outcomes": {
+          "success": 100,
+          "home_no_object": 0,
+          "shield": 0,
+          "battery_dead": 0,
+          "collision": 0,
+          "timeout": 0
+        }
+      },
+      "causes": {
+        "success": 100
+      }
+    },
+    "large/AlwaysAskDrive+return": {
+      "summary": {
+        "episodes": 100,
+        "success_rate": 0.82,
+        "mean_return": 7.93,
+        "std_return": 4.503898311463082,
+        "mean_length": 10.19,
+        "mean_energy_wh": 1.2483655979653112,
+        "mean_time_s": 385.4039450207424,
+        "mean_llm_calls": 9.79,
+        "llm_agreement_rate": 0.3595505617977528,
+        "shield_interventions": 0,
+        "mean_wasted_distance_m": 6.58,
+        "mean_spl": 0.356932532061816,
+        "outcomes": {
+          "success": 82,
+          "home_no_object": 17,
+          "shield": 0,
+          "battery_dead": 1,
+          "collision": 0,
+          "timeout": 0
+        }
+      },
+      "causes": {
+        "success": 82,
+        "home_no_object": 17,
+        "dead_going_home": 1
+      }
+    },
+    "large/AskWhenClear": {
+      "summary": {
+        "episodes": 100,
+        "success_rate": 1.0,
+        "mean_return": 10.0,
+        "std_return": 0.0,
+        "mean_length": 12.02,
+        "mean_energy_wh": 0.7744027740742833,
+        "mean_time_s": 368.47249666685485,
+        "mean_llm_calls": 0.89,
+        "llm_agreement_rate": 0.5056179775280899,
+        "shield_interventions": 0,
+        "mean_wasted_distance_m": 0.0,
+        "mean_spl": 0.4382204877965149,
+        "outcomes": {
+          "success": 100,
+          "home_no_object": 0,
+          "shield": 0,
+          "battery_dead": 0,
+          "collision": 0,
+          "timeout": 0
+        }
+      },
+      "causes": {
+        "success": 100
+      }
+    },
+    "large/AskWhenClear+ideal": {
+      "summary": {
+        "episodes": 100,
+        "success_rate": 1.0,
+        "mean_return": 10.0,
+        "std_return": 0.0,
+        "mean_length": 11.8,
+        "mean_energy_wh": 0.7090000000000001,
+        "mean_time_s": 354.5,
+        "mean_llm_calls": 0.91,
+        "llm_agreement_rate": 0.5384615384615384,
+        "shield_interventions": 0,
+        "mean_wasted_distance_m": 0.0,
+        "mean_spl": 0.44746274400736075,
+        "outcomes": {
+          "success": 100,
+          "home_no_object": 0,
+          "shield": 0,
+          "battery_dead": 0,
+          "collision": 0,
+          "timeout": 0
+        }
+      },
+      "causes": {
+        "success": 100
+      }
+    },
+    "large/Random": {
+      "summary": {
+        "episodes": 100,
+        "success_rate": 0.14,
+        "mean_return": 0.54,
+        "std_return": 3.816857346037444,
+        "mean_length": 2.92,
+        "mean_energy_wh": 0.20248680735824343,
+        "mean_time_s": 70.8181266224191,
+        "mean_llm_calls": 1.34,
+        "llm_agreement_rate": 0.39552238805970147,
+        "shield_interventions": 0,
+        "mean_wasted_distance_m": 0.41,
+        "mean_spl": 0.11394243402235729,
+        "outcomes": {
+          "success": 14,
+          "home_no_object": 86,
+          "shield": 0,
+          "battery_dead": 0,
+          "collision": 0,
+          "timeout": 0
+        }
+      },
+      "causes": {
+        "home_no_object": 86,
+        "success": 14
+      }
+    }
+  }
+}
