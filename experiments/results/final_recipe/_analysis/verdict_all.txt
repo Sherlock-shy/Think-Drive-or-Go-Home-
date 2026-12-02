@@ -1,0 +1,91 @@
+fresh maps: 3000 (test split, seed 0, from map 1000)
+
+=== small battery
+  DQN full @sel              0.677 [0.671,0.683] +-0.011 (8 seeds)    unsafe 0.019  home-empty 0.304  SPL 0.355  Wh 0.631  calls 0.95  reward 6.33
+  DQN blind @sel             0.541 [0.533,0.549] +-0.055 (5 seeds)    unsafe 0.056  home-empty 0.403  SPL 0.304  Wh 0.624  calls 2.73  reward 4.71
+  DQN blind @final           0.537 [0.529,0.545] +-0.056 (5 seeds)    unsafe 0.073  home-empty 0.391  SPL 0.301  Wh 0.635  calls 3.05  reward 4.59
+  DQN 3a @sel                0.688 [0.678,0.697] +-0.008 (3 seeds)    unsafe 0.026  home-empty 0.286  SPL 0.363  Wh 0.626  calls 0.65  reward 6.41
+  DQN 3a @final              0.645 [0.635,0.654] +-0.043 (3 seeds)    unsafe 0.012  home-empty 0.344  SPL 0.351  Wh 0.641  calls 1.33  reward 6.01
+  NeverAsk                   0.647 [0.629,0.664]                      unsafe 0.353  home-empty 0.000  SPL 0.319  Wh 0.594  calls 0.00  reward 4.59
+  AskWhenClear               0.699 [0.682,0.715]                      unsafe 0.301  home-empty 0.000  SPL 0.367  Wh 0.592  calls 0.70  reward 5.39
+  AskWhenClear+home          0.698 [0.682,0.714]                      unsafe 0.021  home-empty 0.281  SPL 0.367  Wh 0.637  calls 0.70  reward 6.51
+  AskWhenClear+ideal         0.715 [0.699,0.731]                      unsafe 0.285  home-empty 0.000  SPL 0.374  Wh 0.555  calls 0.71  reward 5.63
+  AlwaysAskWait              0.431 [0.414,0.449]                      unsafe 0.569  home-empty 0.000  SPL 0.263  Wh 0.734  calls 6.36  reward 1.34
+  PeriodicAsk3               0.531 [0.513,0.548]                      unsafe 0.469  home-empty 0.000  SPL 0.298  Wh 0.659  calls 3.21  reward 2.86
+  ConfidenceThreshold0.5     0.383 [0.366,0.401]                      unsafe 0.617  home-empty 0.000  SPL 0.219  Wh 0.746  calls 6.26  reward 0.61
+  HandTunedRule              0.383 [0.366,0.401]                      unsafe 0.475  home-empty 0.142  SPL 0.219  Wh 0.764  calls 6.26  reward 1.18
+  AlwaysAskDrive             0.438 [0.420,0.456]                      unsafe 0.562  home-empty 0.000  SPL 0.242  Wh 0.723  calls 6.27  reward 1.41
+  paired gaps, DQN full @sel minus:
+    NeverAsk                 +0.030 [+0.022, +0.039]  McNemar p<0.05 in 7/8 seeds
+    AskWhenClear             -0.022 [-0.029, -0.015]  McNemar p<0.05 in 8/8 seeds
+    AskWhenClear+home        -0.021 [-0.029, -0.014]  McNemar p<0.05 in 8/8 seeds
+    AskWhenClear+ideal       -0.038 [-0.045, -0.030]  McNemar p<0.05 in 8/8 seeds
+    AlwaysAskWait            +0.246 [+0.236, +0.255]  McNemar p<0.05 in 8/8 seeds
+    PeriodicAsk3             +0.147 [+0.137, +0.156]  McNemar p<0.05 in 8/8 seeds
+    ConfidenceThreshold0.5   +0.294 [+0.285, +0.304]  McNemar p<0.05 in 8/8 seeds
+    HandTunedRule            +0.294 [+0.285, +0.303]  McNemar p<0.05 in 8/8 seeds
+    AlwaysAskDrive           +0.239 [+0.230, +0.248]  McNemar p<0.05 in 8/8 seeds
+  ablation, full minus blind (seeds [0, 1, 2, 3, 4]): +0.141 [+0.095, +0.177]
+  3 actions minus 4 actions (seeds [0, 1, 2]): +0.006 [-0.009, +0.023]
+
+=== medium battery
+  DQN full @sel              0.873 [0.868,0.878] +-0.009 (5 seeds)    unsafe 0.018  home-empty 0.109  SPL 0.399  Wh 0.730  calls 0.99  reward 8.49
+  DQN full @final            0.847 [0.841,0.852] +-0.032 (5 seeds)    unsafe 0.027  home-empty 0.126  SPL 0.392  Wh 0.776  calls 2.08  reward 8.16
+  DQN blind @sel             0.750 [0.743,0.757] +-0.064 (5 seeds)    unsafe 0.073  home-empty 0.177  SPL 0.367  Wh 0.787  calls 3.21  reward 6.92
+  DQN blind @final           0.688 [0.681,0.695] +-0.028 (5 seeds)    unsafe 0.136  home-empty 0.176  SPL 0.346  Wh 0.876  calls 5.36  reward 5.96
+  NeverAsk                   0.865 [0.853,0.877]                      unsafe 0.135  home-empty 0.000  SPL 0.367  Wh 0.734  calls 0.00  reward 7.93
+  AskWhenClear               0.886 [0.874,0.897]                      unsafe 0.114  home-empty 0.000  SPL 0.413  Wh 0.715  calls 0.85  reward 8.22
+  AskWhenClear+home          0.877 [0.864,0.888]                      unsafe 0.008  home-empty 0.116  SPL 0.411  Wh 0.730  calls 0.84  reward 8.57
+  AskWhenClear+ideal         0.902 [0.890,0.912]                      unsafe 0.098  home-empty 0.000  SPL 0.418  Wh 0.666  calls 0.85  reward 8.47
+  AlwaysAskWait              0.574 [0.557,0.592]                      unsafe 0.426  home-empty 0.000  SPL 0.313  Wh 0.970  calls 8.10  reward 3.44
+  PeriodicAsk3               0.732 [0.716,0.748]                      unsafe 0.268  home-empty 0.000  SPL 0.356  Wh 0.854  calls 3.87  reward 5.86
+  ConfidenceThreshold0.5     0.522 [0.504,0.540]                      unsafe 0.478  home-empty 0.000  SPL 0.263  Wh 1.000  calls 8.06  reward 2.65
+  HandTunedRule              0.522 [0.504,0.540]                      unsafe 0.302  home-empty 0.176  SPL 0.263  Wh 1.027  calls 8.06  reward 3.35
+  AlwaysAskDrive             0.595 [0.577,0.612]                      unsafe 0.405  home-empty 0.000  SPL 0.292  Wh 0.953  calls 7.97  reward 3.76
+  paired gaps, DQN full @sel minus:
+    NeverAsk                 +0.008 [-0.001, +0.016]  McNemar p<0.05 in 2/5 seeds
+    AskWhenClear             -0.013 [-0.021, -0.005]  McNemar p<0.05 in 3/5 seeds
+    AskWhenClear+home        -0.004 [-0.011, +0.004]  McNemar p<0.05 in 3/5 seeds
+    AskWhenClear+ideal       -0.029 [-0.037, -0.021]  McNemar p<0.05 in 5/5 seeds
+    AlwaysAskWait            +0.299 [+0.288, +0.310]  McNemar p<0.05 in 5/5 seeds
+    PeriodicAsk3             +0.141 [+0.131, +0.151]  McNemar p<0.05 in 5/5 seeds
+    ConfidenceThreshold0.5   +0.351 [+0.340, +0.362]  McNemar p<0.05 in 5/5 seeds
+    HandTunedRule            +0.351 [+0.340, +0.362]  McNemar p<0.05 in 5/5 seeds
+    AlwaysAskDrive           +0.278 [+0.267, +0.289]  McNemar p<0.05 in 5/5 seeds
+  ablation, full minus blind (seeds [0, 1, 2, 3, 4]): +0.123 [+0.064, +0.167]
+
+=== large battery
+  DQN full @sel              0.998 [0.997,0.998] +-0.002 (5 seeds)    unsafe 0.001  home-empty 0.001  SPL 0.426  Wh 0.786  calls 1.38  reward 9.97
+  DQN full @final            0.960 [0.957,0.963] +-0.053 (5 seeds)    unsafe 0.006  home-empty 0.034  SPL 0.413  Wh 1.022  calls 5.53  reward 9.52
+  DQN blind @sel             0.999 [0.998,0.999] +-0.001 (5 seeds)    unsafe 0.001  home-empty 0.000  SPL 0.426  Wh 0.777  calls 1.30  reward 9.99
+  DQN blind @final           0.982 [0.980,0.984] +-0.019 (5 seeds)    unsafe 0.018  home-empty 0.000  SPL 0.422  Wh 0.890  calls 3.23  reward 9.71
+  NeverAsk                   0.999 [0.998,1.000]                      unsafe 0.001  home-empty 0.000  SPL 0.390  Wh 0.786  calls 0.00  reward 9.99
+  AskWhenClear               1.000 [0.999,1.000]                      unsafe 0.000  home-empty 0.000  SPL 0.434  Wh 0.759  calls 0.92  reward 10.00
+  AskWhenClear+home          1.000 [0.999,1.000]                      unsafe 0.000  home-empty 0.000  SPL 0.434  Wh 0.759  calls 0.92  reward 10.00
+  AskWhenClear+ideal         1.000 [0.999,1.000]                      unsafe 0.000  home-empty 0.000  SPL 0.437  Wh 0.700  calls 0.90  reward 10.00
+  AlwaysAskWait              0.821 [0.807,0.834]                      unsafe 0.179  home-empty 0.000  SPL 0.381  Wh 1.259  calls 10.03  reward 7.21
+  PeriodicAsk3               0.979 [0.974,0.984]                      unsafe 0.021  home-empty 0.000  SPL 0.409  Wh 0.997  calls 4.24  reward 9.68
+  ConfidenceThreshold0.5     0.791 [0.776,0.805]                      unsafe 0.209  home-empty 0.000  SPL 0.332  Wh 1.327  calls 10.07  reward 6.73
+  HandTunedRule              0.791 [0.776,0.805]                      unsafe 0.079  home-empty 0.131  SPL 0.332  Wh 1.350  calls 10.07  reward 7.25
+  AlwaysAskDrive             0.865 [0.853,0.877]                      unsafe 0.135  home-empty 0.000  SPL 0.361  Wh 1.221  calls 9.75  reward 7.89
+  paired gaps, DQN full @sel minus:
+    NeverAsk                 -0.002 [-0.004, +0.000]  McNemar p<0.05 in 1/5 seeds
+    AskWhenClear             -0.002 [-0.005, -0.001]  McNemar p<0.05 in 2/5 seeds
+    AskWhenClear+home        -0.002 [-0.005, -0.001]  McNemar p<0.05 in 2/5 seeds
+    AskWhenClear+ideal       -0.002 [-0.005, -0.001]  McNemar p<0.05 in 2/5 seeds
+    AlwaysAskWait            +0.177 [+0.170, +0.183]  McNemar p<0.05 in 5/5 seeds
+    PeriodicAsk3             +0.018 [+0.015, +0.021]  McNemar p<0.05 in 5/5 seeds
+    ConfidenceThreshold0.5   +0.207 [+0.200, +0.214]  McNemar p<0.05 in 5/5 seeds
+    HandTunedRule            +0.207 [+0.200, +0.214]  McNemar p<0.05 in 5/5 seeds
+    AlwaysAskDrive           +0.132 [+0.126, +0.138]  McNemar p<0.05 in 5/5 seeds
+  ablation, full minus blind (seeds [0, 1, 2, 3, 4]): -0.001 [-0.004, +0.000]
+
+=== asking by battery size (selected checkpoints; LLM calls per episode)
+  small  DQN calls 0.95 (seeds 0.74-1.30); asks at clear clues 0.95, at no-clue moments 0.007; AlwaysAskWait calls 6.362
+  medium DQN calls 0.99 (seeds 0.69-1.61); asks at clear clues 0.84, at no-clue moments 0.020; AlwaysAskWait calls 8.102333333333334
+  large  DQN calls 1.38 (seeds 0.75-2.88); asks at clear clues 0.78, at no-clue moments 0.048; AlwaysAskWait calls 10.031666666666666
+
+=== VERDICTS (written before scoring)
+  H-battery, small: success vs AlwaysAskWait +0.246 [+0.236, +0.255]; unsafe endings DQN 0.019 vs AlwaysAskWait 0.569 -> YES (fewer failures at similar or higher success)
+  H-battery, large: DQN calls small 0.95 -> large 1.38 (AlwaysAskWait large 10.031666666666666) -> rises
+  H-ablation: small full minus blind +0.141 [+0.095, +0.177] -> YES (lower bound > 0); gap shrinks with battery size: YES (small +0.141, medium +0.123, large -0.001)

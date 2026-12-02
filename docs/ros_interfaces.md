@@ -4,12 +4,15 @@ Every node is a thin wrapper: the logic lives in `core/` (no `rclpy`), the node 
 
 Topic names live in one place: `tdgh_ros/common.py`. Custom types are in the `tdgh_interfaces` package.
 
+Launch arguments (`policy:=`, `checkpoint:=`, `llm_backend:=`, `use_custom_planner:=`, `target_object:=`, ...) reach a node only if that node's section of `config/tdgh.yaml` does not set the same parameter. `tdgh_nodes.launch.py` names its nodes without a namespace, so launch_ros hands them the argument values under `/**`, and a node's own section beats `/**`: the yaml value wins without a warning. So a parameter that the launch file sets stays out of `tdgh.yaml`, and its default lives in the launch file and in the node's `declare_parameter`. `tests/test_ros_fallbacks.py` checks this.
+
 ## Who owns what
 
 | Node | Owner | Wraps | Inputs | Outputs |
 |---|---|---|---|---|
 | Gazebo + TurtleBot3, slam_toolbox, Nav2 | Suleiman | — | — | `/scan`, `/odom`, `/tf`, `/map`, Nav2 actions |
-| `frontier_node` | Suleiman | `core.frontier.detect_frontiers` | `/map` | `/tdgh/frontiers`, `/tdgh/frontier_markers` |
+| `frontier_node` | Suleiman | `core.frontier.detect_frontiers`, `core.semantic_map.label_frontiers` | `/map`, `/tdgh/seen_objects` | `/tdgh/frontiers`, `/tdgh/frontier_markers` |
+| `object_node` | Abdulrahman | `core.semantic_map.SemanticMap` | `/map` | `/tdgh/object_found`, `/tdgh/seen_objects`, `/tdgh/object_markers` |
 | `planner_node` | Kun | `core.planner.astar` | `/map`, TF | service `/tdgh/compute_path`, `/tdgh/planned_path` |
 | `localization_node` | Kun | `core.particle_filter.ParticleFilter` | `/odom`, `/scan`, `/map` | `/tdgh/pf_pose`, `/tdgh/particles` |
 | `battery_node` | Jiayi | `core.battery.Battery` | `/odom`, `/tdgh/energy_events`, `/tdgh/compute_path` | `/tdgh/battery`, `/battery_state` |
@@ -25,7 +28,9 @@ Topic names live in one place: `tdgh_ros/common.py`. Custom types are in the `td
 | `/scan` | `sensor_msgs/LaserScan` | Gazebo → PF, mission, Nav2 | Sensor-data QoS |
 | `/odom` | `nav_msgs/Odometry` | Gazebo → battery, PF | |
 | `/tf` | | Gazebo (odom→base_footprint), slam_toolbox (map→odom) | The PF must **not** publish map→odom while SLAM runs |
-| `/tdgh/frontiers` | `tdgh_interfaces/FrontierArray` | frontier → mission | `centroid` in the map frame (m) and `row`/`col` cell |
+| `/tdgh/frontiers` | `tdgh_interfaces/FrontierArray` | frontier → mission | `centroid` in the map frame (m) and `row`/`col` cell. `nearby_objects`: names of the seen objects near the frontier |
+| `/tdgh/seen_objects` | `tdgh_interfaces/SeenObjectArray` | object → frontier | Every cue object seen so far, map frame. Never the target, never an object not yet seen |
+| `/tdgh/object_markers` | `visualization_msgs/MarkerArray` | object → RViz | The seen objects, and the target once found |
 | `/tdgh/compute_path` | srv `nav_msgs/GetPlan` | planner ← battery, mission | An empty `start.header.frame_id` means "from the robot's current pose". An empty `plan` means unreachable |
 | `/tdgh/pf_pose` | `geometry_msgs/PoseWithCovarianceStamped` | PF → (evaluation) | Placeholder publishes the odom pose in frame `odom` |
 | `/tdgh/particles` | `geometry_msgs/PoseArray` | PF → RViz | N×3 particle poses in the map frame (m, m, rad), from `ParticleFilter.get_particles_world()` |
@@ -35,7 +40,7 @@ Topic names live in one place: `tdgh_ros/common.py`. Custom types are in the `td
 | `/tdgh/rank_frontiers` | action `tdgh_interfaces/RankFrontiers` | llm ← mission | An action, so ASK_DRIVE keeps driving and can cancel. `ranking` = indices into `goal.frontiers`, best first |
 | `/tdgh/decide` | srv `tdgh_interfaces/Decide` | policy ← mission | `observation` is in `core.types.OBS_FIELDS` order. `action` is a `core.types.Action` **value** (not an index into `ACTION_SETS`) |
 | `/tdgh/decision` | `tdgh_interfaces/Decision` | mission → rosbag | One per decision point: observation, requested and executed action, shield flag, Q-values |
-| `/tdgh/object_found` | `std_msgs/Bool` | (perception, TBD) → mission | `true` sends the robot home and makes the episode a SUCCESS when it arrives |
+| `/tdgh/object_found` | `std_msgs/Bool` | object → mission | Every map update. `true` once the target has been seen: the robot goes home and the episode is a SUCCESS when it arrives |
 | `/tdgh/episode_outcome` | `std_msgs/String` | mission → logging | A `core.reward.Outcome` value |
 | `navigate_to_pose`, `follow_path` | Nav2 actions | mission → Nav2 | `follow_path` is used with `use_custom_planner:=true`, so the robot drives Kun's A* path |
 
@@ -50,9 +55,20 @@ Frames: `map` (SLAM, origin = spawn pose = **dock**), `odom`, `base_footprint`.
 
 ## Open items (need a team decision)
 
-1. **`llm_score_ambiguity`** has no ROS source yet. `mission_node` sends 0.5. It needs a per-frontier score, from the LLM or a heuristic, and the same definition as `sim2d`.
-2. **Observation scaling** (`max_frontiers`, `max_llm_latency_s`, `max_query_gap_s`, `map_area_m2`) lives in `tdgh.yaml` and must match the values the agent was trained with.
-3. **Object detection.** Nothing publishes `/tdgh/object_found` yet. Options: a Gazebo ground-truth distance check, or a camera detector.
+1. **Observation scaling** (`max_frontiers`, `max_llm_latency_s`, `max_query_gap_s`, `map_area_m2`) lives in `tdgh.yaml` and must match the values the agent was trained with.
+
+## Objects and the target (`object_node`)
+
+The TurtleBot3 has a 2D laser and no object recogniser, so `object_node` stands in for a detector. The objects are a hand-made list in `tdgh.yaml` (`objects`, `"name x y"` in Gazebo world metres) that labels `turtlebot3_house` with sim2d's vocabulary (`core.features`). There are six rooms of six types, each with cues just inside its doors and by its furniture, and one target object. Every point is on free floor, at least 0.35 m from the walls and furniture at laser height. `target_object:=` picks which of the six targets the mission looks for (default `mug`, in the kitchen), and `tdgh_nodes.launch.py` gives `mission_node` the same name. The list labels `turtlebot3_house`, the default world (`objects_world`). With another `world:=`, `object_node` stops at start-up and says so, rather than putting objects that are not there into the prompt: that world needs its own list.
+
+An object counts as seen by sim2d's rule, applied to the robot's own SLAM map: mapped free floor within `seen_radius_m` (0.25 m) of it, with no mapped obstacle on the straight line between (`core/semantic_map.py`). So the robot learns about an object only once its laser has swept the floor beside it, and never through a wall. The list knows where everything is, as a camera would see it, but only seen cue objects and the found flag leave the node on its topics: the LLM prompt can never name an unseen object or reveal where the target is. (The one exception is for people: the log warning about a misplaced object gives its position.) `tests/test_semantic_map.py` checks this through `build_prompt`.
+
+- `frontier_node` puts the names of the seen objects on the frontiers near them (within 3 m, at most 3 names each: sim2d's `nearby_radius_m` and `max_objects_per_frontier`). When new objects are seen it sends the latest frontiers again at once.
+- `mission_node` computes `llm_score_ambiguity` as sim2d does: `score_ambiguity(frontier_scores(...))` over the `llm_top_k` nearest frontiers that are not blacklisted, the ones the LLM would be shown. Objects go on frontiers before the blacklist is applied, so an object whose nearest frontier is blacklisted is not shown; sim2d has no blacklist. It is 1 when none of them has an object that points to the target's room, and 0 when one has an object found only in that type of room (a fridge, for the mug). With fewer than 2 frontiers it is 0.
+- The map frame starts at the spawn pose, so `object_node` takes `x_pose` and `y_pose`, the same launch arguments as `sim.launch.py`.
+- If an object's point shows up as an obstacle on the map, `object_node` warns once: such an object can never be seen, so move its point in `tdgh.yaml`.
+
+To check it in Gazebo: `ros2 topic echo /tdgh/seen_objects` as the robot explores, add `/tdgh/object_markers` in RViz, and watch `/tdgh/object_found` turn `true` when the robot sees the target.
 
 
 ## Particle filter reset and pose uncertainty

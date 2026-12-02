@@ -1,0 +1,119 @@
+{
+ "run": "huber10_seed7",
+ "ckpt": "checkpoints/episode_020000.pt",
+ "episodes": 300,
+ "seconds": 12.8,
+ "start": {
+  "q_mean": [
+   5.148,
+   5.064,
+   5.106,
+   -1.04
+  ],
+  "G_mean": 5.5339919662057335,
+  "G_median": 8.377479183262135,
+  "succ": 0.69
+ },
+ "calibration": [
+  {
+   "bin": "0-0.15",
+   "n": 30,
+   "q": -1.137,
+   "G": -1.293,
+   "ret_share": 0.967
+  },
+  {
+   "bin": "0.15-0.2",
+   "n": 72,
+   "q": -0.545,
+   "G": 0.211,
+   "ret_share": 0.625
+  },
+  {
+   "bin": "0.2-0.25",
+   "n": 71,
+   "q": -0.08,
+   "G": 0.982,
+   "ret_share": 0.197
+  },
+  {
+   "bin": "0.25-0.3",
+   "n": 65,
+   "q": 0.437,
+   "G": 0.908,
+   "ret_share": 0.015
+  },
+  {
+   "bin": "0.3-0.4",
+   "n": 190,
+   "q": 1.433,
+   "G": 2.599,
+   "ret_share": 0.0
+  },
+  {
+   "bin": "0.4-0.6",
+   "n": 446,
+   "q": 2.529,
+   "G": 2.802,
+   "ret_share": 0.0
+  },
+  {
+   "bin": "0.6-2",
+   "n": 2056,
+   "q": 4.501,
+   "G": 4.692,
+   "ret_share": 0.0
+  }
+ ],
+ "td": {
+  "n": 2933,
+  "mean": 0.10541612557566703,
+  "share_abs_gt_delta": 0.0017047391749062393,
+  "share_abs_gt_3": 0.09069212410501193,
+  "mean_abs": 0.9291400192503865,
+  "mean_clipped": 0.10496778413463376,
+  "mean_small": 0.09490113076054672,
+  "mean_large": 6.262997089310101,
+  "share_large_positive": 0.0013637913399249914
+ },
+ "branch": {
+  "n": 92,
+  "spare_median": 0.1663688749074936,
+  "q_fol_mean": -3.2856339371722676,
+  "q_ret_mean": -1.340718591990678,
+  "g_fol_mean": -2.685316098975226,
+  "g_fol_se": 0.29206287990660906,
+  "outcomes": {
+   "home_no_object": 59,
+   "shield": 27,
+   "battery_dead": 5,
+   "success": 1
+  },
+  "found_in_leg": 0.010869565217391304,
+  "g_fol_ret_mean": -2.58631705355652,
+  "g_fol_ret_se": 0.28054065766965813,
+  "outcomes_fol_ret": {
+   "home_no_object": 60,
+   "shield": 27,
+   "battery_dead": 4,
+   "success": 1
+  },
+  "next_low_nonreturn": 0,
+  "next_low": 47,
+  "next_high_return": 13
+ },
+ "scan": {
+  "crossover_median": 0.21,
+  "crossover_p10_p90": [
+   0.17,
+   0.26
+  ],
+  "never_positive": 0,
+  "adv_FOLLOW_minus_RETURN_at_spare": {
+   "0.25": 1.117,
+   "0.3": 1.875,
+   "0.4": 3.141,
+   "0.6": 4.834
+  }
+ }
+}

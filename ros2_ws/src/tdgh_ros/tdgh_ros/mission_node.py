@@ -36,10 +36,11 @@ from sensor_msgs.msg import LaserScan
 from std_msgs.msg import Bool, String
 from tf2_ros import Buffer, TransformListener
 
+from core.features import frontier_scores, score_ambiguity, target_room_type
 from core.grid import UNKNOWN
 from core.reward import Outcome
 from core.shield import SafetyShield
-from core.types import Action, Observation
+from core.types import Action, Frontier, Observation
 from tdgh_interfaces.action import RankFrontiers
 from tdgh_interfaces.msg import BatteryStatus, Decision, FrontierArray
 from tdgh_interfaces.srv import Decide
@@ -53,7 +54,8 @@ class MissionNode(Node):
         super().__init__("mission_node")
         dp = self.declare_parameter
         self.dock = (dp("dock_x", 0.0).value, dp("dock_y", 0.0).value)
-        self.target_object = dp("target_object", "chair").value
+        self.target_object = dp("target_object", "mug").value
+        target_room_type(self.target_object)  # ValueError now, not mid-episode, for a name sim2d never uses
         self.use_custom_planner = dp("use_custom_planner", False).value
         self.goal_timeout_s = dp("goal_timeout_s", 90.0).value
         self.dock_tolerance_m = dp("dock_tolerance_m", 0.4).value
@@ -197,6 +199,10 @@ class MissionNode(Node):
         xy = self.robot_xy() or (0.0, 0.0)
         e_dock = b.energy_to_dock_wh / b.capacity_wh  # finite: tick() checks before deciding
         spread = fallbacks.angle_spread(xy, cand[0][1], cand[1][1]) if len(cand) >= 2 else 0.0
+        # The frontiers ask_llm would show the LLM, scored by their seen objects as sim2d scores them
+        shown = [self.frontiers.frontiers[i] for i, _ in cand[: self.llm_top_k]]
+        ambiguity = score_ambiguity(frontier_scores(
+            [Frontier((f.row, f.col), f.size, list(f.nearby_objects)) for f in shown], self.target_object))
         since = 1.0 if self.last_query_t is None else min(
             1.0, (self.now_s() - self.last_query_t) / self.max_query_gap_s)
         return Observation(
@@ -205,8 +211,7 @@ class MissionNode(Node):
             explored_frac=self.explored_frac,
             frontier_count=min(1.0, len(cand) / self.max_frontiers),
             top_frontier_angle_spread=spread,
-            # TODO(team): needs an LLM/heuristic score per frontier; 0.5 = "unknown" for now.
-            llm_score_ambiguity=0.5,
+            llm_score_ambiguity=ambiguity,
             expected_llm_latency=min(1.0, float(np.mean(self.llm_latencies)) / self.max_llm_latency_s),
             time_since_last_query=since,
         )

@@ -44,6 +44,7 @@ _SEPARATORS = re.compile(r"[\s_.\-]+")
 _INSTANCE_SUFFIX = re.compile(r"(?:(?:^|\s)[0-9]+)+$")
 _INTEGER = re.compile(r"-?[0-9]+")
 _JSON_DECODER = json.JSONDecoder()
+_MAX_DECODE_ATTEMPTS = 200  # places tried inside text; a real reply has only a few
 
 
 def normalise_label(label: str) -> str:
@@ -121,22 +122,31 @@ def fallback_ranking(n_frontiers: int) -> list[int]:
 
 
 def _find_json(reply: str):
-    """Return (decoded JSON value or None, True if there was other text around it)."""
+    """Return (decoded JSON value or None, True if there was other text around it).
+
+    Inside other text, an object with a "ranking" key is preferred over a bare
+    list, wherever it appears; only the first _MAX_DECODE_ATTEMPTS brackets are
+    tried, so the time stays bounded. ValueError and RecursionError cover
+    replies the json module cannot decode: nesting too deep, or an integer
+    with more digits than Python converts.
+    """
     text = reply.strip()
     try:
         return json.loads(text), False
-    except json.JSONDecodeError:
+    except (ValueError, RecursionError):
         pass
-    for start, char in enumerate(text):
-        if char not in "{[":
-            continue
+    first_list = None
+    starts = [i for i, char in enumerate(text) if char in "{["][:_MAX_DECODE_ATTEMPTS]
+    for start in starts:
         try:
             value, _ = _JSON_DECODER.raw_decode(text, start)
-        except json.JSONDecodeError:
+        except (ValueError, RecursionError):
             continue
-        if isinstance(value, list) or (isinstance(value, dict) and "ranking" in value):
+        if isinstance(value, dict) and "ranking" in value:
             return value, True
-    return None, False
+        if isinstance(value, list) and first_list is None:
+            first_list = value
+    return (first_list, True) if first_list is not None else (None, False)
 
 
 def _as_index(item):
@@ -148,8 +158,17 @@ def _as_index(item):
     if isinstance(item, float) and item.is_integer():
         return int(item)
     if isinstance(item, str) and _INTEGER.fullmatch(item.strip()):
-        return int(item.strip())
+        try:
+            return int(item.strip())
+        except ValueError:  # more digits than Python converts
+            return None
     return None
+
+
+def _short(item, limit: int = 40) -> str:
+    """repr(item), cut to limit characters, for problem messages and logs."""
+    text = repr(item)
+    return text if len(text) <= limit else text[:limit - 3] + "..."
 
 
 def parse_ranking(reply: str | None, n_frontiers: int) -> ParsedRanking:
@@ -186,9 +205,9 @@ def parse_ranking(reply: str | None, n_frontiers: int) -> ParsedRanking:
     for item in items:
         index = _as_index(item)
         if index is None:
-            problems.append(f"non-integer entry {item!r}")
+            problems.append(f"non-integer entry {_short(item)}")
         elif not 0 <= index < n_frontiers:
-            problems.append(f"out-of-range index {index}")
+            problems.append(f"out-of-range index {_short(index)}")
         elif index in ranking:
             problems.append(f"duplicate index {index}")
         else:

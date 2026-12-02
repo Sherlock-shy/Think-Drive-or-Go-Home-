@@ -1,0 +1,117 @@
+{
+ "run": "huber10_seed5",
+ "ckpt": "checkpoints/episode_013500.pt",
+ "episodes": 300,
+ "seconds": 12.3,
+ "start": {
+  "q_mean": [
+   4.788,
+   4.721,
+   4.797,
+   -0.969
+  ],
+  "G_mean": 5.352910098758422,
+  "G_median": 8.37230460123762,
+  "succ": 0.68
+ },
+ "calibration": [
+  {
+   "bin": "0-0.15",
+   "n": 76,
+   "q": -1.023,
+   "G": -1.369,
+   "ret_share": 0.947
+  },
+  {
+   "bin": "0.15-0.2",
+   "n": 77,
+   "q": -0.156,
+   "G": 0.169,
+   "ret_share": 0.182
+  },
+  {
+   "bin": "0.2-0.25",
+   "n": 82,
+   "q": 0.592,
+   "G": -0.285,
+   "ret_share": 0.012
+  },
+  {
+   "bin": "0.25-0.3",
+   "n": 83,
+   "q": 1.059,
+   "G": 1.751,
+   "ret_share": 0.0
+  },
+  {
+   "bin": "0.3-0.4",
+   "n": 187,
+   "q": 1.465,
+   "G": 1.918,
+   "ret_share": 0.0
+  },
+  {
+   "bin": "0.4-0.6",
+   "n": 422,
+   "q": 2.773,
+   "G": 2.666,
+   "ret_share": 0.0
+  },
+  {
+   "bin": "0.6-2",
+   "n": 2014,
+   "q": 4.03,
+   "G": 4.519,
+   "ret_share": 0.0
+  }
+ ],
+ "td": {
+  "n": 2945,
+  "mean": -0.13446686067760943,
+  "share_abs_gt_delta": 0.001697792869269949,
+  "share_abs_gt_3": 0.09269949066213921,
+  "mean_abs": 1.1142140889746432,
+  "mean_clipped": -0.13437326562175564,
+  "mean_small": -0.13800315212791509,
+  "mean_large": 1.9448725121021269,
+  "share_large_positive": 0.0010186757215619694
+ },
+ "branch": {
+  "n": 91,
+  "spare_median": 0.11931100934743882,
+  "q_fol_mean": -4.507049603121621,
+  "q_ret_mean": -1.3590834258676885,
+  "g_fol_mean": -4.619593676515664,
+  "g_fol_se": 0.20640589319572553,
+  "outcomes": {
+   "shield": 70,
+   "home_no_object": 16,
+   "battery_dead": 5
+  },
+  "found_in_leg": 0.0,
+  "g_fol_ret_mean": -4.619593676515664,
+  "g_fol_ret_se": 0.20640589319572553,
+  "outcomes_fol_ret": {
+   "shield": 70,
+   "home_no_object": 16,
+   "battery_dead": 5
+  },
+  "next_low_nonreturn": 0,
+  "next_low": 17,
+  "next_high_return": 0
+ },
+ "scan": {
+  "crossover_median": 0.17,
+  "crossover_p10_p90": [
+   0.15,
+   0.18
+  ],
+  "never_positive": 0,
+  "adv_FOLLOW_minus_RETURN_at_spare": {
+   "0.25": 1.785,
+   "0.3": 2.286,
+   "0.4": 3.164,
+   "0.6": 4.588
+  }
+ }
+}

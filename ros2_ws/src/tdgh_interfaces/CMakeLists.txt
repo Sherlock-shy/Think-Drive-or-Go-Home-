@@ -12,6 +12,8 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/BatteryStatus.msg"
   "msg/EnergyEvent.msg"
   "msg/Decision.msg"
+  "msg/SeenObject.msg"
+  "msg/SeenObjectArray.msg"
   "srv/Decide.srv"
   "action/RankFrontiers.action"
   DEPENDENCIES std_msgs geometry_msgs

@@ -1,0 +1,100 @@
+Re-runs of the statistics review's sweep 1 scripts, 28 Nov 2026 (tdgh env). paired_test100.py now reads its inputs from this folder (identical copies of the scratchpad ones).
+
+=== surgery_asis.py
+runs: ['10k_base_seed0', '10k_base_seed1', '10k_base_seed2', '10k_energy_seed0', '10k_energy_seed1', '10k_energy_seed2'] maps: 500
+maps 0-299: NeverAsk 0.653 AWC 0.710 DQN mean 0.612 | DQN-NeverAsk -0.0417 (runs below 6/6) | DQN-AWC -0.0983 (runs below 6/6)
+maps 300-499: NeverAsk 0.625 AWC 0.695 DQN mean 0.617 | DQN-NeverAsk -0.0083 (runs below 3/6) | DQN-AWC -0.0783 (runs below 6/6)
+maps 0-499: NeverAsk 0.642 AWC 0.704 DQN mean 0.614 | DQN-NeverAsk -0.0283 (runs below 5/6) | DQN-AWC -0.0903 (runs below 6/6)
+discordance on 500 maps: DQN vs NeverAsk 0.228, DQN vs AWC 0.160, DQN run vs DQN run 0.176, AWC vs NeverAsk 0.110
+DQN final.pt (6 runs) - NeverAsk on 500 maps: -0.0283, two-level bootstrap 95% CI [-0.0687, +0.0113], P(<=0) 0.918
+DQN final.pt (6 runs) - AskWhenClear on 500 maps: -0.0903, two-level bootstrap 95% CI [-0.1243, -0.0597], P(<=0) 1.000
+run success sd 0.0256; per-map interaction variance 0.088 -> on 500 maps sd 0.0132; implied true run sd 0.0219
+per-map variance of (6-run mean - NeverAsk): 0.154 -> s2_D ~ 0.139; vs AWC: 0.064
+
+=== paired_test100.py
+map set means: NeverAsk {0: 0.62, 1: 0.65, 2: 0.52}  AskWhenClear {0: 0.68, 1: 0.72, 2: 0.64}
+
+best.pt - final.pt: per run (diff, discordant maps, exact McNemar p)
+   base    seed0: +0.01  discordant  5 (3/2)  p 1.000
+   base    seed1: -0.04  discordant 22 (9/13)  p 0.523
+   base    seed2: +0.05  discordant 21 (13/8)  p 0.383
+   energy  seed0: +0.00  discordant  8 (4/4)  p 1.000
+   energy  seed1: +0.04  discordant  8 (6/2)  p 0.289
+   energy  seed2: +0.05  discordant 13 (9/4)  p 0.267
+   home4   seed0: +0.08  discordant 18 (13/5)  p 0.096
+   home4   seed1: -0.03  discordant 11 (4/7)  p 0.549
+   home4   seed2: +0.04  discordant 20 (12/8)  p 0.503
+   shield2 seed0: +0.06  discordant 10 (8/2)  p 0.109
+   shield2 seed1: +0.10  discordant 22 (16/6)  p 0.052
+   shield2 seed2: +0.00  discordant  4 (2/2)  p 1.000
+   mean diff +0.0300 sd 0.0426 (t over runs 2.44); mean discordance 0.135 (range 0.04-0.22)
+
+final.pt - NeverAsk: per run (diff, discordant maps, exact McNemar p)
+   base    seed0: +0.03  discordant 21 (12/9)  p 0.664
+   base    seed1: +0.02  discordant 26 (14/12)  p 0.845
+   base    seed2: +0.04  discordant 26 (15/11)  p 0.557
+   energy  seed0: -0.02  discordant 24 (11/13)  p 0.839
+   energy  seed1: +0.00  discordant 18 (9/9)  p 1.000
+   energy  seed2: +0.01  discordant 33 (17/16)  p 1.000
+   home4   seed0: -0.08  discordant 24 (8/16)  p 0.152
+   home4   seed1: +0.04  discordant 18 (11/7)  p 0.481
+   home4   seed2: +0.01  discordant 27 (14/13)  p 1.000
+   shield2 seed0: -0.04  discordant 24 (10/14)  p 0.541
+   shield2 seed1: -0.06  discordant 32 (13/19)  p 0.377
+   shield2 seed2: +0.09  discordant 17 (13/4)  p 0.049
+   mean diff +0.0033 sd 0.0474 (t over runs 0.24); mean discordance 0.242 (range 0.17-0.33)
+
+best.pt - NeverAsk: per run (diff, discordant maps, exact McNemar p)
+   base    seed0: +0.04  discordant 16 (10/6)  p 0.454
+   base    seed1: -0.02  discordant 26 (12/14)  p 0.845
+   base    seed2: +0.09  discordant 15 (12/3)  p 0.035
+   energy  seed0: -0.02  discordant 28 (13/15)  p 0.851
+   energy  seed1: +0.04  discordant 14 (9/5)  p 0.424
+   energy  seed2: +0.06  discordant 28 (17/11)  p 0.345
+   home4   seed0: +0.00  discordant 16 (8/8)  p 1.000
+   home4   seed1: +0.01  discordant 15 (8/7)  p 1.000
+   home4   seed2: +0.05  discordant 15 (10/5)  p 0.302
+   shield2 seed0: +0.02  discordant 16 (9/7)  p 0.804
+   shield2 seed1: +0.04  discordant 16 (10/6)  p 0.454
+   shield2 seed2: +0.09  discordant 13 (11/2)  p 0.022
+   mean diff +0.0333 sd 0.0370 (t over runs 3.12); mean discordance 0.182 (range 0.13-0.28)
+
+final.pt - AskWhenClear: per run (diff, discordant maps, exact McNemar p)
+   base    seed0: -0.03  discordant  7 (2/5)  p 0.453
+   base    seed1: -0.05  discordant 21 (8/13)  p 0.383
+   base    seed2: -0.08  discordant 24 (8/16)  p 0.152
+   energy  seed0: -0.08  discordant 18 (5/13)  p 0.096
+   energy  seed1: -0.07  discordant 11 (2/9)  p 0.065
+   energy  seed2: -0.11  discordant 25 (7/18)  p 0.043
+   home4   seed0: -0.14  discordant 18 (2/16)  p 0.001
+   home4   seed1: -0.03  discordant  9 (3/6)  p 0.508
+   home4   seed2: -0.11  discordant 21 (5/16)  p 0.027
+   shield2 seed0: -0.10  discordant 14 (2/12)  p 0.013
+   shield2 seed1: -0.13  discordant 27 (7/20)  p 0.019
+   shield2 seed2: -0.03  discordant  7 (2/5)  p 0.453
+   mean diff -0.0800 sd 0.0391 (t over runs -7.09); mean discordance 0.168 (range 0.07-0.27)
+
+best.pt - AskWhenClear: per run (diff, discordant maps, exact McNemar p)
+   base    seed0: -0.02  discordant  2 (0/2)  p 0.500
+   base    seed1: -0.09  discordant 17 (4/13)  p 0.049
+   base    seed2: -0.03  discordant  5 (1/4)  p 0.375
+   energy  seed0: -0.08  discordant 20 (6/14)  p 0.115
+   energy  seed1: -0.03  discordant  7 (2/5)  p 0.453
+   energy  seed2: -0.06  discordant 16 (5/11)  p 0.210
+   home4   seed0: -0.06  discordant  6 (0/6)  p 0.031
+   home4   seed1: -0.06  discordant  6 (0/6)  p 0.031
+   home4   seed2: -0.07  discordant  7 (0/7)  p 0.016
+   shield2 seed0: -0.04  discordant  4 (0/4)  p 0.125
+   shield2 seed1: -0.03  discordant  5 (1/4)  p 0.375
+   shield2 seed2: -0.03  discordant  7 (2/5)  p 0.453
+   mean diff -0.0500 sd 0.0230 (t over runs -7.54); mean discordance 0.085 (range 0.02-0.20)
+
+AskWhenClear vs NeverAsk discordance per map set: [0.14, 0.11, 0.14]; McNemar per set: [(10, 4, 0.1795654296875), (9, 2, 0.0654296875), (13, 1, 0.0018310546875)]  pooled 300: (32, 7, 7.025478407740593e-05)
+final.pt vs final.pt of another config, same maps: mean discordance 0.170 (range 0.07-0.24)
+bootstrap final - NeverAsk      : +0.0033  95% CI [-0.0508, +0.0567]  P(<=0) 0.456
+bootstrap best - NeverAsk       : +0.0333  95% CI [-0.0125, +0.0792]  P(<=0) 0.076
+bootstrap final - AskWhenClear  : -0.0800  95% CI [-0.1250, -0.0375]  P(<=0) 1.000
+bootstrap best - AskWhenClear   : -0.0500  95% CI [-0.0808, -0.0225]  P(<=0) 1.000
+bootstrap best - final          : +0.0300  95% CI [-0.0067, +0.0692]  P(<=0) 0.056
+final: var of run success within seed set 0.00179 (sd 0.0424); interaction part on 100 maps 0.00084 (sd 0.0290); implied true run sd 0.0309; per-map interaction variance 0.084
+best: var of run success within seed set 0.00064 (sd 0.0253); interaction part on 100 maps 0.00049 (sd 0.0222); implied true run sd 0.0121; per-map interaction variance 0.049

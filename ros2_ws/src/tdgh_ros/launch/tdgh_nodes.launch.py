@@ -1,6 +1,7 @@
-"""Our nodes: frontier, planner (A*), localization (PF), battery, LLM, policy, mission.
+"""Our nodes: frontier, object, planner (A*), localization (PF), battery, LLM, policy, mission.
 
   ros2 launch tdgh_ros tdgh_nodes.launch.py policy:=dqn checkpoint:=/ws/repo/experiments/results/<run>/final.pt
+  ros2 launch tdgh_ros tdgh_nodes.launch.py target_object:=laptop
 """
 import os
 
@@ -29,8 +30,18 @@ def generate_launch_description():
         DeclareLaunchArgument("llm_backend", default_value="stub", description="stub | live | recorded"),
         DeclareLaunchArgument("use_custom_planner", default_value="false",
                               description="drive A* paths via Nav2 FollowPath instead of NavigateToPose"),
-        DeclareLaunchArgument("target_object", default_value="chair"),
+        DeclareLaunchArgument("target_object", default_value="mug",
+                              description="what to find: a target in object_node's objects (tdgh.yaml)"),
+        DeclareLaunchArgument("world", default_value="turtlebot3_house",
+                              description="Gazebo world, as in sim.launch.py; object_node's list must label it"),
+        DeclareLaunchArgument("x_pose", default_value="-2.0",
+                              description="Gazebo spawn x, as in sim.launch.py (the map frame starts there)"),
+        DeclareLaunchArgument("y_pose", default_value="-0.5",
+                              description="Gazebo spawn y, as in sim.launch.py"),
         node("frontier_node"),
+        node("object_node", {"target_object": lc("target_object"), "world": lc("world"),
+                             "spawn_x": ParameterValue(lc("x_pose"), value_type=float),
+                             "spawn_y": ParameterValue(lc("y_pose"), value_type=float)}),
         node("planner_node"),
         node("localization_node"),
         node("battery_node"),
