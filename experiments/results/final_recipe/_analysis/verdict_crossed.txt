@@ -1,0 +1,45 @@
+
+=== small battery: DQN with full inputs (8 networks), success gaps in points
+  DQN minus NeverAsk                          +3.05  nested [+2.24, +3.88]  crossed [+1.64, +4.38] excludes 0  cautious [+1.44, +4.66] excludes 0  McNemar p<0.05 in 7/8; per network +4.20, +2.23, +4.17, +4.27, +2.87, +1.43, +2.83, +2.40
+  DQN minus AskWhenClear                      -2.18  nested [-2.95, -1.47]  crossed [-3.17, -1.26] excludes 0  cautious [-3.29, -1.08] excludes 0  McNemar p<0.05 in 8/8; per network -1.03, -3.00, -1.07, -0.97, -2.37, -3.80, -2.40, -2.83
+  DQN minus AskWhenClear+home                 -2.12  nested [-2.88, -1.40]  crossed [-3.09, -1.20] excludes 0  cautious [-3.22, -1.02] excludes 0  McNemar p<0.05 in 8/8; per network -0.97, -2.93, -1.00, -0.90, -2.30, -3.73, -2.33, -2.77
+  DQN minus AskWhenClear+ideal                -3.78  nested [-4.55, -3.04]  crossed [-4.81, -2.78] excludes 0  cautious [-4.99, -2.58] excludes 0  McNemar p<0.05 in 8/8; per network -2.63, -4.60, -2.67, -2.57, -3.97, -5.40, -4.00, -4.43
+  DQN minus AlwaysAskWait                    +24.58  nested [+23.62, +25.55]  crossed [+22.70, +26.52] excludes 0  cautious [+22.30, +26.87] excludes 0  McNemar p<0.05 in 8/8; per network +25.73, +23.77, +25.70, +25.80, +24.40, +22.97, +24.37, +23.93
+  DQN minus PeriodicAsk3                     +14.65  nested [+13.73, +15.57]  crossed [+12.79, +16.54] excludes 0  cautious [+12.43, +16.87] excludes 0  McNemar p<0.05 in 8/8; per network +15.80, +13.83, +15.77, +15.87, +14.47, +13.03, +14.43, +14.00
+  DQN minus ConfidenceThreshold0.5           +29.42  nested [+28.44, +30.35]  crossed [+27.51, +31.33] excludes 0  cautious [+27.09, +31.74] excludes 0  McNemar p<0.05 in 8/8; per network +30.57, +28.60, +30.53, +30.63, +29.23, +27.80, +29.20, +28.77
+  DQN minus HandTunedRule                    +29.42  nested [+28.48, +30.38]  crossed [+27.51, +31.33] excludes 0  cautious [+27.09, +31.74] excludes 0  McNemar p<0.05 in 8/8; per network +30.57, +28.60, +30.53, +30.63, +29.23, +27.80, +29.20, +28.77
+  DQN minus AlwaysAskDrive                   +23.92  nested [+22.96, +24.88]  crossed [+22.05, +25.88] excludes 0  cautious [+21.64, +26.19] excludes 0  McNemar p<0.05 in 8/8; per network +25.07, +23.10, +25.03, +25.13, +23.73, +22.30, +23.70, +23.27
+  full minus blind (seeds 0-4)               +14.11  nested [+9.46, +17.69]  crossed [+9.41, +18.08] excludes 0  cautious [+7.26, +20.95] excludes 0  McNemar p<0.05 in 5/5; per network +18.33, +12.80, +5.27, +17.17, +16.97
+  3 actions minus 4 actions (seeds 0-2)       +0.59  nested [-0.94, +2.30]  crossed [-1.07, +2.30] includes 0  cautious [-3.64, +4.82] includes 0  McNemar p<0.05 in 2/3; per network -0.97, +2.37, +0.37
+  3 actions minus NeverAsk                    +4.12  nested [+3.09, +5.02]  crossed [+2.80, +5.39] excludes 0  cautious [+1.22, +7.03] excludes 0  McNemar p<0.05 in 3/3; per network +3.23, +4.60, +4.53
+  3 actions minus AlwaysAskWait              +25.66  nested [+24.30, +26.94]  crossed [+23.63, +27.66] excludes 0  cautious [+21.23, +30.08] excludes 0  McNemar p<0.05 in 3/3; per network +24.77, +26.13, +26.07
+
+=== medium battery: DQN with full inputs (5 networks), success gaps in points
+  DQN minus NeverAsk                          +0.77  nested [-0.08, +1.65]  crossed [-0.37, +1.92] includes 0  cautious [-0.85, +2.38] includes 0  McNemar p<0.05 in 2/5; per network +1.87, +0.40, +1.60, +0.20, -0.23
+  DQN minus AskWhenClear                      -1.27  nested [-2.06, -0.51]  crossed [-2.19, -0.40] excludes 0  cautious [-2.53, -0.01] excludes 0  McNemar p<0.05 in 3/5; per network -0.17, -1.63, -0.43, -1.83, -2.27
+  DQN minus AskWhenClear+home                 -0.37  nested [-1.15, +0.39]  crossed [-1.30, +0.48] includes 0  cautious [-1.62, +0.89] includes 0  McNemar p<0.05 in 3/5; per network +0.73, -0.73, +0.47, -0.93, -1.37
+  DQN minus AskWhenClear+ideal                -2.87  nested [-3.66, -2.09]  crossed [-3.83, -1.97] excludes 0  cautious [-4.20, -1.54] excludes 0  McNemar p<0.05 in 5/5; per network -1.77, -3.23, -2.03, -3.43, -3.87
+  DQN minus AlwaysAskWait                    +29.87  nested [+28.79, +30.95]  crossed [+27.93, +31.86] excludes 0  cautious [+27.14, +32.60] excludes 0  McNemar p<0.05 in 5/5; per network +30.97, +29.50, +30.70, +29.30, +28.87
+  DQN minus PeriodicAsk3                     +14.10  nested [+13.05, +15.13]  crossed [+12.33, +15.99] excludes 0  cautious [+11.59, +16.61] excludes 0  McNemar p<0.05 in 5/5; per network +15.20, +13.73, +14.93, +13.53, +13.10
+  DQN minus ConfidenceThreshold0.5           +35.07  nested [+33.99, +36.19]  crossed [+33.11, +37.05] excludes 0  cautious [+32.28, +37.85] excludes 0  McNemar p<0.05 in 5/5; per network +36.17, +34.70, +35.90, +34.50, +34.07
+  DQN minus HandTunedRule                    +35.07  nested [+33.99, +36.15]  crossed [+33.11, +37.05] excludes 0  cautious [+32.28, +37.85] excludes 0  McNemar p<0.05 in 5/5; per network +36.17, +34.70, +35.90, +34.50, +34.07
+  DQN minus AlwaysAskDrive                   +27.83  nested [+26.75, +28.92]  crossed [+25.93, +29.76] excludes 0  cautious [+25.10, +30.56] excludes 0  McNemar p<0.05 in 5/5; per network +28.93, +27.47, +28.67, +27.27, +26.83
+  full minus blind (seeds 0-4)               +12.33  nested [+6.34, +16.75]  crossed [+6.51, +16.91] excludes 0  cautious [+4.00, +20.65] excludes 0  McNemar p<0.05 in 4/5; per network +12.57, +18.47, +14.07, +15.43, +1.10
+
+=== large battery: DQN with full inputs (5 networks), success gaps in points
+  DQN minus NeverAsk                          -0.17  nested [-0.40, -0.01]  crossed [-0.43, +0.03] includes 0  cautious [-0.50, +0.16] includes 0  McNemar p<0.05 in 1/5; per network +0.00, +0.00, -0.20, -0.57, -0.10   <- CHANGED
+  DQN minus AskWhenClear                      -0.24  nested [-0.46, -0.08]  crossed [-0.49, -0.07] excludes 0  cautious [-0.55, +0.07] includes 0  McNemar p<0.05 in 2/5; per network -0.07, -0.07, -0.27, -0.63, -0.17
+  DQN minus AskWhenClear+home                 -0.24  nested [-0.46, -0.08]  crossed [-0.49, -0.07] excludes 0  cautious [-0.55, +0.07] includes 0  McNemar p<0.05 in 2/5; per network -0.07, -0.07, -0.27, -0.63, -0.17
+  DQN minus AskWhenClear+ideal                -0.24  nested [-0.45, -0.07]  crossed [-0.49, -0.07] excludes 0  cautious [-0.55, +0.07] includes 0  McNemar p<0.05 in 2/5; per network -0.07, -0.07, -0.27, -0.63, -0.17
+  DQN minus AlwaysAskWait                    +17.66  nested [+17.01, +18.31]  crossed [+16.31, +19.11] excludes 0  cautious [+15.70, +19.62] excludes 0  McNemar p<0.05 in 5/5; per network +17.83, +17.83, +17.63, +17.27, +17.73
+  DQN minus PeriodicAsk3                      +1.83  nested [+1.51, +2.13]  crossed [+1.28, +2.37] excludes 0  cautious [+1.05, +2.60] excludes 0  McNemar p<0.05 in 5/5; per network +2.00, +2.00, +1.80, +1.43, +1.90
+  DQN minus ConfidenceThreshold0.5           +20.69  nested [+20.01, +21.36]  crossed [+19.27, +22.19] excludes 0  cautious [+18.62, +22.77] excludes 0  McNemar p<0.05 in 5/5; per network +20.87, +20.87, +20.67, +20.30, +20.77
+  DQN minus HandTunedRule                    +20.69  nested [+20.03, +21.35]  crossed [+19.27, +22.19] excludes 0  cautious [+18.62, +22.77] excludes 0  McNemar p<0.05 in 5/5; per network +20.87, +20.87, +20.67, +20.30, +20.77
+  DQN minus AlwaysAskDrive                   +13.23  nested [+12.64, +13.81]  crossed [+12.01, +14.44] excludes 0  cautious [+11.47, +14.98] excludes 0  McNemar p<0.05 in 5/5; per network +13.40, +13.40, +13.20, +12.83, +13.30
+  full minus blind (seeds 0-4)                -0.15  nested [-0.39, +0.03]  crossed [-0.41, +0.05] includes 0  cautious [-0.46, +0.17] includes 0  McNemar p<0.05 in 1/5; per network +0.10, -0.07, -0.10, -0.57, -0.10
+
+=== the pre-registered verdicts, with the crossed intervals (and the most cautious ones)
+  H-battery, small: vs AlwaysAskWait +24.6 [+22.7, +26.5], cautious [+22.3, +26.9]; unsafe 0.019 vs 0.569 -> YES (cautious: YES)
+  H-ablation: small full minus blind +14.1 [+9.4, +18.1], cautious [+7.3, +21.0] -> YES (cautious: YES); gap shrinks with battery size: YES (+14.1, +12.3, -0.1)
+  MVP, 3 actions minus NeverAsk: +4.1 [+2.8, +5.4], cautious [+1.2, +7.0] -> above 0 (cautious: above 0)
+  MVP, 3 actions minus AlwaysAskWait: +25.7 [+23.6, +27.7], cautious [+21.2, +30.1] -> above 0 (cautious: above 0)

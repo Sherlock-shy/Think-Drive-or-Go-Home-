@@ -396,7 +396,9 @@ def test_refused_connection_is_an_error():
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
-    r = LiveRanker("m", f"http://127.0.0.1:{port}", timeout_s=2.0)
+    # Linux and macOS refuse at once, but Windows retries a refused connection for 2 s or more
+    # before reporting it, so the timeout must be well above that
+    r = LiveRanker("m", f"http://127.0.0.1:{port}", timeout_s=10.0)
     assert r.rank(FRONTIERS, "mug", "k").ranking == [0, 1, 2]
     assert r.stats["error_connection"] == 1 and not r.is_reachable()
 

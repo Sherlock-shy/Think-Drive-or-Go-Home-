@@ -1,0 +1,60 @@
+fresh maps: 3000 (test split, seed 0, from map 1000)
+
+DQN huber10 @sel                 success 0.677 [0.671, 0.683] +- 0.011 over 8 seeds   unsafe 0.019  home-empty 0.304  SPL 0.355  Wh 0.631  calls 0.95  reward 6.33
+DQN huber10 @final               success 0.635 [0.629, 0.641] +- 0.046 over 8 seeds   unsafe 0.016  home-empty 0.349  SPL 0.336  Wh 0.656  calls 1.93  reward 5.89
+DQN huber10 @best                success 0.674 [0.668, 0.680] +- 0.010 over 8 seeds   unsafe 0.020  home-empty 0.306  SPL 0.354  Wh 0.633  calls 1.02  reward 6.29
+DQN huber10 @sel, seeds 3-7      success 0.674 [0.667, 0.682] +- 0.010 over 5 seeds   unsafe 0.017  home-empty 0.309  SPL 0.354  Wh 0.634  calls 1.00  reward 6.31
+old 10k + energy @final          success 0.626 [0.616, 0.636] +- 0.014 over 3 seeds   unsafe 0.010  home-empty 0.364  SPL 0.333  Wh 0.632  calls 1.57  reward 5.83
+NeverAsk                         success 0.647 [0.629, 0.664]                         unsafe 0.353  home-empty 0.000  SPL 0.319  Wh 0.594  calls 0.00  reward 4.59
+AskWhenClear                     success 0.699 [0.682, 0.715]                         unsafe 0.301  home-empty 0.000  SPL 0.367  Wh 0.592  calls 0.70  reward 5.39
+AskWhenClear+home0m              success 0.698 [0.682, 0.714]                         unsafe 0.021  home-empty 0.281  SPL 0.367  Wh 0.637  calls 0.70  reward 6.51
+AskWhenClear+ideal               success 0.715 [0.699, 0.731]                         unsafe 0.285  home-empty 0.000  SPL 0.374  Wh 0.555  calls 0.71  reward 5.63
+baseline:AlwaysAskWait           success 0.431 [0.414, 0.449]                         unsafe 0.569  home-empty 0.000  SPL 0.263  Wh 0.734  calls 6.36  reward 1.34
+baseline:PeriodicAsk3            success 0.531 [0.513, 0.548]                         unsafe 0.469  home-empty 0.000  SPL 0.298  Wh 0.659  calls 3.21  reward 2.86
+baseline:ConfidenceThreshold0.5  success 0.383 [0.366, 0.401]                         unsafe 0.617  home-empty 0.000  SPL 0.219  Wh 0.746  calls 6.26  reward 0.61
+baseline:HandTunedRule           success 0.383 [0.366, 0.401]                         unsafe 0.475  home-empty 0.142  SPL 0.219  Wh 0.764  calls 6.26  reward 1.18
+baseline:AlwaysAskDrive          success 0.438 [0.420, 0.456]                         unsafe 0.562  home-empty 0.000  SPL 0.242  Wh 0.723  calls 6.27  reward 1.41
+
+per seed, selected checkpoint:
+  seed 0: success 0.689  unsafe 0.022  calls 0.86  no-clue ask 0.004  RETURN with spare > 0.15 Wh: 0.3795782463928968  (seed0\checkpoints\episode_020000.pt)
+  seed 1: success 0.669  unsafe 0.013  calls 0.96  no-clue ask 0.002  RETURN with spare > 0.15 Wh: 0.5612770339855818  (seed1\checkpoints\episode_015500.pt)
+  seed 2: success 0.688  unsafe 0.032  calls 0.81  no-clue ask 0.000  RETURN with spare > 0.15 Wh: 0.44678362573099417  (seed2\checkpoints\episode_018000.pt)
+  seed 3: success 0.689  unsafe 0.018  calls 0.74  no-clue ask 0.003  RETURN with spare > 0.15 Wh: 0.47333333333333333  (seed3\checkpoints\episode_011000.pt)
+  seed 4: success 0.675  unsafe 0.015  calls 0.91  no-clue ask 0.001  RETURN with spare > 0.15 Wh: 0.5243128964059197  (seed4\checkpoints\episode_015000.pt)
+  seed 5: success 0.661  unsafe 0.023  calls 1.30  no-clue ask 0.040  RETURN with spare > 0.15 Wh: 0.17346938775510204  (seed5\checkpoints\episode_013500.pt)
+  seed 6: success 0.675  unsafe 0.019  calls 1.00  no-clue ask 0.004  RETURN with spare > 0.15 Wh: 0.39365079365079364  (seed6\checkpoints\episode_010500.pt)
+  seed 7: success 0.671  unsafe 0.009  calls 1.06  no-clue ask 0.002  RETURN with spare > 0.15 Wh: 0.5777096114519428  (seed7\checkpoints\episode_020000.pt)
+
+paired gaps (two-level bootstrap over seeds and maps) and per-seed exact McNemar:
+  DQN@sel   - NeverAsk              : +0.030 [+0.022, +0.039]   McNemar p<0.05 in 7/8 seeds
+  DQN@sel   - AskWhenClear          : -0.022 [-0.029, -0.014]   McNemar p<0.05 in 8/8 seeds
+  DQN@sel   - AskWhenClear+home0m   : -0.021 [-0.029, -0.014]   McNemar p<0.05 in 8/8 seeds
+  DQN@sel   - AskWhenClear+ideal    : -0.038 [-0.045, -0.030]   McNemar p<0.05 in 8/8 seeds
+  DQN@sel   - baseline:AlwaysAskWait: +0.246 [+0.236, +0.255]   McNemar p<0.05 in 8/8 seeds
+  DQN@sel   - baseline:PeriodicAsk3 : +0.147 [+0.137, +0.156]   McNemar p<0.05 in 8/8 seeds
+  DQN@sel   - baseline:ConfidenceThreshold0.5: +0.294 [+0.285, +0.304]   McNemar p<0.05 in 8/8 seeds
+  DQN@sel   - baseline:HandTunedRule: +0.294 [+0.284, +0.304]   McNemar p<0.05 in 8/8 seeds
+  DQN@sel   - baseline:AlwaysAskDrive: +0.239 [+0.230, +0.249]   McNemar p<0.05 in 8/8 seeds
+  DQN@final - NeverAsk              : -0.011 [-0.041, +0.017]   McNemar p<0.05 in 6/8 seeds
+  DQN@final - AskWhenClear          : -0.064 [-0.095, -0.034]   McNemar p<0.05 in 8/8 seeds
+  DQN@final - AskWhenClear+home0m   : -0.063 [-0.094, -0.034]   McNemar p<0.05 in 8/8 seeds
+  DQN@final - AskWhenClear+ideal    : -0.080 [-0.112, -0.051]   McNemar p<0.05 in 8/8 seeds
+  DQN@final - baseline:AlwaysAskWait: +0.204 [+0.175, +0.234]   McNemar p<0.05 in 8/8 seeds
+  DQN@final - baseline:PeriodicAsk3 : +0.105 [+0.073, +0.135]   McNemar p<0.05 in 8/8 seeds
+  DQN@final - baseline:ConfidenceThreshold0.5: +0.252 [+0.222, +0.281]   McNemar p<0.05 in 8/8 seeds
+  DQN@final - baseline:HandTunedRule: +0.252 [+0.221, +0.282]   McNemar p<0.05 in 8/8 seeds
+  DQN@final - baseline:AlwaysAskDrive: +0.197 [+0.166, +0.227]   McNemar p<0.05 in 8/8 seeds
+  DQN@best  - NeverAsk              : +0.027 [+0.019, +0.035]   McNemar p<0.05 in 7/8 seeds
+  DQN@best  - AskWhenClear          : -0.025 [-0.032, -0.018]   McNemar p<0.05 in 8/8 seeds
+  DQN@best  - AskWhenClear+home0m   : -0.025 [-0.032, -0.017]   McNemar p<0.05 in 8/8 seeds
+  DQN@best  - AskWhenClear+ideal    : -0.041 [-0.048, -0.034]   McNemar p<0.05 in 8/8 seeds
+  DQN@best  - baseline:AlwaysAskWait: +0.242 [+0.233, +0.252]   McNemar p<0.05 in 8/8 seeds
+  DQN@best  - baseline:PeriodicAsk3 : +0.143 [+0.134, +0.152]   McNemar p<0.05 in 8/8 seeds
+  DQN@best  - baseline:ConfidenceThreshold0.5: +0.291 [+0.281, +0.300]   McNemar p<0.05 in 8/8 seeds
+  DQN@best  - baseline:HandTunedRule: +0.291 [+0.282, +0.300]   McNemar p<0.05 in 8/8 seeds
+  DQN@best  - baseline:AlwaysAskDrive: +0.236 [+0.227, +0.245]   McNemar p<0.05 in 8/8 seeds
+
+VERDICTS (rules fixed before scoring):
+  Beats NeverAsk: YES  (gap +0.030, lower bound +0.022; max unsafe endings over seeds 0.032, limit 0.05)
+  Matches AskWhenClear: NO  (gap -0.022 [-0.029, -0.014])
+  Beats the safe rule (AskWhenClear + go home at the shield point): NO  (gap -0.021 [-0.029, -0.014])

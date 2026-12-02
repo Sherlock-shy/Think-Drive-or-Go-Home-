@@ -1,0 +1,68 @@
+{
+ "runs": {
+  "small_real_seed0": {
+   "episode": 19500,
+   "valid_success": 0.6633333333333333,
+   "ckpt": "experiments\\results\\real_llm_small\\small_real_seed0\\checkpoints\\episode_019500.pt"
+  },
+  "small_real_seed1": {
+   "episode": 17500,
+   "valid_success": 0.68,
+   "ckpt": "experiments\\results\\real_llm_small\\small_real_seed1\\checkpoints\\episode_017500.pt"
+  },
+  "small_real_seed2": {
+   "episode": 12500,
+   "valid_success": 0.7033333333333334,
+   "ckpt": "experiments\\results\\real_llm_small\\small_real_seed2\\checkpoints\\episode_012500.pt"
+  },
+  "small_real_seed3": {
+   "episode": 18500,
+   "valid_success": 0.68,
+   "ckpt": "experiments\\results\\real_llm_small\\small_real_seed3\\checkpoints\\episode_018500.pt"
+  },
+  "small_real_seed4": {
+   "episode": 12500,
+   "valid_success": 0.6766666666666666,
+   "ckpt": "experiments\\results\\real_llm_small\\small_real_seed4\\checkpoints\\episode_012500.pt"
+  },
+  "small_real_seed5": {
+   "episode": 11000,
+   "valid_success": 0.6666666666666666,
+   "ckpt": "experiments\\results\\real_llm_small\\small_real_seed5\\checkpoints\\episode_011000.pt"
+  },
+  "small_real_seed6": {
+   "episode": 17500,
+   "valid_success": 0.6833333333333333,
+   "ckpt": "experiments\\results\\real_llm_small\\small_real_seed6\\checkpoints\\episode_017500.pt"
+  },
+  "small_real_seed7": {
+   "episode": 13000,
+   "valid_success": 0.68,
+   "ckpt": "experiments\\results\\real_llm_small\\small_real_seed7\\checkpoints\\episode_013000.pt"
+  }
+ },
+ "buffers": {
+  "real:NeverAsk": {
+   "buffer_m": "0",
+   "valid_success": 0.65,
+   "valid_reward": 5.913333333333333,
+   "plain_valid_success": 0.6533333333333333
+  },
+  "real:AskWhenClear": {
+   "buffer_m": "0",
+   "valid_success": 0.6933333333333334,
+   "valid_reward": 6.42,
+   "plain_valid_success": 0.6933333333333334
+  },
+  "ph:AskWhenClear": {
+   "buffer_m": "0",
+   "from": "final_recipe/_analysis/eval_valid300.json"
+  }
+ },
+ "convergence": {
+  "last_2k": 0.6321875,
+  "previous_2k": 0.6284375,
+  "change": 0.003750000000000031,
+  "converged": true
+ }
+}

@@ -1,0 +1,46 @@
+large_blind_seed0      selected episode 19000  shared-valid success 1.000
+large_blind_seed1      selected episode 19500  shared-valid success 1.000
+large_blind_seed2      selected episode 16000  shared-valid success 1.000
+large_blind_seed3      selected episode 15000  shared-valid success 1.000
+large_blind_seed4      selected episode 20000  shared-valid success 1.000
+large_full_seed0       selected episode 14500  shared-valid success 1.000
+large_full_seed1       selected episode 19500  shared-valid success 1.000
+large_full_seed2       selected episode 19500  shared-valid success 1.000
+large_full_seed3       selected episode 19500  shared-valid success 1.000
+large_full_seed4       selected episode 19500  shared-valid success 1.000
+medium_blind_seed0     selected episode 13000  shared-valid success 0.790
+medium_blind_seed1     selected episode 19500  shared-valid success 0.730
+medium_blind_seed2     selected episode 12000  shared-valid success 0.803
+medium_blind_seed3     selected episode 15000  shared-valid success 0.733
+medium_blind_seed4     selected episode 17500  shared-valid success 0.867
+medium_full_seed0      selected episode 14000  shared-valid success 0.897
+medium_full_seed1      selected episode 18500  shared-valid success 0.893
+medium_full_seed2      selected episode 19500  shared-valid success 0.893
+medium_full_seed3      selected episode 11000  shared-valid success 0.890
+medium_full_seed4      selected episode 17500  shared-valid success 0.897
+small_3a_seed0         selected episode 12000  shared-valid success 0.700
+small_3a_seed1         selected episode 15500  shared-valid success 0.720
+small_3a_seed2         selected episode 18500  shared-valid success 0.713
+small_blind_seed0      selected episode 13000  shared-valid success 0.530
+small_blind_seed1      selected episode 15500  shared-valid success 0.577
+small_blind_seed2      selected episode 20000  shared-valid success 0.647
+small_blind_seed3      selected episode 19500  shared-valid success 0.527
+small_blind_seed4      selected episode 17000  shared-valid success 0.517
+
+convergence (mean shared-valid success, last 2k vs previous 2k):
+  large_blind    0.974 vs 0.967 -> +0.006 (converged)
+  large_full     0.983 vs 0.989 -> -0.006 (converged)
+  medium_blind   0.695 vs 0.724 -> -0.029 (NOT converged by the 1-point rule)
+  medium_full    0.863 vs 0.863 -> +0.001 (converged)
+  small_3a       0.653 vs 0.652 -> +0.001 (converged)
+  small_blind    0.510 vs 0.504 -> +0.006 (converged)
+
+go-home buffer per battery size (valid):
+  small  NeverAsk     best buffer 0 m (valid success 0.650, plain rule 0.653)
+  small  AskWhenClear best buffer 0 m (valid success 0.727, plain rule 0.727)
+  medium NeverAsk     best buffer 0 m (valid success 0.847, plain rule 0.853)
+  medium AskWhenClear best buffer 2.5 m (valid success 0.887, plain rule 0.890)
+  large  NeverAsk     best buffer 0 m (valid success 1.000, plain rule 1.000)
+  large  AskWhenClear best buffer 0 m (valid success 1.000, plain rule 1.000)
+
+91 entries for the one-time fresh-map scoring

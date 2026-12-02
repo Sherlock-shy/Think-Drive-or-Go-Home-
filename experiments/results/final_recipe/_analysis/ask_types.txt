@@ -1,0 +1,24 @@
+18 selected checkpoints, maps 1000-3999 (seed 0, test split)
+  large_full_seed0@sel       wait 0.191  drive 0.682  decisions 11.8  (matches the scoring file)
+  large_full_seed1@sel       wait 0.563  drive 0.183  decisions 11.9  (matches the scoring file)
+  large_full_seed2@sel       wait 0.563  drive 1.035  decisions 11.6  (matches the scoring file)
+  large_full_seed3@sel       wait 0.027  drive 2.857  decisions 11.3  (matches the scoring file)
+  large_full_seed4@sel       wait 0.470  drive 0.328  decisions 12.0  (matches the scoring file)
+  medium_full_seed0@sel      wait 0.043  drive 0.774  decisions 11.5  (matches the scoring file)
+  medium_full_seed1@sel      wait 0.446  drive 0.487  decisions 11.5  (matches the scoring file)
+  medium_full_seed2@sel      wait 0.126  drive 0.764  decisions 11.5  (matches the scoring file)
+  medium_full_seed3@sel      wait 0.243  drive 0.442  decisions 11.7  (matches the scoring file)
+  medium_full_seed4@sel      wait 0.205  drive 1.407  decisions 11.3  (matches the scoring file)
+  small_full_seed0@sel       wait 0.226  drive 0.630  decisions 10.3  (matches the scoring file)
+  small_full_seed1@sel       wait 0.376  drive 0.582  decisions 10.2  (matches the scoring file)
+  small_full_seed2@sel       wait 0.403  drive 0.412  decisions 10.3  (matches the scoring file)
+  small_full_seed3@sel       wait 0.185  drive 0.560  decisions 10.3  (matches the scoring file)
+  small_full_seed4@sel       wait 0.630  drive 0.278  decisions 10.3  (matches the scoring file)
+  small_full_seed5@sel       wait 0.348  drive 0.947  decisions 10.0  (matches the scoring file)
+  small_full_seed6@sel       wait 0.582  drive 0.414  decisions 10.2  (matches the scoring file)
+  small_full_seed7@sel       wait 0.415  drive 0.644  decisions 10.0  (matches the scoring file)
+
+per battery size, mean over seeds (calls per episode):
+  small  (8 seeds): all calls 0.95, ask-and-wait 0.40, ask-while-driving 0.56; share that waits 42% (seeds 25%-69%); decisions per episode 10.2; asks at clear clues 95%, weak 15%, no clue 0.7%; AlwaysAskWait makes 6.36 calls
+  medium (5 seeds): all calls 0.99, ask-and-wait 0.21, ask-while-driving 0.77; share that waits 23% (seeds 5%-48%); decisions per episode 11.5; asks at clear clues 84%, weak 5%, no clue 2.0%; AlwaysAskWait makes 8.1 calls
+  large  (5 seeds): all calls 1.38, ask-and-wait 0.36, ask-while-driving 1.02; share that waits 38% (seeds 1%-75%); decisions per episode 11.7; asks at clear clues 78%, weak 13%, no clue 4.8%; AlwaysAskWait makes 10.03 calls

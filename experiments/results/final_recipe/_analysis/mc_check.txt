@@ -1,0 +1,53 @@
+main results: 33 comparisons on 3000 maps (points)
+  small DQN minus NeverAsk                     +3.05  4k [+1.64, +4.38]  100k seed101 [+1.69, +4.38]  100k seed202 [+1.69, +4.39]  excludes 0
+  small DQN minus AskWhenClear                 -2.18  4k [-3.17, -1.26]  100k seed101 [-3.17, -1.28]  100k seed202 [-3.16, -1.28]  excludes 0
+  small DQN minus AskWhenClear+home            -2.12  4k [-3.09, -1.20]  100k seed101 [-3.10, -1.22]  100k seed202 [-3.09, -1.22]  excludes 0
+  small DQN minus AskWhenClear+ideal           -3.78  4k [-4.81, -2.78]  100k seed101 [-4.84, -2.80]  100k seed202 [-4.83, -2.80]  excludes 0
+  small DQN minus AlwaysAskWait               +24.58  4k [+22.70, +26.52]  100k seed101 [+22.69, +26.50]  100k seed202 [+22.69, +26.50]  excludes 0
+  small DQN minus PeriodicAsk3                +14.65  4k [+12.79, +16.54]  100k seed101 [+12.81, +16.52]  100k seed202 [+12.82, +16.50]  excludes 0
+  small DQN minus ConfidenceThreshold0.5      +29.42  4k [+27.51, +31.33]  100k seed101 [+27.49, +31.36]  100k seed202 [+27.49, +31.38]  excludes 0
+  small DQN minus HandTunedRule               +29.42  4k [+27.51, +31.33]  100k seed101 [+27.49, +31.36]  100k seed202 [+27.49, +31.38]  excludes 0
+  small DQN minus AlwaysAskDrive              +23.92  4k [+22.05, +25.88]  100k seed101 [+22.04, +25.83]  100k seed202 [+22.02, +25.82]  excludes 0
+  small full minus blind                      +14.11  4k [+9.41, +18.08]  100k seed101 [+9.37, +18.01]  100k seed202 [+9.41, +18.01]  excludes 0
+  small 3a minus 4a                            +0.59  4k [-1.07, +2.30]  100k seed101 [-1.01, +2.32]  100k seed202 [-1.01, +2.33]  includes 0
+  small 3a minus NeverAsk                      +4.12  4k [+2.80, +5.39]  100k seed101 [+2.81, +5.37]  100k seed202 [+2.81, +5.38]  excludes 0
+  small 3a minus AlwaysAskWait                +25.66  4k [+23.63, +27.66]  100k seed101 [+23.67, +27.63]  100k seed202 [+23.67, +27.64]  excludes 0
+  medium DQN minus NeverAsk                    +0.77  4k [-0.37, +1.92]  100k seed101 [-0.39, +1.90]  100k seed202 [-0.39, +1.90]  includes 0
+  medium DQN minus AskWhenClear                -1.27  4k [-2.19, -0.40]  100k seed101 [-2.20, -0.41]  100k seed202 [-2.19, -0.41]  excludes 0
+  medium DQN minus AskWhenClear+home           -0.37  4k [-1.30, +0.48]  100k seed101 [-1.28, +0.50]  100k seed202 [-1.29, +0.49]  includes 0
+  medium DQN minus AskWhenClear+ideal          -2.87  4k [-3.83, -1.97]  100k seed101 [-3.83, -1.95]  100k seed202 [-3.84, -1.95]  excludes 0
+  medium DQN minus AlwaysAskWait              +29.87  4k [+27.93, +31.86]  100k seed101 [+27.93, +31.81]  100k seed202 [+27.95, +31.80]  excludes 0
+  medium DQN minus PeriodicAsk3               +14.10  4k [+12.33, +15.99]  100k seed101 [+12.35, +15.89]  100k seed202 [+12.33, +15.88]  excludes 0
+  medium DQN minus ConfidenceThreshold0.5     +35.07  4k [+33.11, +37.05]  100k seed101 [+33.11, +37.05]  100k seed202 [+33.09, +37.03]  excludes 0
+  medium DQN minus HandTunedRule              +35.07  4k [+33.11, +37.05]  100k seed101 [+33.11, +37.05]  100k seed202 [+33.09, +37.03]  excludes 0
+  medium DQN minus AlwaysAskDrive             +27.83  4k [+25.93, +29.76]  100k seed101 [+25.92, +29.77]  100k seed202 [+25.93, +29.75]  excludes 0
+  medium full minus blind                     +12.33  4k [+6.51, +16.91]  100k seed101 [+6.42, +16.85]  100k seed202 [+6.37, +16.86]  excludes 0
+  large DQN minus NeverAsk                     -0.17  4k [-0.43, +0.03]  100k seed101 [-0.43, +0.03]  100k seed202 [-0.43, +0.03]  includes 0
+  large DQN minus AskWhenClear                 -0.24  4k [-0.49, -0.07]  100k seed101 [-0.49, -0.06]  100k seed202 [-0.49, -0.06]  excludes 0
+  large DQN minus AskWhenClear+home            -0.24  4k [-0.49, -0.07]  100k seed101 [-0.49, -0.06]  100k seed202 [-0.49, -0.06]  excludes 0
+  large DQN minus AskWhenClear+ideal           -0.24  4k [-0.49, -0.07]  100k seed101 [-0.49, -0.06]  100k seed202 [-0.49, -0.06]  excludes 0
+  large DQN minus AlwaysAskWait               +17.66  4k [+16.31, +19.11]  100k seed101 [+16.30, +19.05]  100k seed202 [+16.29, +19.05]  excludes 0
+  large DQN minus PeriodicAsk3                 +1.83  4k [+1.28, +2.37]  100k seed101 [+1.29, +2.39]  100k seed202 [+1.29, +2.39]  excludes 0
+  large DQN minus ConfidenceThreshold0.5      +20.69  4k [+19.27, +22.19]  100k seed101 [+19.25, +22.17]  100k seed202 [+19.25, +22.17]  excludes 0
+  large DQN minus HandTunedRule               +20.69  4k [+19.27, +22.19]  100k seed101 [+19.25, +22.17]  100k seed202 [+19.25, +22.17]  excludes 0
+  large DQN minus AlwaysAskDrive              +13.23  4k [+12.01, +14.44]  100k seed101 [+12.01, +14.47]  100k seed202 [+11.99, +14.47]  excludes 0
+  large full minus blind                       -0.15  4k [-0.41, +0.05]  100k seed101 [-0.41, +0.05]  100k seed202 [-0.41, +0.05]  includes 0
+
+wait-or-drive: verdicts by the pre-registered 1-point rule, 3000 maps (points)
+  small  all-wait minus all-drive      -0.32  4k [-0.74, +0.11]  100k [-0.75, +0.11] / [-0.76, +0.10]  no practical difference
+  small  wait minus as trained         -0.23  4k [-0.52, +0.06]  100k [-0.52, +0.08] / [-0.52, +0.08]  no practical difference
+  small  drive minus as trained        +0.10  4k [-0.15, +0.35]  100k [-0.15, +0.34] / [-0.15, +0.34]  no practical difference
+  small  flip minus as trained         -0.13  4k [-0.46, +0.21]  100k [-0.46, +0.21] / [-0.46, +0.22]  no practical difference
+  small  rule AskWhenClear, wait minus drive  -0.43  4k [-0.80, -0.10]  100k [-0.80, -0.10] / [-0.80, -0.10]  no practical difference
+  medium all-wait minus all-drive      -0.67  4k [-1.10, -0.27]  100k [-1.12, -0.27] / [-1.12, -0.28]  unclear
+  medium wait minus as trained         -0.40  4k [-0.77, -0.08]  100k [-0.77, -0.08] / [-0.77, -0.09]  no practical difference
+  medium drive minus as trained        +0.27  4k [+0.04, +0.61]  100k [+0.03, +0.61] / [+0.03, +0.61]  no practical difference
+  medium flip minus as trained         -0.13  4k [-0.58, +0.33]  100k [-0.58, +0.35] / [-0.58, +0.35]  no practical difference
+  medium rule AskWhenClear, wait minus drive  -0.43  4k [-0.77, -0.10]  100k [-0.77, -0.10] / [-0.77, -0.10]  no practical difference
+  large  all-wait minus all-drive      -0.03  4k [-0.15, +0.07]  100k [-0.15, +0.07] / [-0.15, +0.07]  no practical difference
+  large  wait minus as trained         -0.05  4k [-0.15, +0.05]  100k [-0.15, +0.05] / [-0.15, +0.05]  no practical difference
+  large  drive minus as trained        -0.01  4k [-0.07, +0.03]  100k [-0.07, +0.03] / [-0.07, +0.03]  no practical difference
+  large  flip minus as trained         -0.02  4k [-0.13, +0.07]  100k [-0.13, +0.07] / [-0.13, +0.07]  no practical difference
+  large  rule AskWhenClear, wait minus drive  +0.00  4k [-0.10, +0.10]  100k [-0.10, +0.10] / [-0.10, +0.10]  no practical difference
+
+verdicts that depend on the draw: 0
