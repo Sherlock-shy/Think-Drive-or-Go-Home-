@@ -161,6 +161,30 @@ def test_parse_always_returns_a_permutation():
             assert parsed.valid == (not parsed.problems)
 
 
+@pytest.mark.parametrize("reply", [
+    "[" * 5000,                                          # nested deeper than json allows
+    '{"ranking": [' + "9" * 5000 + ", 0]}",              # an integer too long to convert
+    'Answer: {"ranking": [' + "9" * 5000 + ", 0]}",
+    '{"ranking": ["' + "9" * 5000 + '", 0]}',            # the same as a string entry
+])
+def test_parse_never_raises_on_pathological_replies(reply):
+    parsed = parse_ranking(reply, 2)
+    assert sorted(parsed.ranking) == [0, 1]
+    assert not parsed.valid
+
+
+def test_parse_prefers_the_requested_object_over_an_earlier_list():
+    parsed = parse_ranking('I compared [1, 2] and chose {"ranking": [2, 0, 1]}', 3)
+    assert parsed.ranking == [2, 0, 1]
+    assert parsed.problems == ("extra text around JSON",)
+
+
+def test_parse_keeps_problem_messages_short():
+    parsed = parse_ranking('{"ranking": ["' + "x" * 1000 + '", ' + "7" * 300 + ", 1, 0]}", 2)
+    assert parsed.ranking == [1, 0]
+    assert len(parsed.problems) == 2 and max(len(p) for p in parsed.problems) <= 80
+
+
 def test_parse_every_exact_permutation_is_valid():
     for perm in itertools.permutations(range(4)):
         parsed = parse_ranking(f'{{"ranking": {list(perm)}}}', 4)
