@@ -1,1 +1,4 @@
 *.sh text eol=lf
+# Recorded LLM answers (see data/llm_cache/README.md): data, so left out of diffs and PR reviews
+data/llm_cache/*.jsonl -diff linguist-generated=true
+
