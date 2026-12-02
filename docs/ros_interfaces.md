@@ -4,6 +4,8 @@ Every node is a thin wrapper: the logic lives in `core/` (no `rclpy`), the node 
 
 Topic names live in one place: `tdgh_ros/common.py`. Custom types are in the `tdgh_interfaces` package.
 
+Launch arguments (`policy:=`, `checkpoint:=`, `llm_backend:=`, `use_custom_planner:=`, `target_object:=`, ...) reach a node only if that node's section of `config/tdgh.yaml` does not set the same parameter. `tdgh_nodes.launch.py` names its nodes without a namespace, so launch_ros hands them the argument values under `/**`, and a node's own section beats `/**`: the yaml value wins without a warning. So a parameter that the launch file sets stays out of `tdgh.yaml`, and its default lives in the launch file and in the node's `declare_parameter`. `tests/test_ros_fallbacks.py` checks this.
+
 ## Who owns what
 
 | Node | Owner | Wraps | Inputs | Outputs |
