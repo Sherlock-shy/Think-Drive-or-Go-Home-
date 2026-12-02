@@ -47,7 +47,8 @@ Deliberate differences from Table 8.3:
 AugmentedParticleFilter has the same constructor and methods as
 ParticleFilter, so it is a drop-in replacement: predict(odom_delta),
 update(scan_ranges, scan_angles), estimate(). random_injection=False gives
-plain MCL with no injection, as in ParticleFilter. w_slow starts at the first
+plain MCL with no injection, as in ParticleFilter. reset_global() also
+restarts w_slow and w_fast, as ROS AMCL does. w_slow starts at the first
 scan's w_avg, so start the filter localised (for example, particles around the
 dock pose), or w_slow begins at a low value and takes a long time to reach the
 healthy level. In a kidnapping test the teleport is never given to the filter.
@@ -207,6 +208,22 @@ class AugmentedParticleFilter(ParticleFilter):
             self._fresh = np.zeros(len(self.weights), dtype=bool)
         self.injected_total += self._injected_this_update
         self.injection_steps += int(self._injected_this_update > 0)
+
+    def reset_global(self) -> None:
+        """ParticleFilter.reset_global, also starting the injection averages again.
+
+        The particles now cover the whole map, so the next scans fit far worse
+        than the localised belief that set w_slow. Kept averages would read that
+        as a fresh kidnap and inject up to max_fraction of the particles for many
+        steps. Both averages restart at the next scan's w_avg, as when the filter
+        is made; Nav2 AMCL's pf_init_model, which its global localisation calls,
+        also sets both to 0, which its update reads as unset (nav2_amcl pf.c).
+        """
+        super().reset_global()
+        self.rule.w_slow = self.rule.w_fast = None
+        self.last_w_avg = None
+        self.last_injection_probability = 0.0
+        self._fresh = np.zeros(len(self.weights), dtype=bool)
 
     def inject_random(self, fraction) -> int:
         """ParticleFilter.inject_random, also counting and marking the new particles.

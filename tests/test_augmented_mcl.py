@@ -317,6 +317,27 @@ def test_injection_stops_soon_after_recovery():
         assert sum(injected[end + 20:]) == 0  # w_fast is back near w_slow within 20 steps
 
 
+def test_a_global_reset_starts_the_injection_averages_again():
+    # After reset_global() the particles cover the whole map, so the next scan fits far worse than
+    # the localised belief that set w_slow. Kept averages would read that as a fresh kidnap and
+    # inject; restarted, they begin at the reset belief's own fit, as when the filter is made.
+    pf, rng, grid = localised_filter(), np.random.default_rng(7), demo_grid()
+    for step in range(KIDNAP_STEP + 10):
+        truth = START if step < KIDNAP_STEP else np.asarray(POSE_A)
+        pf.predict((0.0, 0.0, 0.0))
+        pf.update(simulate_scan(grid, truth, rng), ANGLES)
+    assert pf.rule.w_slow is not None and pf.injected_total > 0 and pf._fresh.any()
+    pf.reset_global()
+    assert pf.rule.w_slow is None and pf.rule.w_fast is None
+    assert pf.last_w_avg is None and pf.last_injection_probability == 0.0
+    assert not pf._fresh.any()  # every particle is new, none is left out of the next w_avg
+    injected = pf.injected_total
+    pf.predict((0.0, 0.0, 0.0))
+    pf.update(simulate_scan(grid, np.asarray(POSE_A), rng), ANGLES)
+    assert pf.rule.w_slow == pf.rule.w_fast == pf.last_w_avg
+    assert pf.last_injection_probability == 0.0 and pf.injected_total == injected
+
+
 def test_plain_mcl_stays_lost_and_never_injects():
     pf = localised_filter(random_injection=False)
     assert run_kidnap(pf, POSE_A) is None
