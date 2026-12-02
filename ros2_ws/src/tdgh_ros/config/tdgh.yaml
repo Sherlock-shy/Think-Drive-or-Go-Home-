@@ -21,7 +21,7 @@ battery_node:
     capacity_wh: 20.0
     drive_wh_per_m: 0.5
     idle_w: 5.0
-    llm_call_wh: 0.3
+    llm_call_wh: 0.0032  # 0.77 s x 15 W
 
 llm_node:
   ros__parameters:
@@ -50,7 +50,7 @@ mission_node:
     max_llm_latency_s: 30.0
     max_query_gap_s: 300.0
     expected_llm_latency_s: 2.0
-    map_area_m2: 0.0         # 0 = use the current SLAM map extent
+    map_area_m2: 108.0  # house only, Ho estimate
     # Safety shield
     shield_margin_wh: 1.0
     shield_min_obstacle_m: 0.12
