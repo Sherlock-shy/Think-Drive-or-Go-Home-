@@ -76,13 +76,13 @@ class ConfidenceThreshold(Policy):
 
 
 class HandTunedRule(Policy):
-    """Initial heuristic, not tuned: normalized energy margin 0.05, ambiguity 0.5.
+    """Heuristic tuned on training scenarios only: normalized energy margin 0.15, ambiguity 0.75.
 
     The shared observation has no query energy cost. This heuristic cannot
     certify that an LLM call leaves sufficient return energy.
     """
-    battery_margin = 0.05
-    ambiguity_threshold = 0.5
+    battery_margin = 0.15
+    ambiguity_threshold = 0.75
 
     def act(self, obs):
         obs = _observation(obs)
