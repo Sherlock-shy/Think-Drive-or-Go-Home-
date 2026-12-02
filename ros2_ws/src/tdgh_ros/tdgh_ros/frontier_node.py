@@ -1,6 +1,11 @@
 """frontier_node: /map -> /tdgh/frontiers (+ RViz markers).
 
 Owner: integration (Suleiman). Wraps core.frontier.detect_frontiers.
+Each frontier carries the names of the objects seen near it, from object_node's
+latest /tdgh/seen_objects, by sim2d's rule (core.semantic_map.label_frontiers).
+Both nodes work on each new map, so when object_node reports new objects the
+latest frontiers go out again at once with the new names. Without object_node
+the names stay empty.
 """
 import rclpy
 from rclpy.node import Node
@@ -10,7 +15,8 @@ from visualization_msgs.msg import Marker, MarkerArray
 
 from core.frontier import detect_frontiers
 from core.grid import OccupancyGrid as CoreGrid
-from tdgh_interfaces.msg import Frontier as FrontierMsg, FrontierArray
+from core.semantic_map import MapObject, label_frontiers
+from tdgh_interfaces.msg import Frontier as FrontierMsg, FrontierArray, SeenObjectArray
 from tdgh_ros import common, fallbacks
 
 
@@ -22,17 +28,31 @@ class FrontierNode(Node):
             self.get_logger(), "detect_frontiers",
             lambda grid: detect_frontiers(grid, self.min_size),
             lambda grid: fallbacks.detect_frontiers(grid.data, self.min_size))
+        self.seen: list[MapObject] = []  # map frame, from object_node
+        self.latest = None  # (header, grid, frontiers) of the last map, to relabel
         self.pub = self.create_publisher(FrontierArray, common.FRONTIERS, 10)
         self.markers = self.create_publisher(MarkerArray, common.FRONTIER_MARKERS, 10)
         self.create_subscription(OccupancyGrid, common.MAP, self.on_map, common.MAP_QOS)
+        self.create_subscription(SeenObjectArray, common.SEEN_OBJECTS, self.on_seen_objects, 10)
+
+    def on_seen_objects(self, msg: SeenObjectArray):
+        seen = [MapObject(o.name, o.position.x, o.position.y) for o in msg.objects]
+        if seen != self.seen:
+            self.seen = seen
+            if self.latest is not None:
+                self.publish(*self.latest)
 
     def on_map(self, msg: OccupancyGrid):
         data, res, origin = common.grid_from_msg(msg)
-        frontiers = self.detect(CoreGrid(data, res, origin))
+        grid = CoreGrid(data, res, origin)
+        self.latest = (msg.header, grid, self.detect(grid))
+        self.publish(*self.latest)
 
+    def publish(self, header, grid: CoreGrid, frontiers):
+        res, origin = grid.resolution, grid.origin
         out = FrontierArray()
-        out.header = msg.header
-        for f in frontiers:
+        out.header = header
+        for f in label_frontiers(frontiers, grid, self.seen):
             x, y = fallbacks.cell_to_world(f.centroid, res, origin)
             out.frontiers.append(FrontierMsg(
                 centroid=Point(x=x, y=y), row=int(f.centroid[0]), col=int(f.centroid[1]),

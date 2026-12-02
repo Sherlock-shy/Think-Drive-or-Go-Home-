@@ -23,8 +23,8 @@ setup(
     entry_points={
         "console_scripts": [
             f"{n} = tdgh_ros.{n}:main"
-            for n in ("frontier_node", "planner_node", "localization_node", "battery_node",
-                      "llm_node", "policy_node", "mission_node")
+            for n in ("frontier_node", "object_node", "planner_node", "localization_node",
+                      "battery_node", "llm_node", "policy_node", "mission_node")
         ],
     },
 )

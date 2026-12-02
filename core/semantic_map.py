@@ -4,10 +4,12 @@ The LLM ranks frontiers by the objects seen near them (core/llm/prompt.py), and
 a mission ends in SUCCESS once the target has been seen. sim2d works both out
 from the robot's own map (sim2d/env.py, _decision_point and _scan): an object
 counts as seen once its cell is known, and the target counts as found the same
-way. In Gazebo nothing did this yet: core.frontier.detect_frontiers leaves
-nearby_objects empty, and nothing reports the target. SemanticMap applies the
-sim2d rule to the SLAM map, so the frontier labels, the LLM prompt and the
-found flag mean the same in Gazebo as in training.
+way. In Gazebo core.frontier.detect_frontiers leaves nearby_objects empty and
+no sensor names objects. SemanticMap applies the sim2d rule to the SLAM map,
+so the frontier labels, the LLM prompt and the found flag mean the same in
+Gazebo as in training. In ROS, object_node keeps the SemanticMap and publishes
+the seen objects and the found flag; frontier_node labels its frontiers from
+those objects with label_frontiers(), the function behind label().
 
 The rule. Objects are named points standing on free floor, as in
 sim2d/floorplan.py. An object counts as seen once the robot's map shows FREE
@@ -42,6 +44,11 @@ tests/test_semantic_map.py checks this end to end through
 core.llm.prompt.build_prompt. on_obstacles() is a set-up check for the
 object list and must never feed the robot.
 
+A world's object list. parse_objects() reads it as 'name x y' lines (the form
+object_node's `objects` parameter takes), and SemanticMap.from_world() builds
+the SemanticMap of one mission from it: every cue object, plus the one target
+the mission looks for.
+
 Names use the sim2d vocabulary: cue objects from core.features.ROOM_CUES and
 the target from core.features.ROOM_TARGETS, so a policy trained in sim2d and
 the LLM see the same kind of labels in Gazebo.
@@ -64,7 +71,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from core.features import ROOM_CUES, attach_nearby_objects, target_room_type
+from core.features import ROOM_CUES, TARGET_ROOM, attach_nearby_objects, target_room_type
 from core.grid import FREE, OCCUPIED, OccupancyGrid
 from core.llm.prompt import normalise_label
 from core.types import Frontier
@@ -119,6 +126,57 @@ class MapObject:
         object.__setattr__(self, "y", y)
 
 
+def parse_objects(specs: Iterable[str]) -> list[tuple[str, float, float]]:
+    """'name x y' lines as (name, x, y) tuples, e.g. object_node's `objects` parameter.
+
+    The name is everything before the last two fields, so it may contain
+    spaces ("washing machine 1.75 4.6"). x and y must be finite numbers
+    (metres). Names are checked later, by SemanticMap.from_world.
+    """
+    out = []
+    for spec in specs:
+        if not isinstance(spec, str):
+            raise TypeError(f"each object must be a str 'name x y', got {type(spec).__name__}")
+        parts = spec.strip().rsplit(None, 2)
+        try:
+            if len(parts) != 3:
+                raise ValueError
+            x, y = float(parts[1]), float(parts[2])
+            if not (math.isfinite(x) and math.isfinite(y)):
+                raise ValueError
+        except ValueError:
+            raise ValueError(f"object {spec!r} is not 'name x y' with x and y finite numbers") from None
+        out.append((parts[0], x, y))
+    return out
+
+
+def label_frontiers(frontiers: Iterable[Frontier], grid: OccupancyGrid, seen: Iterable[MapObject],
+                    radius_m: float = NEARBY_RADIUS_M,
+                    max_per_frontier: int = MAX_OBJECTS_PER_FRONTIER) -> list[Frontier]:
+    """Copies of `frontiers` whose nearby_objects name the `seen` objects near them.
+
+    Frontier centroids are (row, col) cells of `grid`; seen objects are
+    MapObjects in the map frame, e.g. SemanticMap.seen. Each seen object goes
+    to its nearest frontier within radius_m metres, at most max_per_frontier
+    names per frontier, nearest first: sim2d's rule,
+    core.features.attach_nearby_objects.
+    """
+    _check_grid(grid)
+    seen = tuple(seen)
+    for obj in seen:
+        if not isinstance(obj, MapObject):
+            raise TypeError(f"seen objects must be MapObject instances, got {type(obj).__name__}")
+    radius = float(radius_m)
+    if not (math.isfinite(radius) and radius >= 0.0):
+        raise ValueError(f"radius_m must be finite and >= 0, got {radius_m!r}")
+    if (isinstance(max_per_frontier, bool) or not isinstance(max_per_frontier, (int, np.integer))
+            or max_per_frontier < 0):
+        raise ValueError(f"max_per_frontier must be an int >= 0, got {max_per_frontier!r}")
+    cells = [(obj.name, grid.world_to_cell(obj.x, obj.y)) for obj in seen]
+    return attach_nearby_objects(list(frontiers), cells, (radius + TOLERANCE_M) / grid.resolution,
+                                 int(max_per_frontier))
+
+
 def _check_grid(grid) -> None:
     if not isinstance(grid, OccupancyGrid):
         raise TypeError(f"grid must be a core.grid.OccupancyGrid, got {type(grid).__name__}")
@@ -153,6 +211,38 @@ class SemanticMap:
         self._seen: list[int] = []  # indices into cues, in the order they were first seen
         self._found = False
 
+    @classmethod
+    def from_world(cls, objects: Iterable[tuple[str, float, float]], target: str,
+                   spawn: tuple[float, float, float], seen_radius_m: float = 0.25) -> SemanticMap:
+        """The SemanticMap of one mission, from a world's object list in world coordinates.
+
+        objects holds (name, x, y) for every labelled object of the world, as
+        parse_objects returns them: cue objects, named from
+        core.features.ROOM_CUES, and the targets of the missions the world
+        offers, named from ROOM_TARGETS. Every cue is kept. Of the targets only
+        `target` is kept, and it must be listed exactly once; the others are
+        left out, because a sim2d building holds a single target. Any other
+        name is an error. Positions go into the map frame with
+        world_to_map(x, y, spawn).
+        """
+        wanted = normalise_label(target)
+        target_room_type(wanted)  # ValueError if the mission's target is not a target object
+        cues, targets = [], []
+        for name, x, y in objects:
+            obj = MapObject(name, *world_to_map(x, y, spawn))
+            if obj.name in _CUE_NAMES:
+                cues.append(obj)
+            elif obj.name == wanted:
+                targets.append(obj)
+            elif obj.name not in TARGET_ROOM:
+                raise ValueError(f"unknown object {obj.name!r}: name it from core.features.ROOM_CUES "
+                                 "or ROOM_TARGETS, as sim2d does")
+        if not targets:
+            raise ValueError(f"the target {wanted!r} is not in the object list")
+        if len(targets) > 1:
+            raise ValueError(f"the target {wanted!r} is listed {len(targets)} times: list it once")
+        return cls(cues, targets[0], seen_radius_m)
+
     @property
     def seen(self) -> tuple[MapObject, ...]:
         """The cue objects seen so far, in the order they were first seen."""
@@ -177,21 +267,9 @@ class SemanticMap:
               max_per_frontier: int = MAX_OBJECTS_PER_FRONTIER) -> list[Frontier]:
         """Copies of `frontiers` whose nearby_objects name the seen cue objects near them.
 
-        Frontier centroids are (row, col) cells of `grid`. Each seen cue object
-        goes to its nearest frontier within radius_m metres, at most
-        max_per_frontier names per frontier, nearest first: sim2d's rule,
-        core.features.attach_nearby_objects. The target never takes part.
+        label_frontiers with this map's seen cue objects. The target never takes part.
         """
-        _check_grid(grid)
-        radius = float(radius_m)
-        if not (math.isfinite(radius) and radius >= 0.0):
-            raise ValueError(f"radius_m must be finite and >= 0, got {radius_m!r}")
-        if (isinstance(max_per_frontier, bool) or not isinstance(max_per_frontier, (int, np.integer))
-                or max_per_frontier < 0):
-            raise ValueError(f"max_per_frontier must be an int >= 0, got {max_per_frontier!r}")
-        seen = [(obj.name, grid.world_to_cell(obj.x, obj.y)) for obj in self.seen]
-        return attach_nearby_objects(list(frontiers), seen, (radius + TOLERANCE_M) / grid.resolution,
-                                     int(max_per_frontier))
+        return label_frontiers(frontiers, grid, self.seen, radius_m, max_per_frontier)
 
     def on_obstacles(self, grid: OccupancyGrid) -> list[MapObject]:
         """Objects, the target included, whose point lies in or on the edge of an OCCUPIED cell of `grid`.

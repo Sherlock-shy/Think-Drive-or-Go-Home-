@@ -16,7 +16,8 @@ import pytest
 
 from core.grid import FREE, OCCUPIED, UNKNOWN, OccupancyGrid
 from core.llm.prompt import build_prompt
-from core.semantic_map import MapObject, SemanticMap, _slab_times, world_to_map
+from core.semantic_map import (MapObject, SemanticMap, _slab_times, label_frontiers, parse_objects,
+                               world_to_map)
 from core.types import Frontier
 from sim2d.config import Sim2DConfig
 from sim2d.env import TDGHEnv
@@ -120,6 +121,66 @@ def test_objects_must_be_map_objects():
 def test_the_seen_radius_must_be_finite_and_not_negative(radius):
     with pytest.raises(ValueError, match="seen_radius_m"):
         semantic([], seen_radius_m=radius)
+
+
+# ------------------------------------------------------------------ a world's object list
+
+def test_parse_objects_reads_name_x_y_lines_and_names_may_have_spaces():
+    lines = ["fridge 6.2 -0.7", "  washing machine\t1.75  4.6 ", "Remote_Control_1 -1 2e0"]
+    assert parse_objects(lines) == [("fridge", 6.2, -0.7), ("washing machine", 1.75, 4.6),
+                                    ("Remote_Control_1", -1.0, 2.0)]
+    assert parse_objects([]) == []
+
+
+@pytest.mark.parametrize("line", ["fridge 1.0", "", "fridge x 1.0", "fridge 1.0 nan", "fridge inf 1.0"])
+def test_parse_objects_rejects_a_line_that_is_not_name_x_y(line):
+    with pytest.raises(ValueError, match="name x y") as err:
+        parse_objects(["sofa 0 0", line])
+    assert repr(line) in str(err.value)
+
+
+def test_parse_objects_needs_strings():
+    with pytest.raises(TypeError, match="str"):
+        parse_objects([("fridge", 1.0, 2.0)])
+
+
+def test_from_world_keeps_the_cues_and_this_missions_target_in_the_map_frame():
+    world = [("fridge", 1.0, 2.0), ("Mug_1", 3.0, 4.0), ("laptop", 5.0, 6.0), ("Desk", -1.0, -0.5)]
+    sm = SemanticMap.from_world(world, "mug", spawn=(-2.0, -0.5, 0.0), seen_radius_m=0.1)
+    assert names(sm.cues) == ["fridge", "desk"]
+    assert (sm.cues[0].x, sm.cues[0].y) == pytest.approx((3.0, 2.5))
+    assert (sm.cues[1].x, sm.cues[1].y) == pytest.approx((1.0, 0.0))
+    assert sm.target == MapObject("mug", 5.0, 4.5)
+    assert sm.seen_radius_m == 0.1
+
+
+def test_from_world_leaves_out_the_other_missions_targets():
+    # a sim2d building holds one target, so the laptop of another mission is neither a cue nor found
+    sm = SemanticMap.from_world([("laptop", 0.525, 0.525), ("mug", 2.525, 2.525)], "mug", (0.0, 0.0, 0.0))
+    grid = unknown_map()
+    grid.data[10, 10] = FREE
+    assert sm.update(grid) == []
+    assert sm.found is False
+    assert build_prompt(sm.label([frontier(10, 12)], grid), "mug").count("laptop") == 0
+
+
+def test_from_world_finds_the_target_by_its_normalised_name():
+    sm = SemanticMap.from_world([("Alarm_Clock_2", 1.0, 1.0)], " alarm clock", (0.0, 0.0, 0.0))
+    assert sm.target.name == "alarm clock"
+
+
+def test_from_world_needs_the_target_listed_exactly_once():
+    with pytest.raises(ValueError, match="'mug' is not in the object list"):
+        SemanticMap.from_world([("fridge", 1.0, 1.0)], "mug", (0.0, 0.0, 0.0))
+    with pytest.raises(ValueError, match="'mug' is listed 2 times"):
+        SemanticMap.from_world([("mug", 1.0, 1.0), ("mug", 2.0, 2.0)], "mug", (0.0, 0.0, 0.0))
+
+
+def test_from_world_rejects_names_outside_the_sim2d_vocabulary():
+    with pytest.raises(ValueError, match="unknown object 'refrigerator'"):
+        SemanticMap.from_world([("refrigerator", 1.0, 1.0), ("mug", 2.0, 2.0)], "mug", (0.0, 0.0, 0.0))
+    with pytest.raises(ValueError, match="unknown target object"):
+        SemanticMap.from_world([("chair", 1.0, 1.0)], "chair", (0.0, 0.0, 0.0))
 
 
 def test_update_label_and_on_obstacles_need_an_occupancy_grid():
@@ -465,11 +526,31 @@ def test_label_rejects_bad_settings(kwargs, match):
         sm.label([frontier(1, 1)], unknown_map(), **kwargs)
 
 
-def test_label_defaults_are_the_sim2d_settings():
-    params = inspect.signature(SemanticMap.label).parameters
+@pytest.mark.parametrize("function", [SemanticMap.label, label_frontiers])
+def test_label_defaults_are_the_sim2d_settings(function):
+    params = inspect.signature(function).parameters
     cfg = Sim2DConfig()
     assert params["radius_m"].default == cfg.nearby_radius_m
     assert params["max_per_frontier"].default == cfg.max_objects_per_frontier
+
+
+def test_label_frontiers_labels_with_a_list_of_seen_objects_as_label_does():
+    # frontier_node gets the seen objects from object_node as a list, not as a SemanticMap
+    grid = OccupancyGrid(np.full((200, 200), UNKNOWN, dtype=np.int8), RES)
+    sm = semantic([at("fridge", 100, 100), at("sofa", 100, 20), at("bed", 100, 150)])
+    grid.data[100, 100] = grid.data[100, 20] = FREE
+    sm.update(grid)
+    frontiers = [frontier(100, 140), frontier(100, 40), frontier(100, 199)]
+    out = label_frontiers(frontiers, grid, sm.seen)
+    assert out == sm.label(frontiers, grid)
+    assert [f.nearby_objects for f in out] == [["fridge"], ["sofa"], []]
+
+
+def test_label_frontiers_needs_map_objects_and_an_occupancy_grid():
+    with pytest.raises(TypeError, match="MapObject"):
+        label_frontiers([frontier(1, 1)], unknown_map(), [("fridge", 0.1, 0.1)])
+    with pytest.raises(TypeError, match="OccupancyGrid"):
+        label_frontiers([frontier(1, 1)], np.zeros((5, 5)), [])
 
 
 # ------------------------------------------------------------------ privacy
