@@ -522,3 +522,93 @@ def test_object_node_is_installed_and_launched_with_the_missions_target():
     assert call, "tdgh_nodes.launch.py does not start object_node"
     for param in ('"target_object": lc("target_object")', '"world": lc("world")', '"spawn_x"', '"spawn_y"'):
         assert param in call.group(1)
+def test_split_frontiers_keep_nearest_object_label(ros):
+    objects = object_node(ros)
+    frontiers = frontier_node(ros)
+
+    ros.params.update({
+        "connectivity": 8,
+        "max_span_m": 1.0,
+    })
+    frontiers = ros.load("frontier_node").FrontierNode()
+
+    data = np.full((80, 80), UNKNOWN)
+    data[:, :30] = FREE
+    message = map_msg(data, origin=(0.0, 0.0))
+
+    objects.subscriptions[topic(ros, "MAP")][1](message)
+    seen = objects.publishers[
+        topic(ros, "SEEN_OBJECTS")
+    ].sent[-1]
+
+    frontiers.subscriptions[
+        topic(ros, "SEEN_OBJECTS")
+    ][1](seen)
+    frontiers.subscriptions[
+        topic(ros, "MAP")
+    ][1](message)
+
+    out = frontiers.publishers[
+        topic(ros, "FRONTIERS")
+    ].sent[-1]
+
+    assert len(out.frontiers) > 1
+    labelled = [
+        f for f in out.frontiers
+        if "fridge" in f.nearby_objects
+    ]
+    assert len(labelled) == 1
+    assert any(
+        not f.nearby_objects
+        for f in out.frontiers
+    )
+
+
+def test_split_frontiers_relabel_without_moving(ros):
+    objects = object_node(ros)
+    ros.params.update({
+        "min_size": 1,
+        "connectivity": 8,
+        "max_span_m": 1.0,
+    })
+    frontiers = ros.load("frontier_node").FrontierNode()
+
+    sent = frontiers.publishers[
+        topic(ros, "FRONTIERS")
+    ].sent
+
+    data = np.full((80, 80), UNKNOWN)
+    data[:, :30] = FREE
+    message = map_msg(data, origin=(0.0, 0.0))
+
+    frontiers.subscriptions[
+        topic(ros, "MAP")
+    ][1](message)
+
+    assert len(sent) == 1
+    assert len(sent[0].frontiers) > 1
+    assert all(
+        not f.nearby_objects
+        for f in sent[0].frontiers
+    )
+
+    objects.subscriptions[topic(ros, "MAP")][1](message)
+    seen = objects.publishers[
+        topic(ros, "SEEN_OBJECTS")
+    ].sent[-1]
+
+    frontiers.subscriptions[
+        topic(ros, "SEEN_OBJECTS")
+    ][1](seen)
+
+    assert len(sent) == 2
+    assert [
+        f.centroid for f in sent[1].frontiers
+    ] == [
+        f.centroid for f in sent[0].frontiers
+    ]
+
+    assert sum(
+        "fridge" in f.nearby_objects
+        for f in sent[1].frontiers
+    ) == 1
