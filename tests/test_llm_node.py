@@ -112,8 +112,9 @@ class FailingRanker:
 
 
 class Executor:
-    """MultiThreadedExecutor stand-in that keeps its arguments."""
+    """MultiThreadedExecutor stand-in that keeps its arguments; spin() raises `stop` when set."""
     made = []
+    stop = None
 
     def __init__(self, *args, **kwargs):
         self.args, self.kwargs = args, kwargs
@@ -123,7 +124,8 @@ class Executor:
         pass
 
     def spin(self):
-        pass
+        if Executor.stop is not None:
+            raise Executor.stop
 
 
 @pytest.fixture
@@ -138,7 +140,8 @@ def llm(ros, monkeypatch):
                                          GoalResponse=NS(REJECT=1, ACCEPT=2)),
         "rclpy.callback_groups": stand_ins.module("rclpy.callback_groups",
                                                   ReentrantCallbackGroup=stand_ins.anything),
-        "rclpy.executors": stand_ins.module("rclpy.executors", MultiThreadedExecutor=Executor),
+        "rclpy.executors": stand_ins.module("rclpy.executors", MultiThreadedExecutor=Executor,
+                                            ExternalShutdownException=stand_ins.ExternalShutdownException),
         "tdgh_interfaces.action": stand_ins.module("tdgh_interfaces.action", RankFrontiers=rank_frontiers),
     }
     for name, fake in fakes.items():
@@ -359,6 +362,16 @@ def test_the_node_spins_with_threads_to_spare_for_the_clock_while_an_answer_is_h
     llm.load("llm_node").main()
     [executor] = Executor.made
     assert executor.kwargs.get("num_threads", 0) >= 2
+
+
+def test_the_node_stops_without_a_traceback_when_ros_shuts_down(llm, monkeypatch):
+    # Ctrl-C in ros2 launch shuts the context down: spin() ends with ExternalShutdownException,
+    # and rclpy.shutdown() would raise as well, so both printed a traceback
+    shutdowns = []
+    monkeypatch.setattr(sys.modules["rclpy"], "try_shutdown", lambda: shutdowns.append(1))
+    monkeypatch.setattr(Executor, "stop", stand_ins.ExternalShutdownException())
+    llm.load("llm_node").main()
+    assert shutdowns == [1]
 
 
 def test_the_action_server_lets_the_node_decide_whether_to_take_a_question(llm, monkeypatch):

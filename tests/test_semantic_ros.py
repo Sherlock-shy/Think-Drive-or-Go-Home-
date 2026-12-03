@@ -132,6 +132,10 @@ class Recorder:
 STRING_ARRAY = object()  # rclpy.parameter.Parameter.Type.STRING_ARRAY
 
 
+class ExternalShutdownException(Exception):
+    """rclpy.executors.ExternalShutdownException: spin() ends because the context was shut down."""
+
+
 class FakeNode:
     """rclpy.node.Node stand-in: parameters from `params`, publishers that record."""
     params: dict = {}
@@ -168,6 +172,9 @@ class FakeNode:
     def create_timer(self, *args, **kwargs):
         return Mock()
 
+    def destroy_node(self):
+        pass
+
 
 def module(name, **attrs):
     mod = types.ModuleType(name)
@@ -189,7 +196,8 @@ def ros(monkeypatch):
         known[name] = interface_msg(name, known)
     action = NS(Goal=anything)
     fakes = {
-        "rclpy": module("rclpy", init=anything, spin=anything, shutdown=anything),
+        "rclpy": module("rclpy", init=anything, spin=anything, shutdown=anything, try_shutdown=anything),
+        "rclpy.executors": module("rclpy.executors", ExternalShutdownException=ExternalShutdownException),
         "rclpy.node": module("rclpy.node", Node=node_cls),
         "rclpy.parameter": module("rclpy.parameter", Parameter=NS(Type=NS(STRING_ARRAY=STRING_ARRAY))),
         "rclpy.qos": module("rclpy.qos", QoSProfile=NS, DurabilityPolicy=NS(TRANSIENT_LOCAL=1),

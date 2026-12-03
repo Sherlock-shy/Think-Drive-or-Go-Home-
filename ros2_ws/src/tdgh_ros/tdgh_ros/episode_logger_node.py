@@ -38,6 +38,7 @@ import os
 from datetime import datetime
 
 import rclpy
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from std_msgs.msg import Bool, String
 
@@ -156,5 +157,11 @@ class EpisodeLoggerNode(Node):
 
 def main():
     rclpy.init()
-    rclpy.spin(EpisodeLoggerNode())
-    rclpy.shutdown()
+    node = EpisodeLoggerNode()
+    try:
+        rclpy.spin(node)
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass  # Ctrl-C, or ros2 launch stopping the node
+    finally:
+        node.destroy_node()
+        rclpy.try_shutdown()
