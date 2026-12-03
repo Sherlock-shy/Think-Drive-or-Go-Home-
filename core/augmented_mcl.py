@@ -15,9 +15,13 @@ Augmented MCL (Thrun, Burgard and Fox, Probabilistic Robotics, 2005, Table 8.3):
     w_fast += alpha_fast * (w_avg - w_fast)      short-term average
     inject a share p = max(0, 1 - w_fast / w_slow) of random particles
 
-While localisation is good, w_fast stays close to w_slow and nothing is
-injected. After a kidnap the scans stop matching the map, w_fast drops below
-w_slow and p rises.
+Nothing is injected while the scans fit the map about as well as they have
+on average, as w_fast then stays close to w_slow. When a run of scans fits
+worse, w_fast drops below w_slow and p rises. A kidnap does that, but so can a
+stretch of scans that fit worse for another reason while the robot is still
+localised; the random particles can then outscore the true pose and the filter
+can lose track without any kidnap (the "lost without a kidnap" count in
+experiments/results/kidnap_return/summary.md).
 
 Deliberate differences from Table 8.3:
   * w_avg uses the per-beam geometric mean of each particle's likelihood,
@@ -35,19 +39,22 @@ Deliberate differences from Table 8.3:
   * Table 8.3 draws each new particle at random with probability p. Here
     ceil(p * N) particles are replaced, a fixed number instead of a random one,
     in the same way as ParticleFilter.inject_random.
-  * The particles injected after one scan are left out of w_avg for the next
-    scan. They are random guesses, so they score badly and would hold w_avg
-    down, which kept injection going for 30+ steps after the robot had
-    already recovered; without them it stops within about 15 steps.
-    exclude_injected=False gives the Table 8.3 behaviour for comparison.
-    ROS AMCL stops the tail by resetting both averages after every injection
-    instead; on the recovery-test map that also cut recovery from a kidnap,
-    so it is not used here.
+
+An option that is not part of Table 8.3, off by default: exclude_injected=True
+(our variant) leaves the particles injected after one scan out of w_avg for
+the next scan. They are random guesses that score badly and hold w_avg down,
+so with them (Table 8.3) injection goes on for a while after the robot has
+recovered. Leaving them out shortens that tail and roughly halves the number
+of particles injected, but the filter recovers from a kidnap less often.
+experiments/results/kidnap_return/summary.md compares the two (the augmented
+and augmented_excl arms). ROS AMCL (pf.c) shortens the tail another way, by
+resetting both averages after every injection; that is not implemented here.
 
 AugmentedParticleFilter has the same constructor and methods as
 ParticleFilter, so it is a drop-in replacement: predict(odom_delta),
 update(scan_ranges, scan_angles), estimate(). random_injection=False gives
-plain MCL with no injection, as in ParticleFilter. w_slow starts at the first
+plain MCL with no injection, as in ParticleFilter. reset_global() also
+restarts w_slow and w_fast, as ROS AMCL does. w_slow starts at the first
 scan's w_avg, so start the filter localised (for example, particles around the
 dock pose), or w_slow begins at a low value and takes a long time to reach the
 healthy level. In a kidnapping test the teleport is never given to the filter.
@@ -150,15 +157,18 @@ class AugmentedParticleFilter(ParticleFilter):
     """ParticleFilter whose random injection follows Augmented MCL.
 
     After each update: last_w_avg, rule.w_slow, rule.w_fast,
-    last_injection_probability (the share of particles replaced, 0 when
-    localisation looks healthy), injected_total and injection_steps (particles
-    injected by update, including a full re-injection when every particle is
-    ruled out). The posterior getters (estimate, get_spread, ...) behave exactly
-    as in ParticleFilter, because its own update computes them.
+    last_injection_probability (the share of particles replaced, 0 while the
+    scans fit as well as they have on average), injected_total and
+    injection_steps (particles injected by update, including a full
+    re-injection when every particle is ruled out). The posterior getters
+    (estimate, get_spread, ...) behave exactly as in ParticleFilter, because its
+    own update computes them. exclude_injected=True selects our variant that
+    leaves freshly injected particles out of w_avg (see the module docstring);
+    the default, False, is Table 8.3.
     """
 
     def __init__(self, grid, n_particles: int = 500, random_injection: bool = True, seed=None,
-                 config: InjectionConfig | None = None, exclude_injected: bool = True):
+                 config: InjectionConfig | None = None, exclude_injected: bool = False):
         super().__init__(grid, n_particles, random_injection, seed)
         self.rule = InjectionRule(config)
         self.exclude_injected = exclude_injected
@@ -173,7 +183,8 @@ class AugmentedParticleFilter(ParticleFilter):
         """ParticleFilter.update, injecting the share the Augmented MCL rule gives.
 
         w_avg comes from the predicted particles before this scan reweights
-        them. ParticleFilter.update then does the weighting, caches the
+        them (with exclude_injected, only those not injected after the previous
+        scan). ParticleFilter.update then does the weighting, caches the
         posterior (pose, spread and anything it caches in future) before any
         resampling, and injects self.injection_fraction, which is set to the
         rule's share for the call. Its inject_random calls are counted and
@@ -187,7 +198,8 @@ class AugmentedParticleFilter(ParticleFilter):
             raise ValueError("max_range must be positive")
         limit = np.finfo(float).max if math.isinf(self.max_range) else self.max_range
 
-        # Leave out the random guesses injected after the previous scan.
+        # Table 8.3 averages every particle. The variant (exclude_injected) leaves out the random
+        # guesses injected after the previous scan, unless every particle is one.
         loglik, n_beams = scan_log_likelihoods(self, ranges, angles, limit)
         fresh = self._fresh if self._fresh.shape == loglik.shape else np.zeros_like(loglik, bool)
         if self.exclude_injected and fresh.any() and not fresh.all():
@@ -208,12 +220,29 @@ class AugmentedParticleFilter(ParticleFilter):
         self.injected_total += self._injected_this_update
         self.injection_steps += int(self._injected_this_update > 0)
 
+    def reset_global(self) -> None:
+        """ParticleFilter.reset_global, also starting the injection averages again.
+
+        The particles now cover the whole map, so the next scans fit far worse
+        than the localised belief that set w_slow. Kept averages would read that
+        as a fresh kidnap and inject up to max_fraction of the particles for many
+        steps. Both averages restart at the next scan's w_avg, as when the filter
+        is made; Nav2 AMCL's pf_init_model, which its global localisation calls,
+        also sets both to 0, which its update reads as unset (nav2_amcl pf.c).
+        """
+        super().reset_global()
+        self.rule.w_slow = self.rule.w_fast = None
+        self.last_w_avg = None
+        self.last_injection_probability = 0.0
+        self._fresh = np.zeros(len(self.weights), dtype=bool)
+
     def inject_random(self, fraction) -> int:
         """ParticleFilter.inject_random, also counting and marking the new particles.
 
         The same steps and random draws: resample, then replace
         ceil(fraction * N) particles with random free-space poses. The new
-        particles are remembered so the next scan can leave them out of w_avg.
+        particles are remembered, so that with exclude_injected the next scan
+        can leave them out of w_avg.
         """
         if not 0 <= fraction <= 1:
             raise ValueError("fraction must be between 0 and 1")
