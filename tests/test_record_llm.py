@@ -499,6 +499,24 @@ def test_latency_of_each_recording_run_comes_from_the_run_log(tmp_path, cache):
     assert second["mean_by_frontiers_s"] == {"2": pytest.approx(0.6), "3": pytest.approx(0.8)}
 
 
+def assert_same_numbers(now, committed, where=""):
+    """now == committed, except that floats need only agree to a relative 1e-9: a least-squares fit
+    differs in its last digits between platforms (numpy's linear algebra), and the committed files
+    were written on Windows."""
+    if isinstance(committed, dict):
+        assert isinstance(now, dict) and set(now) == set(committed), where
+        for key in committed:
+            assert_same_numbers(now[key], committed[key], f"{where}.{key}")
+    elif isinstance(committed, list):
+        assert isinstance(now, list) and len(now) == len(committed), where
+        for index, (a, b) in enumerate(zip(now, committed)):
+            assert_same_numbers(a, b, f"{where}[{index}]")
+    elif isinstance(committed, float) and not isinstance(now, bool):
+        assert now == pytest.approx(committed, rel=1e-9, abs=1e-12, nan_ok=True), where
+    else:
+        assert now == committed, where
+
+
 def test_the_committed_recording_summary_is_reproduced_with_only_new_keys():
     # experiments/results/real_llm_small/_analysis holds the summary and sim settings the measured-LLM
     # runs used; analysing the committed cache must give every one of their numbers unchanged
@@ -510,8 +528,9 @@ def test_the_committed_recording_summary_is_reproduced_with_only_new_keys():
     assert set(committed) <= set(now)
     assert set(now) - set(committed) <= {"position_bias", "latency_by_run"}
     for key in set(committed) - {"cache"}:  # the path was written on Windows
-        assert now[key] == committed[key], key
-    assert summary["sim_overrides"] == json.loads((results / "sim_overrides.json").read_text(encoding="utf-8"))
+        assert_same_numbers(now[key], committed[key], key)
+    sim = json.loads((results / "sim_overrides.json").read_text(encoding="utf-8"))
+    assert_same_numbers(summary["sim_overrides"], sim, "sim_overrides")
 
 
 def test_the_cache_readme_states_the_numbers_analyse_gives():
