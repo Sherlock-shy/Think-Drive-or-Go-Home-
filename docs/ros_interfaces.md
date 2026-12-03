@@ -19,6 +19,7 @@ Launch arguments (`policy:=`, `checkpoint:=`, `llm_backend:=`, `use_custom_plann
 | `llm_node` | Abdulrahman | `core.llm.*Ranker` | — | action `/tdgh/rank_frontiers`, `/tdgh/energy_events` |
 | `policy_node` | Ho Siu | `core.policies.*` (DQN, baselines) | — | service `/tdgh/decide` |
 | `mission_node` | Suleiman | `core.shield`, `core.reward.Outcome` | all of the above | `/tdgh/decision`, `/tdgh/episode_outcome`, Nav2 goals |
+| `episode_logger_node` | Abdulrahman | — | `/tdgh/decision`, `/tdgh/energy_events`, `/tdgh/battery`, `/tdgh/object_found`, `/tdgh/episode_outcome` | one CSV row per episode (`csv_path`) |
 
 ## Topics, services, actions
 
@@ -39,9 +40,9 @@ Launch arguments (`policy:=`, `checkpoint:=`, `llm_backend:=`, `use_custom_plann
 | `/tdgh/energy_events` | `tdgh_interfaces/EnergyEvent` | llm → battery | `source="llm"` triggers `Battery.drain_llm_call()` |
 | `/tdgh/rank_frontiers` | action `tdgh_interfaces/RankFrontiers` | llm ← mission | An action, so ASK_DRIVE keeps driving and can cancel. `ranking` = indices into `goal.frontiers`, best first |
 | `/tdgh/decide` | srv `tdgh_interfaces/Decide` | policy ← mission | `observation` is in `core.types.OBS_FIELDS` order. `action` is a `core.types.Action` **value** (not an index into `ACTION_SETS`) |
-| `/tdgh/decision` | `tdgh_interfaces/Decision` | mission → rosbag | One per decision point: observation, requested and executed action, shield flag, Q-values |
+| `/tdgh/decision` | `tdgh_interfaces/Decision` | mission → episode logger, rosbag | One per decision point: observation, requested and executed action, shield flag, Q-values |
 | `/tdgh/object_found` | `std_msgs/Bool` | object → mission | Every map update. `true` once the target has been seen: the robot goes home and the episode is a SUCCESS when it arrives |
-| `/tdgh/episode_outcome` | `std_msgs/String` | mission → logging | A `core.reward.Outcome` value |
+| `/tdgh/episode_outcome` | `std_msgs/String` | mission → episode logger | A `core.reward.Outcome` value |
 | `navigate_to_pose`, `follow_path` | Nav2 actions | mission → Nav2 | `follow_path` is used with `use_custom_planner:=true`, so the robot drives Kun's A* path |
 
 Frames: `map` (SLAM, origin = spawn pose = **dock**), `odom`, `base_footprint`.
@@ -69,6 +70,22 @@ An object counts as seen by sim2d's rule, applied to the robot's own SLAM map: m
 - If an object's point shows up as an obstacle on the map, `object_node` warns once: such an object can never be seen, so move its point in `tdgh.yaml`.
 
 To check it in Gazebo: `ros2 topic echo /tdgh/seen_objects` as the robot explores, add `/tdgh/object_markers` in RViz, and watch `/tdgh/object_found` turn `true` when the robot sees the target.
+
+
+## Logging Gazebo episodes (`episode_logger_node`)
+
+`tdgh_nodes.launch.py` starts `episode_logger_node`, which adds one row per episode to `gazebo_episodes.csv` in the folder `ros2 launch` runs from (parameter `csv_path`). Name each run, and the rows say what ran:
+
+```
+ros2 launch tdgh_ros tdgh_nodes.launch.py policy:=dqn checkpoint:=<network> llm_backend:=live run_label:=dqn_live_1
+```
+
+A row holds the outcome, whether it was a success, the decisions, LLM queries (`ask_wait`, `ask_drive`), shield interventions, the mission time and the time to find the target (sim time, from the first decision), the energy used and left, and the LLM answers with their measured energy and latency. `run_label`, `llm_backend`, `target_object` and the policy label it. The measures are the 2D simulator's, so the Gazebo table compares with it:
+
+- A shield intervention ends the episode as `shield` (`core/reward.py`), so `success` counts only missions the policy completed itself, never one the shield rescued.
+- `energy_used_wh` is `battery_node`'s account, which charges `llm_call_wh` per LLM answer. `llm_energy_wh` is what `llm_node` measured for those answers (0 with the stub backend).
+
+Several launches append to one file, with one header, so a set of runs is one table.
 
 
 ## Particle filter reset and pose uncertainty

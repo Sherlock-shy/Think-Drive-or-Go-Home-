@@ -83,11 +83,16 @@ PRIMITIVES = {"string": "", "bool": False, "float32": 0.0, "float64": 0.0}
 
 
 def interface_msg(name, known):
-    """A stand-in for tdgh_interfaces/msg/<name>, with the fields of its .msg file."""
-    fields = {}
+    """A stand-in for tdgh_interfaces/msg/<name>, with the fields and constants of its .msg file."""
+    fields, constants = {}, {}
     for line in (IFACE / "msg" / f"{name}.msg").read_text(encoding="utf-8").splitlines():
         line = line.split("#", 1)[0].strip()
-        if not line or "=" in line:  # blank, comment or constant
+        if not line:  # blank or comment
+            continue
+        if "=" in line:  # a constant: string SOURCE_LLM="llm", uint8 ASK_WAIT=1
+            kind, rest = line.split(None, 1)
+            constant, value = (part.strip() for part in rest.split("=", 1))
+            constants[constant] = value.strip('"') if kind == "string" else int(value)
             continue
         kind, field = line.split()[:2]
         if kind.endswith("[]"):
@@ -98,7 +103,10 @@ def interface_msg(name, known):
             fields[field] = 0
         else:
             fields[field] = known[kind.split("/")[-1]]
-    return msg(name, **fields)
+    stand_in = msg(name, **fields)
+    for constant, value in constants.items():
+        setattr(stand_in, constant, value)
+    return stand_in
 
 
 class Recorder:
