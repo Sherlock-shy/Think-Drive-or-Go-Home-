@@ -6,6 +6,7 @@ as in tests/test_llm_recorded.py, and the fake clock makes every latency exact.
 import csv
 import json
 import math
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -446,6 +447,89 @@ def test_repaired_replies_are_left_out_of_the_position_bias(tmp_path):
     assert (nothing["answers"], nothing["picks_first"]) == (1, 0)
 
 
+def test_position_bias_by_list_position(cache):
+    bias = analyse(cache)["position_bias"]
+    assert set(bias) == {"2", "3"} and (bias["2"]["chance"], bias["3"]["chance"]) == (0.5, pytest.approx(1 / 3))
+    # no cue near any frontier: NOTHING_A and NOTHING_B, both answered with the nearest frontier
+    no_cue = bias["2"]["no_cue"]
+    assert no_cue["answers"] == 2
+    assert [(c["position"], c["count"], c["rate"]) for c in no_cue["first_choice"]] == [(0, 2, 1.0), (1, 0, 0.0)]
+    assert [c["ci"] for c in no_cue["first_choice"]] == [list(wilson(2, 2)), list(wilson(0, 2))]
+    assert bias["3"]["no_cue"]["answers"] == 0
+    assert all(math.isnan(c["rate"]) for c in bias["3"]["no_cue"]["first_choice"])
+    # one clear cue: CLEAR (followed) and CLEAR_MISSED (not), both with the cue at position 0;
+    # SHARED has no clear cue and REPAIRED is not a valid reply
+    cue = bias["3"]["one_clear_cue"]
+    assert cue["answers"] == 2
+    assert [(c["position"], c["answers"], c["follows"]) for c in cue["by_position"]] == [(0, 2, 1), (1, 0, 0),
+                                                                                         (2, 0, 0)]
+    assert (cue["by_position"][0]["rate"], cue["by_position"][0]["ci"]) == (0.5, list(wilson(1, 2)))
+    assert bias["2"]["one_clear_cue"]["answers"] == 0
+
+
+def test_position_bias_counts_one_clear_cue_wherever_it_stands(tmp_path):
+    far = ([Frontier((1, 1), 4, ["bed"]), Frontier((2, 2), 4, []), Frontier((3, 3), 4, ["fridge"])], "mug")
+    rows = [(far, [2, 0, 1], 0.5, "ok"),
+            ((far[0], "kettle"), [0, 1, 2], 0.5, "bad_reply"),  # a repaired reply is no choice
+            (TIED, [0, 1, 2], 0.5, "ok"),  # two clear cues
+            (SHARED, [1, 0, 2], 0.5, "ok")]  # no clear cue
+    cue = analyse(write_cache(tmp_path / "a.jsonl", rows))["position_bias"]["3"]["one_clear_cue"]
+    assert cue["answers"] == 1
+    assert [(c["answers"], c["follows"]) for c in cue["by_position"]] == [(0, 0), (0, 0), (1, 1)]
+
+
+def test_latency_of_each_recording_run_comes_from_the_run_log(tmp_path, cache):
+    assert analyse(cache)["latency_by_run"] is None  # no run log
+    rows = [((CLEAR[0], target), [0, 1, 2], 0.4 if i < 3 else 0.8, "ok") for i, target in enumerate(TARGETS)]
+    rows.append((NOTHING_A, [0, 1], 0.6, "ok"))
+    records = [answer(*row) for row in rows]
+    for i, r in enumerate(records):
+        r["recorded_at"] = f"2026-11-29T0{1 if i < 3 else 2}:{10 + i:02d}:00+00:00"
+    path = tmp_path / "two_runs.jsonl"
+    path.write_text("".join(json.dumps(r) + "\n" for r in records))
+    (tmp_path / "two_runs.runs.jsonl").write_text(
+        json.dumps({"started_at": "2026-11-29T01:00:00+00:00", "finished_at": "2026-11-29T01:59:59+00:00",
+                    "live_stats": {}}) + "\n"
+        + json.dumps({"started_at": "2026-11-29T02:00:00+00:00", "finished_at": "2026-11-29T02:59:59+00:00",
+                      "live_stats": {}}) + "\n")
+    first, second = analyse(path)["latency_by_run"]
+    assert (first["answers"], first["mean_s"], first["mean_by_frontiers_s"]) == (3, pytest.approx(0.4),
+                                                                                 {"3": pytest.approx(0.4)})
+    assert (second["answers"], second["mean_s"]) == (6, pytest.approx((0.8 * 5 + 0.6) / 6))
+    assert second["mean_by_frontiers_s"] == {"2": pytest.approx(0.6), "3": pytest.approx(0.8)}
+
+
+def test_the_committed_recording_summary_is_reproduced_with_only_new_keys():
+    # experiments/results/real_llm_small/_analysis holds the summary and sim settings the measured-LLM
+    # runs used; analysing the committed cache must give every one of their numbers unchanged
+    root = Path(rl.__file__).resolve().parents[1]
+    results = root / "experiments" / "results" / "real_llm_small" / "_analysis"
+    committed = json.loads((results / "recording_summary.json").read_text(encoding="utf-8"))
+    summary = analyse(root / "data" / "llm_cache" / "llama3.2-3b.jsonl")
+    now = json.loads(json.dumps(rl._json_safe({k: v for k, v in summary.items() if k != "rows"})))
+    assert set(committed) <= set(now)
+    assert set(now) - set(committed) <= {"position_bias", "latency_by_run"}
+    for key in set(committed) - {"cache"}:  # the path was written on Windows
+        assert now[key] == committed[key], key
+    assert summary["sim_overrides"] == json.loads((results / "sim_overrides.json").read_text(encoding="utf-8"))
+
+
+def test_the_cache_readme_states_the_numbers_analyse_gives():
+    root = Path(rl.__file__).resolve().parents[1]
+    readme = (root / "data" / "llm_cache" / "README.md").read_text(encoding="utf-8")
+    summary = analyse(root / "data" / "llm_cache" / "llama3.2-3b.jsonl")
+    bias = summary["position_bias"]["3"]
+    for p, label in enumerate(("0 (nearest)", "1", "2 (farthest)")):
+        f, c = bias["no_cue"]["first_choice"][p], bias["one_clear_cue"]["by_position"][p]
+        assert (f"| {label} | {f['count']}/{bias['no_cue']['answers']} = {f['rate']:.3f} "
+                f"[{f['ci'][0]:.3f}, {f['ci'][1]:.3f}] | {c['follows']}/{c['answers']} = {c['rate']:.3f} "
+                f"[{c['ci'][0]:.3f}, {c['ci'][1]:.3f}] |") in readme
+    trial, main_run = summary["latency_by_run"]
+    for run, words in ((trial, "averaged"), (main_run, "settings,")):
+        assert (f"{words} {run['mean_s']:.3f} s ({run['mean_by_frontiers_s']['3']:.3f} s with 3 frontiers)"
+                in " ".join(readme.split()))
+
+
 @pytest.mark.parametrize("scene", [CLEAR, TIED, SHARED], ids=["clear", "tied", "shared"])
 def test_the_simulated_rate_is_what_the_simulated_ranker_does(tmp_path, scene):
     frontiers, target = scene
@@ -567,8 +651,12 @@ def test_report_files(cache, tmp_path):
     assert summary["answers"] == 6 and "rows" not in summary
     text = (out / "summary.md").read_text()
     for heading in ("Latency by number of frontiers", "Energy per answer", "Follows the evidence",
-                    "Suggested sim2d settings"):
+                    "Position bias", "Suggested sim2d settings"):
         assert heading in text
+    assert "nearest first, so the last position is the farthest frontier shown" in text
+    assert "| 2 | 0 (nearest) | 2/2 = 1.000 [0.342, 1.000] | 0/0 = - [-, -] | 0.500 |" in text
+    assert "| 3 | 0 (nearest) | 0/0 = - [-, -] | 1/2 = 0.500 [0.095, 0.905] | 0.333 |" in text
+    assert "| 3 | 2 (farthest) |" in text
     with open(out / "answers.csv", newline="") as f:
         rows = list(csv.DictReader(f))
     assert len(rows) == 6 and rows[0]["follows"] == "1" and rows[3]["follows"] == ""

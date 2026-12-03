@@ -36,9 +36,13 @@ analyse    Reads the cache (no Ollama needed) and writes to --out:
                95 % bootstrap CI, median, p95), slowdown over the run, energy
                per answer at 7 / 15 / 25 W, failed queries (from the run log)
                and repaired replies, how often a valid answer follows the
-               evidence compared with the simulated LLM, position bias, other
-               models on the questions both answered, and the share of new
-               episodes' questions the cache answers, per battery size;
+               evidence compared with the simulated LLM, position bias (per
+               number of frontiers: where the first choice falls in the list
+               when no frontier has a cue, and how often a single clear cue
+               is followed at each list position), the mean latency of each
+               recording run (from the run log), other models on the
+               questions both answered, and the share of new episodes'
+               questions the cache answers, per battery size;
            answers.csv  one row per answer;
            sim_overrides.json  the measured values as Sim2DConfig overrides
                (Sim2DConfig.from_dict, or the "sim" field of a training config).
@@ -417,6 +421,7 @@ def _describe(answers: list[dict]) -> dict:
     latencies = [a["latency_s"] for a in answers]
     groups = {"clear": [], "shared": []}  # (follows, simulated rate, chance, tie share) per answer
     nothing = []  # (picks the first frontier, chance)
+    positions: dict[int, dict] = {}  # n -> first choices with no cue, (cue position, followed) with one clear cue
     rows, unparsed = [], 0
     for index, a in enumerate(answers):
         n, top = a["n_frontiers"], a["ranking"][0]
@@ -444,6 +449,12 @@ def _describe(answers: list[dict]) -> dict:
                         (follows, acc + (1.0 - acc) * tie_share, len(tied) / n, tie_share))
             elif valid:
                 nothing.append((top == 0, 1.0 / n))
+            if valid:
+                bias = positions.setdefault(n, {"no_cue": [], "one_clear_cue": []})
+                if best <= 0:
+                    bias["no_cue"].append(top)
+                elif best >= 1.0 and len(tied) == 1:
+                    bias["one_clear_cue"].append((tied[0], top == tied[0]))
         rows.append(row)
 
     outcomes = {"ok": 0, "bad_reply": 0}
@@ -473,7 +484,61 @@ def _describe(answers: list[dict]) -> dict:
             "no_evidence": {"answers": len(nothing), "picks_first": first, "rate": first_rate,
                             "ci": first_ci,
                             "chance": float(np.mean([c for _, c in nothing])) if nothing else math.nan},
-            "unparsed": unparsed, "rows": rows}
+            "unparsed": unparsed, "rows": rows, "position_bias": _position_bias(positions)}
+
+
+def _position_bias(positions: dict) -> dict:
+    """Where the model's first choice falls in the list, per number of frontiers shown.
+
+    The list is the planner's order, nearest first, so the last position is the
+    farthest frontier shown. no_cue: valid answers to questions where no
+    frontier has an object related to the target (the no_evidence group), with
+    the share of first choices at each position. one_clear_cue: valid answers
+    where exactly one frontier has the best score and it is a clear cue (the
+    clear group without ties), with how often that frontier is chosen first,
+    by its position. Rates have 95 % Wilson intervals; chance is 1 / n.
+    """
+    out = {}
+    for n in sorted(positions):
+        firsts, cues = positions[n]["no_cue"], positions[n]["one_clear_cue"]
+        first_choice = []
+        for position in range(n):
+            count = sum(top == position for top in firsts)
+            rate, ci = _rate(count, len(firsts))
+            first_choice.append({"position": position, "count": count, "rate": rate, "ci": ci})
+        by_position = []
+        for position in range(n):
+            followed = [f for p, f in cues if p == position]
+            rate, ci = _rate(sum(followed), len(followed))
+            by_position.append({"position": position, "answers": len(followed), "follows": sum(followed),
+                                "rate": rate, "ci": ci})
+        out[str(n)] = {"chance": 1.0 / n,
+                       "no_cue": {"answers": len(firsts), "first_choice": first_choice},
+                       "one_clear_cue": {"answers": len(cues), "by_position": by_position}}
+    return out
+
+
+def _latency_by_run(cache_path, answers: list[dict]) -> list[dict] | None:
+    """Mean latency of the answers each run in <cache>.runs.jsonl recorded, or None without a run log.
+
+    A run's answers are those recorded between its started_at and finished_at
+    (UTC timestamps in the same format, so they compare as text).
+    """
+    log = _runs_log(cache_path)
+    if not log.is_file():
+        return None
+    runs = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines() if line.strip()]
+    out = []
+    for run in runs:
+        start, end = str(run.get("started_at", "")), str(run.get("finished_at", ""))
+        mine = [a for a in answers if start <= a["recorded_at"] <= end]
+        by_n: dict[str, float] = {}
+        for n in sorted({a["n_frontiers"] for a in mine}):
+            by_n[str(n)] = float(np.mean([a["latency_s"] for a in mine if a["n_frontiers"] == n]))
+        out.append({"started_at": start, "finished_at": end, "answers": len(mine),
+                    "mean_s": float(np.mean([a["latency_s"] for a in mine])) if mine else math.nan,
+                    "mean_by_frontiers_s": by_n})
+    return out
 
 
 def _drift(answers: list[dict]) -> dict:
@@ -552,6 +617,7 @@ def analyse(cache_path, *, compare=(), coverage: dict | None = None) -> dict:
     summary["fit"] = {"base_s": base, "per_frontier_s": per_frontier, "jitter": jitter, "jitter_capped": capped}
     summary["drift"] = _drift(answers)
     summary["failures"] = _failures(cache_path)
+    summary["latency_by_run"] = _latency_by_run(cache_path, answers)
     summary["comparison"] = []
     for path in compare:
         other = _load_answers(path)
@@ -633,8 +699,15 @@ def markdown(summary: dict) -> str:
     lines += ["", f"Fit: latency = {_f(fit['base_s'])} + {_f(fit['per_frontier_s'])} x frontiers s, "
                   f"jitter {_f(fit['jitter'])}{capped}. Over the run ({drift['answers']} answers with "
                   f"{drift['n_frontiers']} frontiers): first quarter {_f(drift['first_quarter_mean_s'])} s, "
-                  f"last quarter {_f(drift['last_quarter_mean_s'])} s (x{_f(drift['ratio'], 2)}).",
-              "", "## Energy per answer", "", "Inference power x mean latency, in mWh.", "",
+                  f"last quarter {_f(drift['last_quarter_mean_s'])} s (x{_f(drift['ratio'], 2)})."]
+    runs = s.get("latency_by_run")
+    if runs:
+        lines += ["", "Mean latency of each recording run (run log): " + "; ".join(
+            f"run {i} (started {r['started_at']}, {r['answers']} answers) {_f(r['mean_s'])} s"
+            + (" [" + ", ".join(f"{n} frontiers {_f(m)} s" for n, m in r["mean_by_frontiers_s"].items()) + "]"
+               if r["mean_by_frontiers_s"] else "")
+            for i, r in enumerate(runs, start=1)) + "."]
+    lines += ["", "## Energy per answer", "", "Inference power x mean latency, in mWh.", "",
               "| Frontiers | " + " | ".join(f"{k} W" for k in s["energy_wh"]) + " |",
               "|---|" + "---|" * len(s["energy_wh"])]
     for key in s["latency"]:
@@ -664,6 +737,24 @@ def markdown(summary: dict) -> str:
                   f"{nothing['picks_first']} of {nothing['answers']} ({_f(nothing['rate'])} "
                   f"{_ci(nothing['ci'])}; chance {_f(nothing['chance'])}). Prompts that could not be "
                   f"read back: {s['unparsed']}."]
+    bias = s.get("position_bias") or {}
+    if bias:
+        lines += ["", "## Position bias", "",
+                  "Valid replies only. The frontiers are listed in the planner's order, nearest first, so the "
+                  "last position is the farthest frontier shown. No cue: no frontier has an object related to "
+                  "the target; the share of first choices at each position. One clear cue: exactly one "
+                  "frontier has an object only the target's room type has; how often that frontier is chosen "
+                  "first when it stands at this position. Chance is 1 / frontiers for both.", "",
+                  "| Frontiers | Position | No cue: chosen first [95 % CI] | "
+                  "One clear cue here: followed [95 % CI] | Chance |", "|---|---|---|---|---|"]
+        for key, b in bias.items():
+            n = int(key)
+            for p in range(n):
+                f, c = b["no_cue"]["first_choice"][p], b["one_clear_cue"]["by_position"][p]
+                where = " (nearest)" if p == 0 else " (farthest)" if p == n - 1 else ""
+                lines.append(f"| {n} | {p}{where} | {f['count']}/{b['no_cue']['answers']} = {_f(f['rate'])} "
+                             f"{_ci(f['ci'])} | {c['follows']}/{c['answers']} = {_f(c['rate'])} "
+                             f"{_ci(c['ci'])} | {_f(b['chance'])} |")
     if s["comparison"]:
         lines += ["", "## Other models on the same questions", "",
                   f"Each row compares a model with {s['model']} on the questions both answered.", "",
