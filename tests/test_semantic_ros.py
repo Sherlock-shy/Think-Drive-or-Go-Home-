@@ -20,8 +20,8 @@ from unittest.mock import Mock
 import numpy as np
 import pytest
 
-from core.features import (ROOM_CUES, ROOM_TARGETS, TARGET_ROOM, frontier_scores, relatedness,
-                           score_ambiguity, target_room_type)
+from core.features import (ROOM_CUES, ROOM_TARGETS, TARGET_ROOM, expected_latency_s, frontier_scores,
+                           relatedness, score_ambiguity, target_room_type)
 from core.grid import FREE, OCCUPIED, UNKNOWN
 from core.reward import Outcome
 from core.semantic_map import SemanticMap, parse_objects, world_to_map
@@ -464,6 +464,57 @@ def test_mission_ambiguity_uses_only_the_frontiers_the_llm_would_be_shown(ros):
     assert blacklisted.llm_top_k == Sim2DConfig().llm_max_frontiers == 3
 
 
+MEASURED_LLM = Sim2DConfig(llm_latency_base_s=0.49, llm_latency_per_frontier_s=0.095)  # cfg_real_llm.json
+CAPPED = Sim2DConfig(llm_latency_max_s=8.5)  # 3 frontiers would take 9 s
+
+
+@pytest.mark.parametrize("n_frontiers", [1, 2, 3, 5])
+@pytest.mark.parametrize("cfg", [Sim2DConfig(), MEASURED_LLM, CAPPED],
+                         ids=["final_recipe", "measured_llm", "capped"])
+def test_mission_observation_expects_the_llm_latency_sim2d_expects(ros, cfg, n_frontiers):
+    # sim2d: expected_latency_s over the frontiers the LLM is shown (the 3 nearest), 0 below two
+    ros.params.update(llm_latency_base_s=cfg.llm_latency_base_s,
+                      llm_latency_per_frontier_s=cfg.llm_latency_per_frontier_s,
+                      max_llm_latency_s=cfg.llm_latency_max_s)
+    spots = [(1.0, 0.0), (0.0, 2.0), (-3.0, 0.0), (0.0, -4.0), (5.0, 0.0)][:n_frontiers]
+    node = mission_node(ros, frontiers=[(x, y, []) for x, y in spots])
+    shown = min(n_frontiers, cfg.llm_max_frontiers)
+    in_sim2d = expected_latency_s(shown, cfg.llm_latency_base_s, cfg.llm_latency_per_frontier_s,
+                                  cfg.llm_latency_max_s) / cfg.llm_latency_max_s
+    assert node.build_observation().expected_llm_latency == pytest.approx(in_sim2d)
+    assert (in_sim2d == 0.0) == (n_frontiers < 2)
+
+
+def test_mission_expected_llm_latency_counts_only_the_frontiers_the_llm_would_be_shown(ros):
+    node = mission_node(ros, frontiers=[(1.0, 0.0, []), (0.0, 2.0, [])], blacklist=[(1.0, 0.0)])
+    assert node.build_observation().expected_llm_latency == 0.0  # one frontier left to show: no query
+
+
+def test_mission_expected_llm_latency_does_not_follow_the_answers(ros):
+    # sim2d expects the same latency for the same frontiers, whatever earlier answers took
+    node, m, shown = asking_mission(ros)
+    expected = node.build_observation().expected_llm_latency
+    node.phase = m.ASKING
+    node.ask_llm(drive_meanwhile=False)
+    node.on_llm_answer(answer([2, 0, 1], latency_s=25.0), shown, False, node.step)
+    assert node.build_observation().expected_llm_latency == expected
+
+
+def test_mission_node_and_tdgh_yaml_expect_the_llm_latency_of_sim2ds_defaults(ros):
+    # the final-recipe networks were trained with sim2d's defaults; tdgh.yaml says what a
+    # measured-LLM network needs instead
+    cfg = Sim2DConfig()
+    defaults = (cfg.llm_latency_base_s, cfg.llm_latency_per_frontier_s, cfg.llm_latency_max_s)
+    node = mission_node(ros)
+    assert (node.llm_latency_base_s, node.llm_latency_per_frontier_s, node.max_llm_latency_s) == defaults
+    section = re.search(r"^mission_node:\n(.*?)(?=^[\w/]|\Z)", read("config", "tdgh.yaml"),
+                        flags=re.M | re.S).group(1)
+    names = ("llm_latency_base_s", "llm_latency_per_frontier_s", "max_llm_latency_s")
+    in_yaml = tuple(float(re.search(rf"^\s+{name}:\s*(\S+)", section, flags=re.M).group(1))
+                    for name in names)
+    assert in_yaml == defaults
+
+
 def test_mission_goes_home_when_the_target_is_found_while_the_policy_decides(ros):
     node = mission_node(ros, frontiers=[(1.0, 0.0, []), (0.0, 2.0, [])])
     node.get_clock = lambda: NS(now=lambda: NS(to_msg=lambda: None, nanoseconds=0))
@@ -619,15 +670,14 @@ def test_a_lost_llm_answer_does_not_leave_the_robot_waiting(ros, drive_meanwhile
     assert node.current_target != (-3.0, 0.0)
 
 
-def test_an_ask_with_one_frontier_leaves_the_llm_latency_and_query_time_alone(ros):
+def test_an_ask_with_one_frontier_leaves_the_query_time_alone(ros):
     # with fewer than two frontiers no query is sent (llm_node answers at once with 0 s), so sim2d
-    # neither restarts the time since the last query nor learns a latency from it
+    # does not restart the time since the last query
     node, m, shown = asking_mission(ros, spots=[(1.0, 0.0)])
-    latencies = list(node.llm_latencies)
     node.phase = m.ASKING
     node.ask_llm(drive_meanwhile=False)
     node.on_llm_answer(answer([0], latency_s=0.0), shown, False, node.step)
-    assert node.last_query_t is None and node.llm_latencies == latencies
+    assert node.last_query_t is None
     assert node.current_target == (1.0, 0.0)
 
 

@@ -17,8 +17,10 @@ At each decision point (start, goal reached, goal failed/timed out):
 Once /tdgh/object_found is true the robot returns to the dock on its own
 (matching core.types.Observation: the controller only decides during search).
 An ask with fewer than two frontiers sends no query (llm_node answers at once),
-so as in sim2d it neither restarts the time since the last query nor adds a
-latency to the expected one. An answer that has not come after twice
+so as in sim2d it does not restart the time since the last query. The expected
+LLM latency the policy sees is sim2d's: llm_latency_base_s +
+llm_latency_per_frontier_s x the frontiers the LLM would be shown, at most
+max_llm_latency_s, and 0 below two. An answer that has not come after twice
 max_llm_latency_s (llm_node restarted mid-question, say) is given up on and
 treated as unusable, so the robot never waits for ever.
 
@@ -42,7 +44,7 @@ from sensor_msgs.msg import LaserScan
 from std_msgs.msg import Bool, String
 from tf2_ros import Buffer, TransformListener
 
-from core.features import frontier_scores, score_ambiguity, target_room_type
+from core.features import expected_latency_s, frontier_scores, score_ambiguity, target_room_type
 from core.grid import UNKNOWN
 from core.reward import Outcome
 from core.shield import SafetyShield
@@ -67,6 +69,9 @@ class MissionNode(Node):
         self.dock_tolerance_m = dp("dock_tolerance_m", 0.4).value
         self.max_frontiers = dp("max_frontiers", 20).value
         self.max_llm_latency_s = dp("max_llm_latency_s", 30.0).value
+        # expected LLM latency = base + per frontier shown (sim2d's defaults; tdgh.yaml says which to use)
+        self.llm_latency_base_s = dp("llm_latency_base_s", 6.0).value
+        self.llm_latency_per_frontier_s = dp("llm_latency_per_frontier_s", 1.0).value
         self.max_query_gap_s = dp("max_query_gap_s", 300.0).value
         self.map_area_m2 = dp("map_area_m2", 0.0).value  # building area; 0 = current map extent
         self.llm_top_k = dp("llm_top_k", 3).value  # frontiers shown to the LLM
@@ -91,7 +96,6 @@ class MissionNode(Node):
         self.step = 0
         self.outcome_on_arrival: Outcome | None = None
         self.last_query_t: float | None = None
-        self.llm_latencies: list[float] = [dp("expected_llm_latency_s", 2.0).value]
         self.blacklist: list[tuple[float, float]] = []
         self.current_target: tuple[float, float] | None = None
         self.nav_token = 0
@@ -225,7 +229,9 @@ class MissionNode(Node):
             frontier_count=min(1.0, len(cand) / self.max_frontiers),
             top_frontier_angle_spread=spread,
             llm_score_ambiguity=ambiguity,
-            expected_llm_latency=min(1.0, float(np.mean(self.llm_latencies)) / self.max_llm_latency_s),
+            expected_llm_latency=expected_latency_s(len(shown), self.llm_latency_base_s,
+                                                    self.llm_latency_per_frontier_s,
+                                                    self.max_llm_latency_s) / self.max_llm_latency_s,
             time_since_last_query=since,
         )
 
@@ -316,8 +322,6 @@ class MissionNode(Node):
 
     def on_llm_answer(self, result, frontiers, drive_meanwhile, asked_at_step):
         ok = result is not None and result.success
-        if ok and len(frontiers) >= 2:  # fewer sent no query, so there is no latency to learn from
-            self.llm_latencies.append(result.latency_s)  # late answers still measure latency
         if drive_meanwhile and self.drive_ask_step == asked_at_step:
             self.drive_ask_step = None
         if asked_at_step == self.given_up_step:

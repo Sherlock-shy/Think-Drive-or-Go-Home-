@@ -56,7 +56,7 @@ Frames: `map` (SLAM, origin = spawn pose = **dock**), `odom`, `base_footprint`.
 
 ## Open items (need a team decision)
 
-1. **Observation scaling** (`max_frontiers`, `max_llm_latency_s`, `max_query_gap_s`, `map_area_m2`) lives in `tdgh.yaml` and must match the values the agent was trained with.
+1. **Observation scaling** (`max_frontiers`, `max_llm_latency_s`, `max_query_gap_s`, `map_area_m2`) and the **expected LLM latency** (`llm_latency_base_s`, `llm_latency_per_frontier_s`) live in `tdgh.yaml` and must match the values the agent was trained with. `mission_node` computes `expected_llm_latency` as sim2d does: `llm_latency_base_s + llm_latency_per_frontier_s x` the frontiers the LLM would be shown (the `llm_top_k` nearest that are not blacklisted), at most `max_llm_latency_s`, divided by `max_llm_latency_s`, and 0 with fewer than two. The final-recipe networks use sim2d's defaults (6.0 s and 1.0 s, as in `tdgh.yaml`); the measured-LLM networks use the values in `experiments/results/real_llm_small/_analysis/cfg_real_llm.json`. For a run with a measured-LLM network, set those two values in `tdgh.yaml` for that run and do not commit them (launch arguments cannot override a node's section, and a test keeps the committed values at sim2d's defaults).
 
 ## Objects and the target (`object_node`)
 
