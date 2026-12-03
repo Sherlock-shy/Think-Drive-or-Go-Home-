@@ -15,8 +15,9 @@ csv_path when mission_node publishes the episode's outcome:
 
 The episode starts at its first decision, so its time and energy leave out
 Gazebo, SLAM and Nav2 starting up. Times are sim time, as mission_node's.
-energy_used_wh is the battery_node's own account (its llm_call_wh per LLM
-answer, not llm_energy_wh). A shield intervention ends the episode as
+energy_used_wh is the battery_node's own account (each LLM answer costs the
+energy it reports, or llm_call_wh when it reports 0, as the stub's answers
+do). A shield intervention ends the episode as
 "shield" (core/reward.py), so success counts only the missions the policy
 completed itself, never one the shield rescued.
 
