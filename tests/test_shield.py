@@ -1,6 +1,6 @@
 """Tests for the safety shield (core/shield.py), the spec for issue #9.
 
-Rules (CLAUDE.md, "Safety shield"):
+Rules:
 - Collision guard first: an obstacle closer than min_obstacle_dist_m means stop
   (safe_action None), whatever the action.
 - Battery reserve: if remaining_wh <= energy_to_dock_wh + battery_margin_wh, any

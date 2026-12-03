@@ -20,6 +20,7 @@ The commands below re-make them. Read "Retraining on a fresh clone" first.
 | `sweep_small/` | Small-battery development: sweeps 1 and 2, policy surgery, batches 1 and 2, then the pre-registered final small-battery test on 3,000 fresh maps | small-battery results, and why the first DQN fell short |
 | `final_recipe/` | The frozen recipe on every battery size, the battery-blind ablation, 3 actions vs 4, waiting or driving while asking, and figures 1-7 | all battery sizes, ablation, 3 actions, waiting or driving |
 | `real_llm_small/` | The small battery retrained with the simulated LLM set to the measured llama3.2:3b numbers, and figure 8 | the measured LLM numbers |
+| `kidnap_return/` | The kidnapped robot on its way home: plain MCL, fixed injection, Augmented MCL (Table 8.3 and our variant) and an informed reset, over 500 paired runs; its own README says how it was made | the kidnapped robot |
 
 Each folder has one run folder per training run (`<name>_seed<k>/`, out of git except the networks listed below) and an `_analysis/` folder with the scripts and their outputs.
 
@@ -182,7 +183,7 @@ python $FR/plots.py                                                             
   - PR #31's `baseline-train-initial` and `baseline-train-tuning` zips, from `docs/baseline_evaluation/data/` at `8d55277`, extracted into `<dir>/data/initial/` and `<dir>/data/tuning/`.
 - The per-episode files (`out/*.jsonl`) are not in git, so the tuned rule's numbers can be recomputed only by running `run_jobs.py` again.
 
-The HandTunedRule rows in every table use the rule's old defaults: margin 0.05 and threshold 0.5. Once PR #31 merges, re-scoring gives the tuned rule instead.
+The HandTunedRule rows in every table use the rule's old defaults: margin 0.05 and threshold 0.5. PR #31 (merged 2 Dec) changed the defaults in `core/policies/baselines.py` to margin 0.15 and threshold 0.75, so re-scoring now gives the tuned rule. To re-make the rows as they are, set `HandTunedRule.battery_margin = 0.05` and `HandTunedRule.ambiguity_threshold = 0.5` before scoring.
 
 ### `real_llm_small/`: the measured LLM numbers
 
@@ -239,12 +240,12 @@ So every final table can be re-scored without training again. The development ta
 | large | `experiments/results/final_recipe/large_full_seed0/checkpoints/episode_014500.pt` | 1.000 |
 
 These networks know only sim2d's battery and inputs, and Gazebo differs from both:
-- **Battery:** `ros2_ws/src/tdgh_ros/config/tdgh.yaml` uses placeholder battery numbers that match none of the three sizes: 20 Wh capacity, 0.5 Wh/m, 5 W idle, 0.3 Wh per LLM call, and a 1.0 Wh shield margin. The sim uses:
+- **Battery:** `ros2_ws/src/tdgh_ros/config/tdgh.yaml` uses placeholder battery numbers that match none of the three sizes: 20 Wh capacity, 0.5 Wh/m, 5 W idle and a 1.0 Wh shield margin. An LLM answer costs the energy `llm_node` reports for it (live: measured latency x 15 W), or `llm_call_wh` (0.0032 Wh) with the stub. The sim uses:
   - a capacity of 1.1, 1.55 or 2.4 Wh;
   - 0.01 Wh/m driving and 4 W idle;
   - 0.05 Wh per call with the placeholder LLM;
   - a 0.15 Wh shield margin.
-- **Clue score:** `mission_node` gives the network a fixed clue score of 0.5 (marked TODO), which the sim never produces.
+- **Clue score:** `mission_node` computes it as sim2d does (`core.features.score_ambiguity` of the frontiers shown to the LLM, from the objects seen near each one).
 
 ## Not in git
 
