@@ -42,9 +42,9 @@ def cache_record(objects, ranking, latency_s=0.8, target="mug", raw_reply=None, 
 class Server:
     """Stands in for Ollama: /api/version, /api/tags and /api/generate, on a stand-in clock."""
 
-    def __init__(self, replies=None, digest=DIGEST, up=True, time_out=(), generate_s=0.5):
+    def __init__(self, replies=None, digest=DIGEST, up=True, time_out=(), generate_s=0.5, models=(MODEL,)):
         self.replies, self.digest, self.up, self.time_out = replies or {}, digest, up, set(time_out)
-        self.generate_s, self.t, self.prompts = generate_s, 0.0, []
+        self.generate_s, self.t, self.prompts, self.models = generate_s, 0.0, [], models
 
     def clock(self):
         return self.t
@@ -56,7 +56,7 @@ class Server:
         if path == "/api/version":
             data = {"version": "0.40.16"}
         elif path == "/api/tags":
-            data = {"models": [{"name": MODEL, "model": MODEL, "digest": self.digest}]}
+            data = {"models": [{"name": m, "model": m, "digest": self.digest} for m in self.models]}
         else:
             prompt = json.loads(request.data)["prompt"]
             self.prompts.append(prompt)
@@ -239,8 +239,9 @@ def test_main_stops_cleanly_on_a_damaged_cache(tmp_path, capsys):
 @pytest.mark.parametrize("server, message", [
     (Server(digest="f" * 64), "another build"),
     (Server(up=False), "ollama serve"),
+    (Server(models=("llama3.2:1b",)), f"ollama pull {MODEL}"),
     (Server(time_out=[build_prompt(*WARM_UP)]), "warm-up"),
-], ids=["other model build", "Ollama not running", "warm-up fails"])
+], ids=["other model build", "Ollama not running", "model not pulled", "warm-up fails"])
 def test_main_stops_before_asking_when_the_server_cannot_give_comparable_answers(tmp_path, capsys, server,
                                                                                  message):
     cache = write_cache(tmp_path / "cache.jsonl", [A, B])
@@ -249,6 +250,22 @@ def test_main_stops_before_asking_when_the_server_cannot_give_comparable_answers
     assert message in capsys.readouterr().err
     assert not out.exists()
     assert A["prompt"] not in server.prompts
+
+
+@pytest.mark.parametrize("setting, value, message", [
+    ("seed", 7, "seed 7, the live ranker 0.0 and 0"),
+    ("temperature", 0.5, "temperature 0.5 and seed 0, the live ranker 0.0 and 0"),
+], ids=["another seed", "another temperature"])
+def test_main_stops_before_asking_when_the_recording_used_another_seed_or_temperature(tmp_path, capsys, setting,
+                                                                                     value, message):
+    # the live ranker always asks with temperature 0 and seed 0, so it cannot repeat these answers
+    cache = write_cache(tmp_path / "cache.jsonl", [dict(A, **{setting: value}), dict(B, **{setting: value})])
+    server = Server(LIVE)
+    out = tmp_path / "out"
+    assert la.main(["--cache", cache, "--out", str(out)], make_ranker=server.ranker) == 2
+    assert message in capsys.readouterr().err
+    assert not out.exists()
+    assert server.prompts == []  # not even the warm-up
 
 
 def test_main_refuses_a_sample_of_nothing(tmp_path):
