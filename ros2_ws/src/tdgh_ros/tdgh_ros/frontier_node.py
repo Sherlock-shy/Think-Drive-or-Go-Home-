@@ -24,9 +24,30 @@ class FrontierNode(Node):
     def __init__(self):
         super().__init__("frontier_node")
         self.min_size = self.declare_parameter("min_size", 8).value  # cells: skips tiny noise frontiers
+        self.connectivity = self.declare_parameter(
+            "connectivity", 4
+        ).value
+        if self.connectivity not in (4, 8):
+            raise ValueError("connectivity must be 4 or 8")
+        self.max_span_m = self.declare_parameter(
+            "max_span_m", 0.0
+        ).value
+        if not 0.0 <= self.max_span_m < float("inf"):
+            raise ValueError(
+                "max_span_m must be finite and non-negative"
+            )
         self.detect = common.CoreOrFallback(
             self.get_logger(), "detect_frontiers",
-            lambda grid: detect_frontiers(grid, self.min_size),
+            lambda grid: detect_frontiers(
+                grid, self.min_size,
+                connectivity=self.connectivity,
+                max_span_cells=(
+                    max(1, int(round(
+                        self.max_span_m / grid.resolution
+                    )))
+                    if self.max_span_m > 0.0 else None
+                )
+            ),
             lambda grid: fallbacks.detect_frontiers(grid.data, self.min_size))
         self.seen: list[MapObject] = []  # map frame, from object_node
         self.latest = None  # (header, grid, frontiers) of the last map, to relabel
