@@ -25,7 +25,11 @@ The ranker call runs in a worker thread, so a cancel returns at once; a slow liv
 call finishes in the background and is dropped. A cancel while an answer is held
 still leaves the answer's energy charged, since the computer has done the work.
 The hold runs in the action's execute callback, so the node spins with several
-threads: the /clock subscription and cancel requests need one of their own.
+threads: the /clock subscription and cancel requests need one of their own. Each
+question in progress holds a thread until its answer is out, so the node takes at
+most EXECUTOR_THREADS - 1 questions at a time and refuses more; with every thread
+held, the clock would stop and no answer would be released. mission_node normally
+has one question out, and treats a refused one like an unusable answer.
 """
 import math
 import os
@@ -47,6 +51,7 @@ from tdgh_ros import common, fallbacks
 
 HOLD_POLL_S = 0.05  # wall-clock seconds between checks of the node's clock while an answer is held
 EXECUTOR_THREADS = 4  # at least 2: one holds an answer while another receives /clock
+MAX_QUESTIONS = EXECUTOR_THREADS - 1  # questions in progress at once; one thread stays free for /clock
 
 
 class StubRanker:
@@ -87,9 +92,11 @@ class LLMNode(Node):
         self.get_logger().info(f"LLM backend: {backend}")
 
         self.energy_pub = self.create_publisher(EnergyEvent, common.ENERGY_EVENTS, 10)
+        self.questions = 0  # accepted and not answered yet
+        self.questions_lock = threading.Lock()
         self.server = ActionServer(
             self, RankFrontiers, common.RANK_FRONTIERS, self.execute,
-            goal_callback=lambda _: GoalResponse.ACCEPT,
+            goal_callback=self.on_goal,
             cancel_callback=lambda _: CancelResponse.ACCEPT,
             callback_group=ReentrantCallbackGroup())
 
@@ -102,7 +109,23 @@ class LLMNode(Node):
                 self.ranker = self.stub
             return self.stub.rank(frontiers, target, key)
 
+    def on_goal(self, _request):
+        """Takes a question only while a thread is left for /clock (module docstring)."""
+        with self.questions_lock:
+            if self.questions >= MAX_QUESTIONS:
+                self.get_logger().warning(f"{self.questions} questions in progress already, refusing another")
+                return GoalResponse.REJECT
+            self.questions += 1
+            return GoalResponse.ACCEPT
+
     def execute(self, goal_handle):
+        try:
+            return self.answer(goal_handle)
+        finally:  # however the question ends, its thread is free again
+            with self.questions_lock:
+                self.questions -= 1
+
+    def answer(self, goal_handle):
         g = goal_handle.request
         frontiers = [Frontier((f.row, f.col), f.size, list(f.nearby_objects)) for f in g.frontiers]
         box = {}

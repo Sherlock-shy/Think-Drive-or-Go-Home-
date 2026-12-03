@@ -134,8 +134,8 @@ def llm(ros, monkeypatch):
                                              energy_wh=0.0))
     fakes = {
         "rclpy.action": stand_ins.module("rclpy.action", ActionClient=stand_ins.anything,
-                                         ActionServer=stand_ins.anything, CancelResponse=NS(ACCEPT=2),
-                                         GoalResponse=NS(ACCEPT=1)),
+                                         ActionServer=stand_ins.anything, CancelResponse=NS(REJECT=1, ACCEPT=2),
+                                         GoalResponse=NS(REJECT=1, ACCEPT=2)),
         "rclpy.callback_groups": stand_ins.module("rclpy.callback_groups",
                                                   ReentrantCallbackGroup=stand_ins.anything),
         "rclpy.executors": stand_ins.module("rclpy.executors", MultiThreadedExecutor=Executor),
@@ -359,3 +359,43 @@ def test_the_node_spins_with_threads_to_spare_for_the_clock_while_an_answer_is_h
     llm.load("llm_node").main()
     [executor] = Executor.made
     assert executor.kwargs.get("num_threads", 0) >= 2
+
+
+def test_the_action_server_lets_the_node_decide_whether_to_take_a_question(llm, monkeypatch):
+    servers = []
+    monkeypatch.setattr(sys.modules["rclpy.action"], "ActionServer", lambda *a, **kw: servers.append(kw))
+    node = llm.load("llm_node").LLMNode()
+    [server] = servers
+    assert server["goal_callback"] == node.on_goal
+
+
+def test_a_question_is_refused_while_every_spare_thread_holds_an_answer(llm):
+    # every question in progress holds one of the executor's threads until its answer is out; with all of
+    # them held, /clock had no thread left, the node's clock stopped and no answer was ever released
+    # (four questions at once on ROS 2 Jazzy). mission_node normally has one question out, and treats a
+    # refused one like an unusable answer.
+    node_module = llm.load("llm_node")
+    node = llm_node(llm, SimClock())
+    spare = node_module.EXECUTOR_THREADS - 1
+    assert spare >= 1
+    assert [node.on_goal(None) for _ in range(spare)] == [node_module.GoalResponse.ACCEPT] * spare
+    assert node.on_goal(None) == node_module.GoalResponse.REJECT
+
+
+@pytest.mark.parametrize("answer, cancel_at_s, state", [
+    (LLMAnswer([2, 0, 1], 0.8, 0.0034), None, "succeeded"),
+    (LLMAnswer([2, 0, 1], 0.8, 0.0034), 0.5, "canceled"),
+    (None, None, "aborted"),  # the ranker gave nothing back
+], ids=["answered", "canceled", "aborted"])
+def test_a_question_frees_its_thread_however_it_ends(llm, answer, cancel_at_s, state):
+    node_module = llm.load("llm_node")
+    clock = SimClock()
+    node = llm_node(llm, clock)
+    node.ranker = Ranker(answer, clock)
+    handle = goal(llm, clock, cancel_at_s=cancel_at_s)
+    for _ in range(node_module.EXECUTOR_THREADS - 1):
+        assert node.on_goal(handle.request) == node_module.GoalResponse.ACCEPT
+    node.execute(handle)
+    assert handle.state == state
+    assert node.on_goal(handle.request) == node_module.GoalResponse.ACCEPT  # its thread is free again
+    assert node.on_goal(handle.request) == node_module.GoalResponse.REJECT
