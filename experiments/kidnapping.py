@@ -18,13 +18,22 @@ Methods, all on the team's ParticleFilter with the same seeds and scans:
   fixed      ParticleFilter, 5 % random particles after every update
   augmented  AugmentedParticleFilter (core/augmented_mcl.py)
 
+The runs of one seed are not independent: every scenario of a seed uses the
+same filter seed, starting particles and noise draws, so the three kidnap
+poses of a noise level are the same run until the kidnap. The seed is
+therefore the unit of the statistics. In a scenario (one run per seed) that
+changes nothing; it matters for the rows that pool every scenario ("all").
+
 Writes to --out (default experiments/results/kidnapping/):
   trials.csv   one row per method, pose, noise level and seed
-  summary.csv  per method and scenario: recovery rate with a 95 % Wilson
-               interval, median observations to recover with a 95 % bootstrap
-               interval, mean injected particles before and after the kidnap
-  summary.md   the same as tables, plus a paired exact McNemar test of
-               augmented vs fixed recovery on identical runs
+  summary.csv  per method and scenario, and pooled over the scenarios ("all"):
+               recovery rate with a 95 % Wilson interval (the number of seeds
+               as n), median observations to recover with a 95 % bootstrap
+               interval that resamples whole seeds, mean injected particles
+               before and after the kidnap
+  summary.md   the same as tables, plus a paired exact sign test over seeds
+               of augmented vs fixed recovery on identical runs (with one run
+               per seed, the exact McNemar test)
   config.json  the settings, so the run can be repeated exactly
   recovery.png fraction recovered within k observations (with --plots;
                needs matplotlib)
@@ -35,6 +44,7 @@ import argparse
 import csv
 import json
 import math
+import multiprocessing
 import subprocess
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, dataclass
@@ -170,6 +180,19 @@ def bootstrap_median(values, resamples: int = 5000, seed: int = 0) -> tuple[floa
     return (float(np.percentile(medians, 2.5)), float(np.percentile(medians, 97.5)))
 
 
+def cluster_bootstrap_median(groups, resamples: int = 5000, seed: int = 0) -> tuple[float, float]:
+    """95 % percentile bootstrap interval for the median of every value in groups (one group per
+    independent unit: a seed here, a building in kidnap_return.py), resampling whole groups, so the
+    values of a unit are drawn together."""
+    groups = [np.asarray(g, dtype=float) for g in groups if len(g)]
+    if not groups:
+        return (math.nan, math.nan)
+    rng = np.random.default_rng(seed)
+    picks = rng.integers(len(groups), size=(resamples, len(groups)))
+    medians = [np.median(np.concatenate([groups[i] for i in pick])) for pick in picks]
+    return (float(np.percentile(medians, 2.5)), float(np.percentile(medians, 97.5)))
+
+
 def mcnemar_exact(only_a: int, only_b: int) -> float:
     """Two-sided exact McNemar p-value from the two discordant counts."""
     n = only_a + only_b
@@ -180,6 +203,12 @@ def mcnemar_exact(only_a: int, only_b: int) -> float:
 
 
 def summarise(rows: list[dict]) -> list[dict]:
+    """Per method and scenario, and pooled over the scenarios ("all"), with the seed as the unit.
+
+    The rate keeps its share of runs, but its Wilson interval takes the number
+    of seeds as n, and the median's bootstrap resamples whole seeds. In a
+    scenario, with one run per seed, both are the usual ones.
+    """
     groups: dict[tuple, list[dict]] = {}
     for row in rows:
         for key in ((row["method"], row["pose"], row["noise"]), (row["method"], "all", "all")):
@@ -188,8 +217,12 @@ def summarise(rows: list[dict]) -> list[dict]:
     for (method, pose, noise), group in groups.items():
         recovered = [r for r in group if r["recovered"]]
         times = [r["observations_to_recover"] for r in recovered]
-        low, high = wilson(len(recovered), len(group))
-        mlow, mhigh = bootstrap_median(times)
+        seeds = len({r["seed"] for r in group})
+        low, high = wilson(len(recovered) * seeds / len(group), seeds)
+        by_seed: dict = {}
+        for r in recovered:
+            by_seed.setdefault(r["seed"], []).append(r["observations_to_recover"])
+        mlow, mhigh = cluster_bootstrap_median([by_seed[s] for s in sorted(by_seed)])
         out.append({
             "method": method, "pose": pose, "noise": noise, "runs": len(group),
             "recovered": len(recovered),
@@ -209,14 +242,23 @@ def summarise(rows: list[dict]) -> list[dict]:
 
 
 def paired_test(rows: list[dict], a: str = "augmented", b: str = "fixed") -> dict:
+    """Recovery of a vs b on identical runs, with the seed as the unit.
+
+    Each seed gives its mean difference (a recovered minus b recovered) over its
+    paired runs; an exact sign test then compares the seeds favouring each (with
+    one run per seed, the exact McNemar test).
+    """
     by_run = {}
     for row in rows:
         by_run.setdefault((row["pose"], row["noise"], row["seed"]), {})[row["method"]] = row
-    pairs = [(r[a]["recovered"], r[b]["recovered"]) for r in by_run.values() if a in r and b in r]
-    only_a = sum(1 for x, y in pairs if x and not y)
-    only_b = sum(1 for x, y in pairs if y and not x)
-    return {"pairs": len(pairs), f"only_{a}": only_a, f"only_{b}": only_b,
-            "p_value": mcnemar_exact(only_a, only_b)}
+    per_seed: dict = {}
+    for (_, _, seed), r in by_run.items():
+        if a in r and b in r:
+            per_seed.setdefault(seed, []).append(int(bool(r[a]["recovered"])) - int(bool(r[b]["recovered"])))
+    means = [float(np.mean(d)) for d in per_seed.values()]
+    better_a, better_b = sum(m > 0 for m in means), sum(m < 0 for m in means)
+    return {"pairs": sum(len(d) for d in per_seed.values()), "seeds": len(per_seed),
+            f"{a}_better": better_a, f"{b}_better": better_b, "p_value": mcnemar_exact(better_a, better_b)}
 
 
 def write_markdown(path: Path, summary: list[dict], test: dict, config: dict) -> None:
@@ -224,6 +266,9 @@ def write_markdown(path: Path, summary: list[dict], test: dict, config: dict) ->
              f"{config['particles']} particles, {len(config['seeds'])} seeds per scenario, "
              f"{config['steps']} observations, kidnap after observation {KIDNAP_STEP}. "
              f"Git commit {config['git_commit']}.", "",
+             "The scenarios of a seed share its filter, starting particles and noise draws until the kidnap, "
+             "so the seed is the unit: a rate's 95 % interval is Wilson's with the number of seeds as n, and a "
+             "median's is a bootstrap that resamples whole seeds (in one scenario, the usual ones).", "",
              "| Method | Pose | Noise (m) | Recovered | Rate [95 % CI] "
              "| Median obs. [95 % CI] | Injected before / after kidnap |",
              "|---|---|---|---|---|---|---|"]
@@ -235,9 +280,10 @@ def write_markdown(path: Path, summary: list[dict], test: dict, config: dict) ->
             f"| {s['recovery_rate']:.2f} [{s['rate_ci_low']:.2f}, {s['rate_ci_high']:.2f}] "
             f"| {median} | {s['mean_injected_before_kidnap']:.0f} / "
             f"{s['mean_injected_after_kidnap']:.0f} |")
-    lines += ["", f"Paired exact McNemar test, augmented vs fixed on the same {test['pairs']} "
-              f"runs: only augmented recovered {test['only_augmented']}, only fixed recovered "
-              f"{test['only_fixed']}, p = {test['p_value']:.3g}.", ""]
+    lines += ["", f"Paired exact sign test over seeds, augmented vs fixed on the same {test['pairs']} "
+              f"runs ({test['seeds']} seeds; each seed counts once, with its mean difference over its "
+              f"runs): seeds favouring augmented {test['augmented_better']}, favouring fixed "
+              f"{test['fixed_better']}, p = {test['p_value']:.3g}.", ""]
     path.write_text("\n".join(lines))
 
 
@@ -287,7 +333,8 @@ def main(argv=None) -> int:
     trials = [Trial(m, p, n, s, args.particles, args.steps)
               for m in METHODS for p in POSES for n in NOISES for s in args.seeds]
     if args.workers > 1:
-        with ProcessPoolExecutor(args.workers) as pool:
+        # spawn, not fork: forking a process that already runs threads (numpy's, torch's) can deadlock
+        with ProcessPoolExecutor(args.workers, mp_context=multiprocessing.get_context("spawn")) as pool:
             rows = list(pool.map(run_trial, trials, chunksize=4))
     else:
         rows = [run_trial(t) for t in trials]
@@ -314,7 +361,7 @@ def main(argv=None) -> int:
                   f"({s['rate_ci_low']:.2f}-{s['rate_ci_high']:.2f}), "
                   f"median {s['median_observations'] or '-'} observations, "
                   f"{s['mean_injected_after_kidnap']:.0f} particles injected after the kidnap")
-    print(f"augmented vs fixed, paired McNemar p = {test['p_value']:.3g}; results in {args.out}")
+    print(f"augmented vs fixed, paired sign test over seeds p = {test['p_value']:.3g}; results in {args.out}")
     return 0
 
 

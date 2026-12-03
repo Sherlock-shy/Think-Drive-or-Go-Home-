@@ -408,6 +408,15 @@ def test_relocalised_after_counts_scans_from_the_kidnap(errors, docked, expected
     assert relocalised_after(before + errors, len(before), docked) == expected
 
 
+@pytest.mark.parametrize("errors, lost", [
+    ([], False),                                            # no scan at all
+    ([(0.1, 5.0), (1.0, 90.0), (0.2, 5.0)], False),         # 1 m is not more than LOST_M
+    ([(0.1, 5.0), (1.01, 5.0), (0.2, 5.0)], True),          # once above 1 m is enough, even if it comes back
+])
+def test_lost_track_is_a_position_error_above_lost_m_at_any_scan(errors, lost):
+    assert kr.LOST_M == 1.0 and kr.lost_track(errors) is lost
+
+
 # ------------------------------------------------------------------ the team's filters in the loop
 
 def test_make_filter_uses_the_team_filters_around_the_start_pose():
@@ -417,7 +426,11 @@ def test_make_filter_uses_the_team_filters_around_the_start_pose():
     assert isinstance(filters["none"], ParticleFilter) and filters["none"].random_injection is False
     assert isinstance(filters["fixed"], ParticleFilter) and filters["fixed"].random_injection is True
     assert isinstance(filters["augmented"], AugmentedParticleFilter)
+    assert isinstance(filters[kr.EXCL], AugmentedParticleFilter)
     assert isinstance(filters[kr.RESET], AugmentedParticleFilter)  # augmented MCL, told of the kidnap
+    # augmented and reset are Table 8.3; augmented_excl is the variant that leaves fresh particles out of w_avg
+    assert filters["augmented"].exclude_injected is False and filters[kr.RESET].exclude_injected is False
+    assert filters[kr.EXCL].exclude_injected is True
     for pf in filters.values():
         assert pf.max_range == kr.MAX_RANGE
         assert np.abs(pf.particles[:, :2] - pose[:2]).max() < 0.5
@@ -535,11 +548,11 @@ def test_run_building_pairs_every_method_on_the_same_kidnap():
             assert r["relocalised"] is True and r["jump_m"] >= kr.MIN_JUMP_M - 0.5
         stopped = r["outcome"] in ("docked", "false_dock")
         assert (r["spread_at_stop_m"] != "") == stopped and (not stopped or r["spread_at_stop_m"] >= 0)
-    # augmented MCL finds its way home here (in 8 of repeats 0-9); plain MCL never does. Fixed injection
-    # docks in 4 of them and the reset in 2, so their outcome is not checked
+    # augmented MCL finds its way home here (in 8 of repeats 0-9, as does augmented_excl); plain MCL never
+    # does. Fixed injection docks in 4 of them and the reset in 2, so their outcome is not checked
     assert by[("augmented", "kidnapped")]["docked"] and not by[("none", "kidnapped")]["docked"]
     # every pair of runs is the same until the kidnap: same particles, noise and steering
-    for method in ("none", "fixed", "augmented"):
+    for method in ("none", "fixed", "augmented", kr.EXCL):
         k = by[(method, "kidnapped")]["_kidnap_scan"]
         assert k > 0 and by[(method, "kidnapped")]["_errors"][:k] == by[(method, "control")]["_errors"][:k]
     k = by[(kr.RESET, "kidnapped")]["_kidnap_scan"]
@@ -552,6 +565,42 @@ def test_run_building_pairs_every_method_on_the_same_kidnap():
     assert by[("augmented", "control")]["injected_before"] == 0
     assert by[("augmented", "kidnapped")]["injected_before"] == 0
     assert by[("augmented", "kidnapped")]["injected_after"] > 0
+
+
+def test_the_variant_runs_on_the_same_kidnap_particles_and_noise_as_augmented():
+    home = HomeRun(world=ASYM, known=ASYM.copy(), start=(8, 14), dock=(1, 1), energy_wh=1.0)
+    rows = run_building(kr.Task(home=home, index=0, seed=0, particles=300, max_steps=300, repeat=1))
+    by = {(r["method"], r["condition"]): r for r in rows}
+    assert (kr.EXCL, "kidnapped") in by and (kr.EXCL, "control") in by
+    aug, excl = by[("augmented", "kidnapped")], by[(kr.EXCL, "kidnapped")]
+    assert [aug[k] for k in ("kidnap_after_m", "kidnap_x", "kidnap_y", "oracle_wh", "survivable")] == [
+        excl[k] for k in ("kidnap_after_m", "kidnap_x", "kidnap_y", "oracle_wh", "survivable")]
+    # the two filters differ only once particles have been injected, and here none are before the kidnap
+    k = aug["_kidnap_scan"]
+    assert aug["injected_before"] == excl["injected_before"] == 0
+    assert excl["_kidnap_scan"] == k and excl["_errors"][:k] == aug["_errors"][:k]
+    assert excl["_errors"][k:] != aug["_errors"][k:] and excl["injected_after"] != aug["injected_after"]
+    assert by[(kr.EXCL, "control")]["_errors"] == by[("augmented", "control")]["_errors"]
+
+
+def test_a_run_without_a_kidnap_that_loses_track_is_counted(monkeypatch):
+    # a localiser that always places the robot 1.5 m north of where it is: lost, though never kidnapped
+    class OffBy(Resettable):
+        def estimate(self):
+            x, y, theta = self.pose
+            return x, y + 1.5, theta
+
+    monkeypatch.setattr(kr, "make_filter", lambda method, grid, pose, n, seed: OffBy(pose))
+    monkeypatch.setattr(kr, "choose_kidnap", lambda home, rng: Kidnap(after_m=1.0, pose=(3.75, 0.75, math.pi)))
+    rows = run_building(kr.Task(home=corridor_home(), index=0, seed=0, particles=50, max_steps=30))
+    for r in rows:
+        if r["condition"] == "control":
+            assert r["lost"] is True and r["max_error_m"] == pytest.approx(1.5, abs=0.2)
+        else:
+            assert r["lost"] == ""  # only runs without a kidnap count
+    monkeypatch.setattr(kr, "make_filter", lambda method, grid, pose, n, seed: Resettable(pose))
+    rows = run_building(kr.Task(home=corridor_home(), index=0, seed=0, particles=50, max_steps=30))
+    assert all(r["lost"] is False for r in rows if r["condition"] == "control")
 
 
 def test_each_repeat_of_a_building_gets_its_own_kidnap_particles_and_noise():
@@ -678,6 +727,9 @@ def test_intervals_treat_buildings_not_repeats_as_independent(monkeypatch):
     assert (aug["relocalised_ci_low"], aug["relocalised_ci_high"]) == pytest.approx(kr.wilson(8, 10))
     assert (aug["docked_survivable_ci_low"], aug["docked_survivable_ci_high"]) == pytest.approx(kr.wilson(8, 9))
     assert summary[("augmented", "control")]["docked_ci_low"] == pytest.approx(kr.wilson(10, 10)[0])
+    fixed = summary[("fixed", "control")]
+    assert fixed["lost_without_kidnap"] == 6 and (fixed["lost_ci_low"], fixed["lost_ci_high"]) == pytest.approx(
+        kr.wilson(2, 10))
     # medians resample whole buildings, 3 runs each: scans to relocalise, then extra energy, for fixed
     # (6 buildings where it docked) and augmented (8)
     assert calls == [[3] * 6, [3] * 6, [3] * 8, [3] * 8]
@@ -742,8 +794,19 @@ def synthetic_rows():
                     "extra_wh": "" if condition == "control" or not docked else extra,
                     "extra_s": "" if condition == "control" or not docked else 20.0 * (b + 1),
                     "mean_error_m": 0.03 + 0.01 * b, "injected_before": 0, "injected_after": 5 * b,
+                    "lost": "" if condition == "kidnapped" else method == "fixed" and b < 2,
                 })
     return rows
+
+
+def test_summarise_counts_the_runs_lost_without_a_kidnap():
+    summary = {(s["method"], s["condition"]): s for s in summarise(synthetic_rows())}
+    fixed = summary[("fixed", "control")]
+    assert fixed["lost_without_kidnap"] == 2 and fixed["lost_rate"] == pytest.approx(0.2)
+    assert (fixed["lost_ci_low"], fixed["lost_ci_high"]) == pytest.approx(kr.wilson(2, 10))
+    assert summary[("augmented", "control")]["lost_without_kidnap"] == 0
+    assert summary[("augmented", "control")]["lost_ci_low"] == 0.0
+    assert summary[("augmented", "kidnapped")]["lost_without_kidnap"] == ""  # kidnapped runs: not counted
 
 
 def test_summarise_counts_outcomes_with_intervals():
@@ -793,13 +856,19 @@ def test_paired_tests_compare_methods_on_the_same_buildings():
     assert extra["effect"] == pytest.approx(-0.01) and extra["p_value"] == pytest.approx(2 / 2 ** 6)
     assert extra["effect_ci_low"] - 1e-12 <= extra["effect"] <= extra["effect_ci_high"] + 1e-12
     assert tests["augmented vs none, docked"]["p_value"] == pytest.approx(2 / 2 ** 8)
-    assert tests["fixed vs none, extra_wh"]["pairs"] == 0  # plain MCL never docked when kidnapped
-    absent = tests[f"{kr.RESET} vs augmented, docked"]  # no reset runs in these rows
-    assert absent["pairs"] == 0 and absent["p_value"] == 1.0 and absent["effect"] == ""
-    # Holm over all 12: the smallest p (2/256, twice) is multiplied by 12
-    assert [t["p_holm"] for t in tests.values()] == pytest.approx(kr.holm([t["p_value"] for t in tests.values()]))
-    assert tests["augmented vs none, docked"]["p_holm"] == pytest.approx(12 * 2 / 2 ** 8)
-    assert all(t["p_holm"] >= t["p_value"] for t in tests.values())
+    assert (kr.EXCL, "augmented") in kr.COMPARISONS and ("augmented", "fixed") in kr.COMPARISONS
+    # a comparison without paired runs is no test: plain MCL never docked when kidnapped, and these rows
+    # have no reset or augmented_excl runs
+    for name in ("fixed vs none, extra_wh", f"{kr.RESET} vs augmented, docked", f"{kr.EXCL} vs augmented, docked"):
+        absent = tests[name]
+        assert absent["pairs"] == 0 and absent["effect"] == ""
+        assert absent["p_value"] == "" and absent["p_holm"] == ""
+    # Holm over the 7 tests with paired runs only: the smallest p (2/256, twice) is multiplied by 7
+    tested = [t for t in tests.values() if t["p_value"] != ""]
+    assert len(tested) == 7
+    assert [t["p_holm"] for t in tested] == pytest.approx(kr.holm([t["p_value"] for t in tested]))
+    assert tests["augmented vs none, docked"]["p_holm"] == pytest.approx(7 * 2 / 2 ** 8)
+    assert all(t["p_holm"] >= t["p_value"] for t in tested)
 
 
 SMALL = ["--buildings", "2", "--repeats", "2", "--particles", "120", "--max-steps", "80"]
@@ -828,7 +897,14 @@ def test_main_writes_every_result_file(tmp_path):
     assert "# Kidnapped on the way home" in summary and "augmented" in summary
     assert "2 repeats" in summary and "told of the kidnap" in summary and "before the kidnap" in summary
     assert platform.platform() in summary
-    assert (out / "summary.csv").exists()
+    assert kr.EXCL in summary and "Lost track" in summary and "tests with paired runs" in summary
+    with open(out / "summary.csv") as f:
+        table = list(csv.DictReader(f))
+    assert {"lost_without_kidnap", "lost_rate", "lost_ci_low", "lost_ci_high"} <= set(table[0])
+    assert {(s["method"], s["condition"]) for s in table} == {
+        (m, c) for m in kr.METHODS for c in kr.CONDITIONS if (m, c) != (kr.RESET, "control")}
+    assert {"lost", "max_error_m"} <= set(rows[0])
+    assert config["lost_m"] == kr.LOST_M
 
 
 @pytest.mark.parametrize("flag, value", [("--buildings", "0"), ("--repeats", "0"), ("--first-episode", "-1")])
@@ -875,6 +951,33 @@ def test_the_results_do_not_depend_on_the_number_of_workers(tmp_path):
     for workers in ("1", "2"):
         assert kr.main([*SMALL, "--workers", workers, "--out", str(tmp_path / workers)]) == 0
     assert (tmp_path / "1" / "trials.csv").read_text() == (tmp_path / "2" / "trials.csv").read_text()
+
+
+class RecordingPool:
+    """Stands in for ProcessPoolExecutor: records its context and runs the work in this process."""
+    contexts = []
+
+    def __init__(self, max_workers=None, mp_context=None):
+        RecordingPool.contexts.append(mp_context)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def map(self, fn, *iterables, **kwargs):
+        return map(fn, *iterables)
+
+
+def test_workers_are_spawned_not_forked(tmp_path, monkeypatch):
+    # fork() copies a process that may already run threads (numpy's, torch's) and can deadlock; spawn is
+    # also what macOS uses, so every platform runs the work the same way
+    RecordingPool.contexts.clear()
+    monkeypatch.setattr(kr, "ProcessPoolExecutor", RecordingPool)
+    assert kr.main([*SMALL, "--buildings", "1", "--repeats", "1", "--workers", "2",
+                    "--out", str(tmp_path / "results")]) == 0
+    assert len(RecordingPool.contexts) == 1 and RecordingPool.contexts[0].get_start_method() == "spawn"
 
 
 def test_plot_draws_every_figure(tmp_path):

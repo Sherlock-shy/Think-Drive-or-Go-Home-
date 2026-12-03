@@ -297,8 +297,9 @@ def test_no_injection_while_the_robot_is_localised():
 
 @pytest.mark.parametrize("kidnap_pose", [POSE_A, POSE_C])
 def test_recovers_from_a_kidnap_in_most_runs(kidnap_pose):
-    # Seeds 0-9 recover in 8/10 (pose A) and 9/10 (pose C) runs within 60
-    # observations; a few runs lock onto a wrong but similar-looking place.
+    # Seeds 0-9 recover in 10/10 (pose A) and 9/10 (pose C) runs within 60
+    # observations (8/10 and 9/10 with exclude_injected); a run that fails
+    # locks onto a wrong but similar-looking place.
     recovered = 0
     for seed in range(10):
         pf = localised_filter(seed=seed)
@@ -308,13 +309,35 @@ def test_recovers_from_a_kidnap_in_most_runs(kidnap_pose):
     assert recovered >= 7
 
 
-def test_injection_stops_soon_after_recovery():
+def test_the_default_is_table_8_3_and_leaving_out_fresh_particles_is_an_option():
+    grid = demo_grid()
+    assert AugmentedParticleFilter(grid, n_particles=50, seed=0).exclude_injected is False
+    assert AugmentedParticleFilter(grid, n_particles=50, seed=0, exclude_injected=True).exclude_injected is True
+    # by default the next w_avg is the mean over every particle, the random ones just injected too
+    pf, rng = localised_filter(), np.random.default_rng(4)
+    pf.update(simulate_scan(grid, START, rng), ANGLES)
+    pf.inject_random(0.2)
+    pf.predict((0.0, 0.0, 0.0))
+    scan = simulate_scan(grid, START, rng)
+    every_particle = average_likelihood(*scan_log_likelihoods(pf, scan, ANGLES, MAX_RANGE))
+    pf.update(scan, ANGLES)
+    assert pf.last_w_avg == pytest.approx(every_particle, rel=1e-12)
+
+
+def test_leaving_out_fresh_particles_stops_injection_sooner_after_recovery():
+    # Table 8.3 (the default) goes on injecting for a while after the robot has recovered, because the
+    # random particles it injected score badly and hold w_avg down. The variant leaves them out of the
+    # next w_avg: w_fast is back near w_slow within 20 steps, and fewer particles are injected in all.
     for seed in range(5):
-        pf = localised_filter(seed=seed)
-        accurate, injected = kidnap_trace(pf, POSE_A, steps=KIDNAP_STEP + 60, seed=seed)
-        end = recovery_step(accurate)
-        assert end is not None
-        assert sum(injected[end + 20:]) == 0  # w_fast is back near w_slow within 20 steps
+        tail, total = {}, {}
+        for exclude in (False, True):
+            pf = localised_filter(seed=seed, exclude_injected=exclude)
+            accurate, injected = kidnap_trace(pf, POSE_A, steps=KIDNAP_STEP + 80, seed=seed)
+            end = recovery_step(accurate)
+            assert end is not None
+            tail[exclude], total[exclude] = sum(injected[end + 20:]), sum(injected)
+        assert tail[True] == 0 < tail[False]
+        assert total[True] < total[False]
 
 
 def test_a_global_reset_starts_the_injection_averages_again():

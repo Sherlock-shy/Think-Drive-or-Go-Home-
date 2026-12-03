@@ -34,17 +34,22 @@ Every building is run --repeats times (5 by default), each repeat with its own
 kidnap, starting particles and noise. Within a repeat every method is run,
 kidnapped and not (control), with the same kidnap, starting particles and noise
 seeds, so the runs are paired:
-  none       ParticleFilter, random_injection=False (plain MCL)
-  fixed      ParticleFilter, 5 % random particles after every update
-  augmented  AugmentedParticleFilter (core/augmented_mcl.py)
-  reset      AugmentedParticleFilter told of the kidnap: reset_global() the
-             moment it happens (kidnapped runs only), which spreads the
-             particles over the whole map and restarts the injection averages
-             at that spread belief's poor fit, so it injects almost nothing
-             afterwards (its "injected after the kidnap"). One informed global
-             reset: a reference, not a recovery method, as a real robot is not
-             told it was moved. Not an upper bound either: particles spread
-             over the whole map can settle on a place that looks the same
+  none            ParticleFilter, random_injection=False (plain MCL)
+  fixed           ParticleFilter, 5 % random particles after every update
+  augmented       AugmentedParticleFilter (core/augmented_mcl.py): Augmented
+                  MCL as in Probabilistic Robotics, Table 8.3
+  augmented_excl  the same with exclude_injected=True, our variant: the
+                  particles injected after a scan are left out of the next
+                  scan's average likelihood
+  reset           augmented told of the kidnap: reset_global() the moment it
+                  happens (kidnapped runs only), which spreads the particles
+                  over the whole map and restarts the injection averages at
+                  that spread belief's poor fit, so it injects almost nothing
+                  afterwards (its "injected after the kidnap"). One informed
+                  global reset: a reference, not a recovery method, as a real
+                  robot is not told it was moved. Not an upper bound either:
+                  particles spread over the whole map can settle on a place
+                  that looks the same.
 A robot that always knows its pose drives the same kidnapped return. What it
 uses after the kidnap is the reference for the extra energy and time a kidnap
 costs, and the kidnap is survivable if its whole return fits the battery left.
@@ -57,13 +62,17 @@ false dock on the way) is counted apart, as ended before the kidnap: the kidnap
 outcomes, rates and paired tests use only the runs the kidnap happened to.
 Relocalised: position error <= 0.3 m and heading error <= 15 degrees for 5
 scans in a row after the kidnap, as in experiments/kidnapping.py, or for every
-scan until the robot docked.
+scan until the robot docked. Lost without a kidnap: a control run whose
+position error was above LOST_M (1 m) at some scan, whatever its outcome.
 
 Statistics. The repeats of a building are not independent, so the buildings
 are the units: a rate's 95 % interval is Wilson's with the number of buildings
 as n, a median's is a bootstrap that resamples whole buildings, and a paired
 test takes each building's mean difference over its repeats, then an exact
-sign test over the buildings (with one repeat, the exact McNemar test).
+sign test over the buildings (with one repeat, the exact McNemar test), and
+Holm's adjustment over the family of paired tests. A comparison with no paired
+runs (extra energy against plain MCL, which never docks after a kidnap) is
+listed but is not a test, so it is left out of the family.
 
 Energy, as in sim2d: driving costs drive_wh_per_m. Turning on the spot
 (|angle| / 1 rad/s) and the rest of a step stopped at a wall cost idle_w for
@@ -84,7 +93,9 @@ Writes to --out (default experiments/results/kidnap_return/):
                relocalise, median extra energy and time of the docked runs (95 %
                intervals) and how many of them needed more extra energy than
                the safety shield's margin (sim2d shield_margin_wh); the
-               particle spread when the robot stopped at what it took for the dock
+               particle spread when the robot stopped at what it took for the
+               dock; without a kidnap, the runs that lost track (lost_without_kidnap)
+               with 95 % intervals
   summary.md   the same as tables, plus the paired tests (paired_tests)
   config.json  the settings, versions, platform and paired tests, so the run can
                be repeated exactly (the sim's floating-point maths can differ a
@@ -102,6 +113,7 @@ import argparse
 import csv
 import json
 import math
+import multiprocessing
 import os
 import platform
 import subprocess
@@ -118,14 +130,15 @@ from core.particle_filter import ParticleFilter
 from core.planner import astar, path_length
 from core.types import Action
 from experiments.harness import episode_seed
-from experiments.kidnapping import (CONFIRM, HEADING_TOL_DEG, POSITION_TOL_M, bootstrap_median, git_commit,
-                                    mcnemar_exact, wilson)
+from experiments.kidnapping import (CONFIRM, HEADING_TOL_DEG, POSITION_TOL_M, bootstrap_median,
+                                    cluster_bootstrap_median, git_commit, mcnemar_exact, wilson)
 from sim2d.config import Sim2DConfig
 from sim2d.env import TDGHEnv
 
 Cell = tuple[int, int]
 
-METHODS = ("none", "fixed", "augmented", "reset")
+METHODS = ("none", "fixed", "augmented", "augmented_excl", "reset")
+EXCL = "augmented_excl"            # augmented MCL with exclude_injected=True: our variant, not Table 8.3
 RESET = "reset"                    # kidnapped runs only: its control run would be augmented's
 CONDITIONS = ("kidnapped", "control")
 OUTCOMES = ("docked", "false_dock", "battery_dead", "filter_failed", "timeout")
@@ -149,10 +162,12 @@ SPREAD_GATE_M = 0.2                # a check a robot could make before docking: 
 KIDNAP_AT = 0.5                    # share of the planned path's length driven before the kidnap
 MIN_JUMP_M = 3.0                   # the kidnap drops the robot at least this far from the halfway cell
 MAX_STEPS = 800
+LOST_M = 1.0                       # a run without a kidnap lost track if its position error ever went above this
 PARTICLES = 2000
 REPEATS = 5                        # kidnaps per building, each with its own particles and noise
 FIRST_EPISODE = 10000              # the first test-split map; the DQN results use none from here on
-COMPARISONS = (("augmented", "fixed"), ("fixed", "none"), ("augmented", "none"), (RESET, "augmented"))
+COMPARISONS = (("augmented", "fixed"), (EXCL, "augmented"), ("fixed", "none"), ("augmented", "none"),
+               (RESET, "augmented"))
 PAIRED_MEASURES = ("docked", "relocalised", "extra_wh")
 DEFAULT_OUT = Path("experiments/results/kidnap_return")
 
@@ -381,6 +396,11 @@ def relocalised_after(errors, start: int, docked: bool) -> int | None:
     return None
 
 
+def lost_track(errors) -> bool:
+    """Whether the position error was above LOST_M at any scan (errors: (position m, heading deg) per scan)."""
+    return any(e > LOST_M for e, _ in errors)
+
+
 class CountingParticleFilter(ParticleFilter):
     """The team's ParticleFilter, also counting the random particles it injects
     (AugmentedParticleFilter keeps the same count, injected_total)."""
@@ -397,8 +417,8 @@ class CountingParticleFilter(ParticleFilter):
 
 def make_filter(method: str, grid: OccupancyGrid, pose, particles: int, seed: int):
     """The method's filter on grid, with particles around pose (as experiments/kidnapping.py)."""
-    if method in ("augmented", RESET):
-        pf = AugmentedParticleFilter(grid, n_particles=particles, seed=seed)
+    if method in ("augmented", EXCL, RESET):
+        pf = AugmentedParticleFilter(grid, n_particles=particles, seed=seed, exclude_injected=method == EXCL)
     elif method in ("none", "fixed"):
         pf = CountingParticleFilter(grid, n_particles=particles, random_injection=method == "fixed", seed=seed)
     else:
@@ -540,6 +560,8 @@ def run_building(task: Task) -> list[dict]:
                 "extra_wh": run["energy_after_kidnap_wh"] - ideal["energy_after_kidnap_wh"] if extra else "",
                 "extra_s": run["seconds_after_kidnap"] - ideal["seconds_after_kidnap"] if extra else "",
                 "mean_error_m": float(np.mean(before)) if before else "",
+                "max_error_m": max(e for e, _ in errors) if errors else "",
+                "lost": "" if kidnapped else lost_track(errors),
                 "injected_before": injected_before, "injected_after": total - injected_before,
                 "_errors": [e for e, _ in errors], "_kidnap_scan": k,  # for the figures, not trials.csv
             })
@@ -558,7 +580,8 @@ SUMMARY_FIELDS = ("method", "condition", "runs", "buildings", "before_kidnap", "
                   "median_extra_wh", "extra_wh_ci_low", "extra_wh_ci_high", "median_extra_s",
                   "over_shield_margin", "docked_with_extra",
                   "median_spread_docked_m", "docked_over_gate", "median_spread_false_dock_m", "false_docks_over_gate",
-                  "median_bumps", "median_error_m", "mean_injected_before", "mean_injected_after")
+                  "median_bumps", "median_error_m", "mean_injected_before", "mean_injected_after",
+                  "lost_without_kidnap", "lost_rate", "lost_ci_low", "lost_ci_high")
 
 
 def rate_with_interval(rows: list[dict], hit) -> tuple:
@@ -654,6 +677,10 @@ def summarise(rows: list[dict]) -> list[dict]:
             # until the kidnap); the median over runs, because a run that loses track dominates a mean
             errors = [r["mean_error_m"] for r in group if r["mean_error_m"] != ""]
             s["median_error_m"] = float(np.median(errors)) if errors else ""
+            if condition == "control":
+                s["lost_without_kidnap"] = sum(r["lost"] is True for r in group)
+                s["lost_rate"], s["lost_ci_low"], s["lost_ci_high"] = rate_with_interval(
+                    group, lambda r: r["lost"] is True)
             out.append(s)
     return out
 
@@ -666,18 +693,6 @@ def bootstrap_mean(values, resamples: int = 5000, seed: int = 0) -> tuple[float,
     rng = np.random.default_rng(seed)
     means = rng.choice(values, (resamples, len(values))).mean(axis=1)
     return (float(np.percentile(means, 2.5)), float(np.percentile(means, 97.5)))
-
-
-def cluster_bootstrap_median(groups, resamples: int = 5000, seed: int = 0) -> tuple[float, float]:
-    """95 % percentile bootstrap interval for the median of every value in groups (one group per
-    building), resampling whole groups, so the repeats of a building are drawn together."""
-    groups = [np.asarray(g, dtype=float) for g in groups if len(g)]
-    if not groups:
-        return (math.nan, math.nan)
-    rng = np.random.default_rng(seed)
-    picks = rng.integers(len(groups), size=(resamples, len(groups)))
-    medians = [np.median(np.concatenate([groups[i] for i in pick])) for pick in picks]
-    return (float(np.percentile(medians, 2.5)), float(np.percentile(medians, 97.5)))
 
 
 def holm(p_values) -> list[float]:
@@ -702,8 +717,9 @@ def paired_tests(rows: list[dict]) -> dict:
     95 % bootstrap interval. first_better / second_better count the buildings
     that favour each, and p_value is an exact sign test on them (with one repeat
     per building, the exact McNemar test). pairs counts the paired runs,
-    buildings the buildings with at least one. p_holm: Holm's adjustment over
-    every test returned.
+    buildings the buildings with at least one. A comparison without paired runs
+    is returned with p_value and p_holm "" (no test). p_holm: Holm's adjustment
+    over the tests with paired runs.
     """
     runs: dict = {}
     for r in rows:
@@ -732,8 +748,11 @@ def paired_tests(rows: list[dict]) -> dict:
                                                "pairs": sum(len(d) for d in per_building.values()),
                                                "first_better": first, "second_better": second,
                                                "effect": effect, "effect_ci_low": low, "effect_ci_high": high,
-                                               "p_value": mcnemar_exact(first, second)}
-    for test, adjusted in zip(tests.values(), holm([t["p_value"] for t in tests.values()])):
+                                               "p_value": mcnemar_exact(first, second) if values else ""}
+    tested = [t for t in tests.values() if t["p_value"] != ""]
+    for test in tests.values():
+        test["p_holm"] = ""
+    for test, adjusted in zip(tested, holm([t["p_value"] for t in tested])):
         test["p_holm"] = adjusted
     return tests
 
@@ -744,6 +763,10 @@ def _f(value, digits=2):
 
 def _ci(low, high, digits=2):
     return "" if low == "" else f" [{low:.{digits}f}, {high:.{digits}f}]"
+
+
+def _p(value):
+    return "-" if value == "" else f"{value:.3g}"
 
 
 def _count(part, whole):
@@ -786,6 +809,9 @@ def write_markdown(path: Path, summary: list[dict], tests: dict, config: dict) -
              f"belief's poor fit, so it injects almost nothing afterwards (see the particles injected after the "
              f"kidnap). It is one informed global reset, a reference rather than a recovery method: a real robot "
              f"is not told it was moved.", "",
+             f"augmented is Augmented MCL as in Probabilistic Robotics, Table 8.3. {EXCL} is our variant: the "
+             f"particles injected after a scan are left out of the next scan's average likelihood "
+             f"(exclude_injected=True), which shortens the injection after a recovery.", "",
              "Intervals are 95 %. The repeats of a building are not independent, so the buildings are the units: "
              "a rate's interval is Wilson's with the number of buildings as n, and a median's is a bootstrap "
              "that resamples whole buildings.", "",
@@ -838,18 +864,24 @@ def write_markdown(path: Path, summary: list[dict], tests: dict, config: dict) -
                      f"| {_count(s['docked_over_gate'], s['docked'])} | {_f(s['median_spread_false_dock_m'], 3)} "
                      f"| {_count(s['false_docks_over_gate'], s['false_dock'])} |")
     lines += ["", "## Without a kidnap", "",
-              "Position error: each run's mean, then the median over runs.", "",
-              "| Method | Median position error, m | Particles injected per run (mean) |", "|---|---|---|"]
+              f"Position error: each run's mean, then the median over runs. Lost track: runs whose position "
+              f"error went above {config['lost_m']} m at some scan, though the robot was never moved (95 % "
+              f"interval: Wilson's with the buildings as n).", "",
+              "| Method | Median position error, m | Lost track [95 % CI] | Particles injected per run (mean) |",
+              "|---|---|---|---|"]
     for s in summary:
         if s["condition"] == "control":
-            lines.append(f"| {label(s['method'])} | {_f(s['median_error_m'], 3)} "
+            lost = _rate(s["lost_without_kidnap"], s["runs"], s["lost_rate"], s["lost_ci_low"], s["lost_ci_high"])
+            lines.append(f"| {label(s['method'])} | {_f(s['median_error_m'], 3)} | {lost} "
                          f"| {_f(s['mean_injected_before'], 0)} |")
     lines += ["", "## Paired tests (kidnapped runs, same repeats of the same buildings)", "",
               f"First minus second, on the repeats where the kidnap happened to both runs. Each building counts "
               f"once, with its mean difference over its repeats. Docked and relocalised: the difference in rates. "
               f"Extra energy: runs where both docked, the median over buildings of the difference in Wh "
               f"(negative: the first used less). Exact sign test over the buildings that favour one method; "
-              f"95 % bootstrap intervals over buildings; Holm's adjustment over the {len(tests)} tests.", "",
+              f"95 % bootstrap intervals over buildings; Holm's adjustment over the "
+              f"{sum(t['p_value'] != '' for t in tests.values())} tests with paired runs (a comparison without "
+              f"any, shown with -, is not a test).", "",
               "| Comparison | Buildings | Run pairs | Buildings favouring the first | Buildings favouring the second "
               "| Effect [95 % CI] | Exact p | Holm p |",
               "|---|---|---|---|---|---|---|---|"]
@@ -858,7 +890,7 @@ def write_markdown(path: Path, summary: list[dict], tests: dict, config: dict) -
         lines.append(f"| {label(name)} | {t['buildings']} | {t['pairs']} | {t['first_better']} "
                      f"| {t['second_better']} "
                      f"| {_f(t['effect'], digits)}{_ci(t['effect_ci_low'], t['effect_ci_high'], digits)} "
-                     f"| {t['p_value']:.3g} | {t['p_holm']:.3g} |")
+                     f"| {_p(t['p_value'])} | {_p(t['p_holm'])} |")
     path.write_text("\n".join(lines) + "\n")
 
 
@@ -988,7 +1020,9 @@ def main(argv=None) -> int:
     tasks = [Task(home, i, args.seed, args.particles, args.max_steps, args.range_noise, repeat)
              for i, home in enumerate(homes) for repeat in range(args.repeats)]
     if args.workers > 1:
-        with ProcessPoolExecutor(args.workers) as pool:
+        # spawn, not fork: forking a process that already runs threads (numpy's, torch's) can deadlock,
+        # and spawn is what macOS uses anyway, so every platform runs the work the same way
+        with ProcessPoolExecutor(args.workers, mp_context=multiprocessing.get_context("spawn")) as pool:
             rows = [row for rows in pool.map(run_building, tasks) for row in rows]
     else:
         rows = [row for task in tasks for row in run_building(task)]
@@ -1004,7 +1038,7 @@ def main(argv=None) -> int:
               "step_m": STEP_M, "turn_rate_rad_s": TURN_RATE, "odom_noise": ODOM_NOISE, "arrive_m": ARRIVE_M,
               "dock_tol_m": DOCK_TOL_M, "spread_gate_m": SPREAD_GATE_M, "kidnap_at": KIDNAP_AT,
               "min_jump_m": MIN_JUMP_M, "position_tol_m": POSITION_TOL_M, "heading_tol_deg": HEADING_TOL_DEG,
-              "confirm": CONFIRM, "drive_wh_per_m": SIM.drive_wh_per_m, "idle_w": SIM.idle_w,
+              "confirm": CONFIRM, "lost_m": LOST_M, "drive_wh_per_m": SIM.drive_wh_per_m, "idle_w": SIM.idle_w,
               "speed_mps": SIM.speed_mps, "shield_margin_wh": SIM.shield_margin_wh, "sim2d": SIM.to_dict(),
               "python": platform.python_version(), "numpy": np.__version__,
               "gymnasium": package_version("gymnasium"), "platform": platform.platform(),
@@ -1034,7 +1068,7 @@ def main(argv=None) -> int:
                   f"median extra {_f(s['median_extra_wh'], 3)} Wh, ended before the kidnap {s['before_kidnap']}")
     t = tests["augmented vs fixed, docked"]
     print(f"augmented vs fixed, docked: {t['first_better']} vs {t['second_better']} buildings, "
-          f"p = {t['p_value']:.3g} (Holm {t['p_holm']:.3g})")
+          f"p = {_p(t['p_value'])} (Holm {_p(t['p_holm'])})")
     print(f"results in {args.out}")
     return 0
 
