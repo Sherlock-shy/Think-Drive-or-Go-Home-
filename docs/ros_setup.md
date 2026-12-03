@@ -70,7 +70,7 @@ curl -s "$OLLAMA_HOST/api/version"
 ros2 launch tdgh_ros bringup.launch.py llm_backend:=live run_label:=live_1
 ```
 
-`llm_node` logs `LLM backend: live`. The first answer also loads the model, so it takes a few seconds; after that llama3.2:3b answers in about 0.8 s on an M2 MacBook Air (`data/llm_cache/README.md`). Each answer's latency and energy go out on `/tdgh/energy_events`: `battery_node` charges that energy and `episode_logger_node` records it.
+`llm_node` logs `LLM backend: live`. The first answer also loads the model, so it takes a few seconds; after that llama3.2:3b answers in about 0.8 s on an M2 MacBook Air (`data/llm_cache/README.md`). `llm_node` holds each answer until its latency has passed in sim time, so the robot waits as long as in sim2d; Gazebo runs slower than real time, so in wall-clock time an answer takes several times its latency. Each answer's latency and energy go out on `/tdgh/energy_events`: `battery_node` charges that energy and `episode_logger_node` records it.
 
 If the `curl` gets no answer, stop `ollama serve` and start it with `OLLAMA_HOST=0.0.0.0:11434 ollama serve`, which also accepts connections from the container (and from the local network, so stop it when you are done).
 
