@@ -13,6 +13,7 @@ import urllib.parse
 
 import pytest
 
+from core.llm import live as live_module
 from core.llm.live import LiveRanker
 from core.llm.prompt import PROMPT_VERSION, build_prompt
 from core.types import Frontier
@@ -135,6 +136,17 @@ def test_a_prompt_that_cannot_be_rebuilt_is_refused():
         la.compare([(7, broken)], Server().ranker(MODEL), progress=None)
 
 
+def test_a_live_prompt_that_differs_from_the_recorded_one_is_refused(monkeypatch):
+    # the live ranker words the question otherwise than the recording did (its prompt changed since):
+    # its answer would be to another question, so the comparison stops at the first such question
+    monkeypatch.setattr(live_module, "build_prompt",
+                        lambda frontiers, target: build_prompt(frontiers, target) + "Answer briefly.\n")
+    server = Server(LIVE)
+    with pytest.raises(ValueError, match="answer 7 of the cache: the live prompt differs from the recorded one"):
+        la.compare([(7, A), (8, C)], server.ranker(MODEL), progress=None)
+    assert server.prompts == [A["prompt"] + "Answer briefly.\n"]
+
+
 def test_the_summary_counts_failures_apart_and_gives_intervals():
     _, rows = compared()
     s = la.summarise(rows, resamples=200)
@@ -227,6 +239,15 @@ def test_main_checks_every_sampled_prompt_before_asking_anything(tmp_path, capsy
     assert la.main(["--cache", write_cache(tmp_path / "cache.jsonl", [A, broken]), "--out", str(tmp_path / "o")],
                    make_ranker=server.ranker) == 2
     assert "cannot be rebuilt" in capsys.readouterr().err and server.prompts == []
+
+
+def test_main_stops_cleanly_when_the_live_prompt_differs_from_the_recorded_one(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(live_module, "build_prompt",
+                        lambda frontiers, target: build_prompt(frontiers, target) + "Answer briefly.\n")
+    out = tmp_path / "out"
+    assert la.main(["--cache", write_cache(tmp_path / "cache.jsonl", [A, C]), "--out", str(out)],
+                   make_ranker=Server(LIVE).ranker) == 2
+    assert "the live prompt differs from the recorded one" in capsys.readouterr().err and not out.exists()
 
 
 def test_main_stops_cleanly_on_a_damaged_cache(tmp_path, capsys):

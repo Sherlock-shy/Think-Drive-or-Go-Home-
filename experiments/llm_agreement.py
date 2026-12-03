@@ -287,7 +287,7 @@ def main(argv=None, make_ranker=make_live) -> int:
     started = _now()
     try:
         rows = compare(sampled, live)
-    except ServerError as error:
+    except (ServerError, ValueError) as error:  # ValueError: a live prompt differs from the recorded one
         return _stop(f"{error} (nothing was written)")
     summary = summarise(rows)
     meta = {"cache": str(args.cache), "model": live.model, "model_digest": digest, "ollama_version": version,
