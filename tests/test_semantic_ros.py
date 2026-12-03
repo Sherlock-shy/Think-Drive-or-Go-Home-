@@ -23,8 +23,9 @@ import pytest
 from core.features import (ROOM_CUES, ROOM_TARGETS, TARGET_ROOM, frontier_scores, relatedness,
                            score_ambiguity, target_room_type)
 from core.grid import FREE, OCCUPIED, UNKNOWN
+from core.reward import Outcome
 from core.semantic_map import SemanticMap, parse_objects, world_to_map
-from core.types import Frontier
+from core.types import Action, Frontier
 from sim2d.config import Sim2DConfig
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -454,6 +455,122 @@ def test_mission_ambiguity_uses_only_the_frontiers_the_llm_would_be_shown(ros):
     blacklisted = mission_node(ros, frontiers=near, blacklist=[(1.0, 0.0)])
     assert blacklisted.build_observation().llm_score_ambiguity == 1.0  # the fridge at 5 m is 4th
     assert blacklisted.llm_top_k == Sim2DConfig().llm_max_frontiers == 3
+
+
+def test_mission_goes_home_when_the_target_is_found_while_the_policy_decides(ros):
+    node = mission_node(ros, frontiers=[(1.0, 0.0, []), (0.0, 2.0, [])])
+    node.get_clock = lambda: NS(now=lambda: NS(to_msg=lambda: None, nanoseconds=0))
+    node.phase = ros.load("mission_node").DECIDING  # the /tdgh/decide call is on its way
+    node.on_object_found(Bool(data=True))  # object_node: the target is seen
+    assert node.current_target == node.dock and node.outcome_on_arrival == Outcome.SUCCESS
+    late = NS(result=lambda: NS(action=int(Action.FOLLOW_PLANNER), q_values=[], policy="dqn"))
+    node.on_decided(late, None)  # the decision that comes back after it is dropped
+    assert node.current_target == node.dock
+
+
+def asking_mission(ros, spots=((1.0, 0.0), (0.0, 2.0), (-3.0, 0.0))):
+    """A mission_node at its first decision, with sim time in node.sim_s; returns it, the mission_node
+    module and the frontiers the LLM is shown."""
+    node = mission_node(ros, frontiers=[(x, y, []) for x, y in spots])
+    node.sim_s = 5.0
+    node.get_clock = lambda: NS(now=lambda: NS(to_msg=lambda: None, nanoseconds=int(node.sim_s * 1e9)))
+    node.battery.depleted = False
+    node.step = 1
+    shown = [node.frontiers.frontiers[i] for i, _ in node.candidate_frontiers()[: node.llm_top_k]]
+    return node, ros.load("mission_node"), shown
+
+
+def answer(ranking, latency_s=0.8):
+    return NS(success=True, ranking=list(ranking), latency_s=latency_s)
+
+
+def test_ask_drive_waits_for_the_answer_when_it_reaches_the_planners_frontier_first(ros):
+    # as sim2d: drive toward the planner's frontier, wait out the rest of the latency, then go
+    # where the LLM says
+    node, m, shown = asking_mission(ros)
+    node.navigate((1.0, 0.0))
+    node.ask_llm(drive_meanwhile=True)
+    node.on_goal_finished(succeeded=True, token=node.nav_token)
+    assert node.phase == m.ASKING
+    node.on_llm_answer(answer([2, 0, 1]), shown, True, node.step)
+    assert node.phase == m.DRIVING and node.current_target == (-3.0, 0.0)
+
+
+@pytest.mark.parametrize("result", [answer([0, 2, 1]), None])
+def test_ask_drive_answer_for_the_frontier_already_reached_lets_the_policy_decide_again(ros, result):
+    node, m, shown = asking_mission(ros)
+    node.navigate((1.0, 0.0))
+    node.ask_llm(drive_meanwhile=True)
+    node.on_goal_finished(succeeded=True, token=node.nav_token)
+    node.on_llm_answer(result, shown, True, node.step)  # None: llm_node failed
+    assert node.phase == m.IDLE and node.current_target is None
+
+
+def test_ask_drive_answer_while_still_driving_retargets_only_when_the_llm_disagrees(ros):
+    node, m, shown = asking_mission(ros)
+    node.navigate((1.0, 0.0))
+    node.ask_llm(drive_meanwhile=True)
+    node.on_llm_answer(answer([0, 1, 2]), shown, True, node.step)
+    assert node.current_target == (1.0, 0.0)
+    node.on_llm_answer(answer([1, 0, 2]), shown, True, node.step)
+    assert node.phase == m.DRIVING and node.current_target == (0.0, 2.0)
+
+
+@pytest.mark.parametrize("ranking", [[0, 1, 2], [1, 0, 2]])
+def test_ask_drive_whose_answer_came_while_driving_lets_the_policy_decide_when_the_drive_ends(ros, ranking):
+    node, m, shown = asking_mission(ros)
+    node.navigate((1.0, 0.0))
+    node.ask_llm(drive_meanwhile=True)
+    node.on_llm_answer(answer(ranking), shown, True, node.step)  # agrees, or re-targets
+    node.on_goal_finished(succeeded=True, token=node.nav_token)
+    assert node.phase == m.IDLE
+
+
+def test_ask_wait_lets_the_policy_decide_once_it_reaches_the_llms_frontier(ros):
+    node, m, shown = asking_mission(ros)
+    node.phase = m.ASKING
+    node.ask_llm(drive_meanwhile=False)
+    node.on_llm_answer(answer([2, 0, 1]), shown, False, node.step)
+    assert node.phase == m.DRIVING and node.current_target == (-3.0, 0.0)
+    node.on_goal_finished(succeeded=True, token=node.nav_token)
+    assert node.phase == m.IDLE
+
+
+@pytest.mark.parametrize("drive_meanwhile", [False, True])
+def test_a_lost_llm_answer_does_not_leave_the_robot_waiting(ros, drive_meanwhile):
+    # e.g. llm_node restarted mid-question: after twice max_llm_latency_s the robot gives up on it
+    # and acts as for an unusable answer; the answer is ignored if it still comes
+    node, m, shown = asking_mission(ros)
+    if drive_meanwhile:
+        node.navigate((1.0, 0.0))
+        node.ask_llm(drive_meanwhile=True)
+        node.on_goal_finished(succeeded=True, token=node.nav_token)
+    else:
+        node.phase = m.ASKING
+        node.ask_llm(drive_meanwhile=False)
+    node.sim_s += 2 * node.max_llm_latency_s - 1.0
+    node.tick()
+    assert node.phase == m.ASKING
+    node.sim_s += 2.0
+    node.tick()
+    if drive_meanwhile:  # the planner's frontier is reached already: decide again
+        assert node.phase == m.IDLE and node.current_target is None
+    else:  # follow the planner
+        assert node.phase == m.DRIVING and node.current_target == (1.0, 0.0)
+    node.on_llm_answer(answer([2, 0, 1]), shown, drive_meanwhile, node.step)
+    assert node.current_target != (-3.0, 0.0)
+
+
+def test_an_ask_with_one_frontier_leaves_the_llm_latency_and_query_time_alone(ros):
+    # with fewer than two frontiers no query is sent (llm_node answers at once with 0 s), so sim2d
+    # neither restarts the time since the last query nor learns a latency from it
+    node, m, shown = asking_mission(ros, spots=[(1.0, 0.0)])
+    latencies = list(node.llm_latencies)
+    node.phase = m.ASKING
+    node.ask_llm(drive_meanwhile=False)
+    node.on_llm_answer(answer([0], latency_s=0.0), shown, False, node.step)
+    assert node.last_query_t is None and node.llm_latencies == latencies
+    assert node.current_target == (1.0, 0.0)
 
 
 def test_mission_node_refuses_a_target_sim2d_never_trains_on(ros):
