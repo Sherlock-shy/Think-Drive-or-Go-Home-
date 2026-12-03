@@ -74,6 +74,8 @@ ros2 launch tdgh_ros bringup.launch.py llm_backend:=live run_label:=live_1
 
 If the `curl` gets no answer, stop `ollama serve` and start it with `OLLAMA_HOST=0.0.0.0:11434 ollama serve`, which also accepts connections from the container (and from the local network, so stop it when you are done).
 
+Without Ollama, `llm_backend:=recorded llm_cache_path:=/ws/repo/data/llm_cache/llama3.2-3b.jsonl` replays the llama3.2:3b answers recorded in sim2d instead. Answers are looked up by their prompt and Gazebo's scenes were not recorded, so expect misses: `llm_node` logs the first one, and each gets the planner's order at the mean latency and energy of the recorded answers for that many frontiers. That checks the wiring; the Gazebo results need `live`.
+
 ## Smoke test (run after any change to the image)
 
 ```bash

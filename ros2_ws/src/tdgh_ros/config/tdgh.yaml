@@ -78,7 +78,6 @@ battery_node:
 llm_node:
   ros__parameters:
     model: llama3.2:3b
-    cache_path: ""
     stub_latency_s: 2.0
     stub_energy_wh: 0.0      # 0: battery_node charges its llm_call_wh
 

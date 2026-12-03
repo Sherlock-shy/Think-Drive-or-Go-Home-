@@ -6,7 +6,7 @@ Action server /tdgh/rank_frontiers (tdgh_interfaces/action/RankFrontiers).
 backend parameter:
   stub      - rank by frontier size, with latency `stub_latency_s` (default; no LLM needed)
   live      - core.llm.live.LiveRanker against Ollama (OLLAMA_HOST env or `ollama_host`)
-  recorded  - core.llm.recorded.RecordedRanker from `cache_path`
+  recorded  - core.llm.recorded.RecordedRanker from `cache_path` (launch argument llm_cache_path)
 With fewer than two frontiers there is nothing to rank: every backend answers at
 once with 0 s and 0 Wh, meaning no query was sent (as sim2d and core/llm do).
 After every answer it publishes an EnergyEvent so battery_node drains the LLM cost.
@@ -77,6 +77,9 @@ class LLMNode(Node):
             from core.llm.live import LiveRanker
             self.ranker = LiveRanker(model, host)
         elif backend == "recorded":
+            if not cache:
+                raise ValueError("llm_backend:=recorded needs the answer cache: add "
+                                 "llm_cache_path:=<repo>/data/llm_cache/llama3.2-3b.jsonl")
             from core.llm.recorded import RecordedRanker
             self.ranker = RecordedRanker(cache)
         else:

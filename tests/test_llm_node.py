@@ -7,6 +7,7 @@ llm_node holds each answer until that many seconds of its own clock have passed 
 No ROS install needed: the node is imported for real against the ROS stand-ins of
 tests/test_semantic_ros.py, with the action-server parts added here.
 """
+import re
 import sys
 import threading
 import time
@@ -292,8 +293,19 @@ def test_the_recorded_backend_replays_the_answer_recorded_for_the_question(llm, 
 
 def test_the_recorded_backend_does_not_start_without_its_cache(llm):
     llm.params.update(backend="recorded")  # cache_path left empty: no answers to replay
-    with pytest.raises(ValueError, match="cache_path is empty"):
+    with pytest.raises(ValueError, match="llm_cache_path:="):  # and it says which launch argument gives it
         llm.load("llm_node").LLMNode()
+
+
+def test_the_recorded_backend_gets_its_cache_from_the_launch_command():
+    # llm_backend:=recorded had no way to give llm_node its cache: tdgh.yaml's empty cache_path beat a
+    # value given at launch (see test_launch_arguments_are_not_shadowed_by_tdgh_yaml), so llm_node
+    # stopped at start-up and mission_node followed the planner on every ask
+    launch = stand_ins.read("launch", "tdgh_nodes.launch.py")
+    assert re.search(r'DeclareLaunchArgument\("llm_cache_path"', launch)
+    call = re.search(r'node\("llm_node", \{(.*?)\}\)', launch, flags=re.S)
+    # as a string, like checkpoint:=, so the empty default is a valid value
+    assert '"cache_path": ParameterValue(lc("llm_cache_path"), value_type=str)' in call.group(1)
 
 
 def test_feedback_keeps_coming_while_the_ranker_is_still_working(llm):
