@@ -21,7 +21,7 @@ Every arm runs on the same kidnaps, starting particles and noise, so the runs ar
 - **augmented_excl:** our variant of Augmented MCL (`exclude_injected=True`). The particles injected after a scan are left out of the next scan's average likelihood. Compared with Table 8.3:
   - injection stops sooner once the robot has recovered;
   - about half as many particles are injected;
-  - the filter relocalises less often.
+  - the filter relocalised slightly less often (266 against 289 of 500 kidnaps; sign test p = 0.033, but 0.099 after Holm's adjustment, so not significant).
 
   Compare the two rows in `summary.md`, and the paired test `augmented_excl vs augmented`.
 - **reset:** the augmented filter, told of the kidnap the moment it happens. It calls `reset_global()`, which also restarts the injection averages, as Nav2 AMCL does. This is one informed global reset. It is a reference rather than a recovery method, because a real robot is not told it was moved.
@@ -38,7 +38,7 @@ python -m experiments.kidnap_return --plots
   - 100 buildings (sim2d test maps from 10000 on), 5 repeats each;
   - every arm both kidnapped and not kidnapped (reset kidnapped only);
   - 2000 particles.
-- **Versions:** Python 3.12.14, numpy 2.5.4 and gymnasium 1.4.0, with matplotlib 3.10.9 for the figures (`config.json`).
+- **Versions:** Python 3.12.14, numpy 2.5.4 and gymnasium 1.4.0 (`config.json`), with matplotlib 3.10.9 for the figures.
 - **Platform:**
   - macOS 15.2 on Apple silicon (arm64);
   - one worker process per CPU core (the default);
@@ -48,7 +48,7 @@ python -m experiments.kidnap_return --plots
   - The results do not depend on the number of workers or on how the processes are started, because every building run has its own seeds.
 - **Checked on another platform:** the same code on Linux (aarch64), with Python 3.12.16 and numpy 1.26.4, gave:
   - the same counts, rates, confidence intervals and p-values;
-  - 33 of the 405 numbers in `summary.csv` slightly different. These are means and medians of energy and error, and they differ by at most 2e-14 relative, from floating-point rounding.
+  - 33 of the 264 numbers in `summary.csv` slightly different. These are means and medians of energy and error, and they differ by at most 2e-14 relative, from floating-point rounding.
 
 ## Reading the numbers
 

@@ -45,7 +45,8 @@ An option that is not part of Table 8.3, off by default: exclude_injected=True
 the next scan. They are random guesses that score badly and hold w_avg down,
 so with them (Table 8.3) injection goes on for a while after the robot has
 recovered. Leaving them out shortens that tail and roughly halves the number
-of particles injected, but the filter recovers from a kidnap less often.
+of particles injected. In our runs it also relocalised slightly less often after
+a kidnap, but not significantly once the paired tests are adjusted (Holm).
 experiments/results/kidnap_return/summary.md compares the two (the augmented
 and augmented_excl arms). ROS AMCL (pf.c) shortens the tail another way, by
 resetting both averages after every injection; that is not implemented here.
