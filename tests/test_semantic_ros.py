@@ -79,6 +79,13 @@ Marker = msg("Marker", header=Header, ns="", id=0, type=0, action=0, pose=Pose, 
              color=ColorRGBA, lifetime=None, frame_locked=False, points=list, colors=list, text="")
 Marker.SPHERE, Marker.TEXT_VIEW_FACING, Marker.ADD, Marker.DELETEALL = 2, 9, 0, 3
 MarkerArray = msg("MarkerArray", markers=list)
+PoseStamped = msg("PoseStamped", header=Header, pose=Pose)
+GetPlanRequest = msg("GetPlan_Request", start=PoseStamped, goal=PoseStamped, tolerance=0.0)
+BatteryState = msg("BatteryState", header=Header, voltage=0.0, temperature=0.0, current=0.0, charge=0.0,
+                   capacity=0.0, design_capacity=0.0, percentage=0.0, power_supply_status=0,
+                   power_supply_health=0, power_supply_technology=0, present=False, cell_voltage=list,
+                   cell_temperature=list, location="", serial_number="")
+BatteryState.POWER_SUPPLY_STATUS_DISCHARGING = 2
 
 PRIMITIVES = {"string": "", "bool": False, "float32": 0.0, "float64": 0.0}
 
@@ -193,16 +200,16 @@ def ros(monkeypatch):
         "std_msgs.msg": module("std_msgs.msg", Bool=Bool, String=String, Header=Header),
         "geometry_msgs": module("geometry_msgs"),
         "geometry_msgs.msg": module("geometry_msgs.msg", Point=Point, Quaternion=Quaternion,
-                                    PoseStamped=anything),
+                                    PoseStamped=PoseStamped),
         "visualization_msgs": module("visualization_msgs"),
         "visualization_msgs.msg": module("visualization_msgs.msg", Marker=Marker, MarkerArray=MarkerArray),
         "nav_msgs": module("nav_msgs"),
         "nav_msgs.msg": module("nav_msgs.msg", OccupancyGrid=NS, Odometry=NS),
-        "nav_msgs.srv": module("nav_msgs.srv", GetPlan=action),
+        "nav_msgs.srv": module("nav_msgs.srv", GetPlan=NS(Request=GetPlanRequest)),
         "nav2_msgs": module("nav2_msgs"),
         "nav2_msgs.action": module("nav2_msgs.action", FollowPath=action, NavigateToPose=action),
         "sensor_msgs": module("sensor_msgs"),
-        "sensor_msgs.msg": module("sensor_msgs.msg", LaserScan=NS, BatteryState=NS),
+        "sensor_msgs.msg": module("sensor_msgs.msg", LaserScan=NS, BatteryState=BatteryState),
         "tf2_ros": module("tf2_ros", Buffer=anything, TransformListener=anything),
         "tdgh_interfaces": module("tdgh_interfaces"),
         "tdgh_interfaces.msg": module("tdgh_interfaces.msg", **{k: v for k, v in known.items()
@@ -484,6 +491,57 @@ def answer(ranking, latency_s=0.8):
     return NS(success=True, ranking=list(ranking), latency_s=latency_s)
 
 
+def ask_as_decided(node, m, drive_meanwhile):
+    """What on_decided does for ASK_DRIVE (drive to the planner's frontier meanwhile) or ASK_WAIT."""
+    if drive_meanwhile:
+        node.navigate((1.0, 0.0))
+    else:
+        node.phase = m.ASKING
+    node.ask_llm(drive_meanwhile=drive_meanwhile)
+
+
+class Future:
+    """rclpy Future stand-in: the done callbacks run once the result or an exception is set (at once
+    if it is already); result() raises the exception."""
+
+    def __init__(self):
+        self.done, self.value, self.exception, self.callbacks = False, None, None, []
+
+    def result(self):
+        if self.exception is not None:
+            raise self.exception
+        return self.value
+
+    def add_done_callback(self, callback):
+        if self.done:
+            callback(self)
+        else:
+            self.callbacks.append(callback)
+
+    def set_result(self, value):
+        self.done, self.value = True, value
+        for callback in self.callbacks:
+            callback(self)
+
+    def set_exception(self, exception):
+        self.exception = exception
+        self.set_result(None)
+
+
+class RankClient:
+    """The /tdgh/rank_frontiers action client: llm_node is up or not; keeps the future of each goal sent."""
+
+    def __init__(self, ready=True):
+        self.ready, self.sent = ready, []
+
+    def server_is_ready(self):
+        return self.ready
+
+    def send_goal_async(self, goal):
+        self.sent.append(Future())
+        return self.sent[-1]
+
+
 def test_ask_drive_waits_for_the_answer_when_it_reaches_the_planners_frontier_first(ros):
     # as sim2d: drive toward the planner's frontier, wait out the rest of the latency, then go
     # where the LLM says
@@ -571,6 +629,92 @@ def test_an_ask_with_one_frontier_leaves_the_llm_latency_and_query_time_alone(ro
     node.on_llm_answer(answer([0], latency_s=0.0), shown, False, node.step)
     assert node.last_query_t is None and node.llm_latencies == latencies
     assert node.current_target == (1.0, 0.0)
+
+
+def test_an_llm_answer_comes_back_through_the_rank_frontiers_action(ros):
+    node, m, _ = asking_mission(ros)
+    node.rank_client = RankClient()
+    ask_as_decided(node, m, drive_meanwhile=False)
+    [accepted] = node.rank_client.sent
+    result = Future()
+    accepted.set_result(NS(accepted=True, get_result_async=lambda: result))
+    assert node.phase == m.ASKING  # llm_node took the question; the answer is still on its way
+    result.set_result(NS(status=4, result=answer([2, 0, 1])))
+    assert node.phase == m.DRIVING and node.current_target == (-3.0, 0.0)
+
+
+@pytest.mark.parametrize("drive_meanwhile", [False, True])
+def test_without_llm_node_the_robot_follows_the_planner_and_asks_nothing(ros, drive_meanwhile):
+    node, m, _ = asking_mission(ros)
+    node.rank_client = RankClient(ready=False)
+    ask_as_decided(node, m, drive_meanwhile)
+    assert node.rank_client.sent == [] and node.last_query_t is None and node.ask_sent_s is None
+    assert node.phase == m.DRIVING and node.current_target == (1.0, 0.0)  # the planner's frontier
+    node.on_goal_finished(succeeded=True, token=node.nav_token)
+    assert node.phase == m.IDLE  # no answer to wait for: the policy decides again
+
+
+@pytest.mark.parametrize("handle", [NS(accepted=False), None], ids=["rejected", "no_goal_handle"])
+@pytest.mark.parametrize("drive_meanwhile", [False, True])
+def test_a_question_llm_node_does_not_take_counts_as_an_unusable_answer(ros, handle, drive_meanwhile):
+    node, m, _ = asking_mission(ros)
+    node.rank_client = RankClient()
+    ask_as_decided(node, m, drive_meanwhile)
+    [accepted] = node.rank_client.sent
+    accepted.set_result(handle)
+    assert node.phase == m.DRIVING and node.current_target == (1.0, 0.0)  # the planner's frontier
+    node.on_goal_finished(succeeded=True, token=node.nav_token)
+    assert node.phase == m.IDLE  # no answer to wait for: the policy decides again
+
+
+@pytest.mark.parametrize("drive_meanwhile", [False, True])
+def test_an_llm_answer_that_comes_once_the_robot_heads_home_is_dropped(ros, drive_meanwhile):
+    node, m, shown = asking_mission(ros)
+    ask_as_decided(node, m, drive_meanwhile)
+    node.on_object_found(Bool(data=True))  # the target is seen while the LLM thinks
+    node.on_llm_answer(answer([2, 0, 1]), shown, drive_meanwhile, node.step)
+    assert node.phase == m.DRIVING and node.current_target == node.dock
+    assert node.outcome_on_arrival == Outcome.SUCCESS
+
+
+def test_an_llm_answer_to_an_older_question_is_dropped(ros):
+    # two questions in a row go unanswered (llm_node restarted, say); then the first answer comes
+    node, m, shown = asking_mission(ros)
+    first = node.step
+    ask_as_decided(node, m, drive_meanwhile=False)
+    node.sim_s += 2 * node.max_llm_latency_s + 1.0
+    node.tick()  # given up on: follow the planner
+    node.on_goal_finished(succeeded=True, token=node.nav_token)
+    node.step += 1  # the next decision asks again (on_decided counts the steps)
+    ask_as_decided(node, m, drive_meanwhile=False)
+    node.sim_s += 2 * node.max_llm_latency_s + 1.0
+    node.tick()  # given up on as well
+    assert node.phase == m.DRIVING and node.current_target == (0.0, 2.0)
+    node.on_llm_answer(answer([2, 0, 1]), shown, False, first)
+    assert node.phase == m.DRIVING and node.current_target == (0.0, 2.0)
+    assert "stale" in str(node.get_logger().info.call_args)
+
+
+UNUSABLE = {"llm_node_failed": None, "unsuccessful": NS(success=False, ranking=[2, 0, 1], latency_s=0.8),
+            "empty_ranking": answer([]), "index_out_of_range": answer([3, 0, 1]),
+            "negative_index": answer([-1, 0, 1])}
+
+
+@pytest.mark.parametrize("result", UNUSABLE.values(), ids=UNUSABLE.keys())
+@pytest.mark.parametrize("mode", ["ask_wait", "ask_drive", "ask_drive_arrived_first"])
+def test_an_unusable_llm_answer_leaves_the_robot_with_the_planner(ros, mode, result):
+    node, m, shown = asking_mission(ros)
+    drive_meanwhile = mode != "ask_wait"
+    ask_as_decided(node, m, drive_meanwhile)
+    if mode == "ask_drive_arrived_first":  # the robot waits for the answer where the drive ended
+        node.on_goal_finished(succeeded=True, token=node.nav_token)
+    node.on_llm_answer(result, shown, drive_meanwhile, node.step)
+    if mode == "ask_drive_arrived_first":  # the planner's frontier is reached already: decide again
+        assert node.phase == m.IDLE and node.current_target is None
+    else:  # drive to the planner's frontier (ASK_WAIT), or keep driving there (ASK_DRIVE)
+        assert node.phase == m.DRIVING and node.current_target == (1.0, 0.0)
+        node.on_goal_finished(succeeded=True, token=node.nav_token)
+        assert node.phase == m.IDLE
 
 
 def test_mission_node_refuses_a_target_sim2d_never_trains_on(ros):

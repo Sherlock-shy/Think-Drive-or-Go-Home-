@@ -8,16 +8,21 @@ No ROS install needed: the node is imported for real against the ROS stand-ins o
 tests/test_semantic_ros.py, with the action-server parts added here.
 """
 import sys
+import threading
 import time
 from types import SimpleNamespace as NS
 
 import pytest
 
 from core.llm.base import LLMAnswer
+from core.llm.prompt import build_prompt
 from core.types import Frontier
+import test_llm_live as live_tests
 import test_semantic_ros as stand_ins
+from test_llm_recorded import record_line
 
 ros = stand_ins.ros  # the fixture that imports tdgh_ros nodes against the ROS stand-ins
+local_server = live_tests.local_server  # an Ollama stand-in on 127.0.0.1: answers {"ranking": [1, 0, 2]}
 STEP_S = 0.2  # sim time that passes between two readings of the node's clock
 
 
@@ -87,6 +92,24 @@ class Ranker:
         return self.answer
 
 
+class BusyRanker:
+    """A call still under way: answers once released, or after 2 s of wall-clock time."""
+
+    def __init__(self, answer):
+        self.answer, self.release, self.done = answer, threading.Event(), threading.Event()
+        self.released = None
+
+    def rank(self, frontiers, target_object, map_key):
+        self.released = self.release.wait(timeout=2.0)
+        self.done.set()
+        return self.answer
+
+
+class FailingRanker:
+    def rank(self, frontiers, target_object, map_key):
+        raise RuntimeError("the model runner crashed")
+
+
 class Executor:
     """MultiThreadedExecutor stand-in that keeps its arguments."""
     made = []
@@ -126,16 +149,26 @@ def frontier_msgs(ros, n):
     return [ros.msg.Frontier(row=i, col=i, size=10 + i, nearby_objects=["sofa"]) for i in range(n)]
 
 
+def llm_node(llm, clock):
+    """An llm_node with the backend its parameters name, on the given clock."""
+    node = llm.load("llm_node").LLMNode()
+    node.get_clock = lambda: clock
+    return node
+
+
+def goal(llm, clock, n_frontiers=3, cancel_at_s=None):
+    request = NS(frontiers=frontier_msgs(llm, n_frontiers), target_object="mug", map_key="k")
+    return GoalHandle(request, clock, cancel_at_s)
+
+
 def ask(llm, answer, *, n_frontiers=3, takes_s=0.0, cancel_at_s=None, start_s=0.0, then_clock_s=None,
         clock=None):
     """Runs one RankFrontiers goal through llm_node; returns the node, the goal handle, the result and
     the sim time of the question (the node's first clock reading)."""
-    node = llm.load("llm_node").LLMNode()
     clock = SimClock(start_s) if clock is None else clock
-    node.get_clock = lambda: clock
+    node = llm_node(llm, clock)
     node.ranker = Ranker(answer, clock, takes_s, then_clock_s)
-    request = NS(frontiers=frontier_msgs(llm, n_frontiers), target_object="mug", map_key="k")
-    handle = GoalHandle(request, clock, cancel_at_s)
+    handle = goal(llm, clock, n_frontiers, cancel_at_s)
     result = node.execute(handle)
     return node, handle, result, start_s + STEP_S
 
@@ -222,6 +255,90 @@ def test_the_stub_needs_a_latency_above_zero(llm):
     llm.params.update(stub_latency_s=0.0)
     with pytest.raises(ValueError, match="stub_latency_s"):
         llm.load("llm_node").LLMNode()
+
+
+@pytest.mark.parametrize("host_from", ["ollama_host", "OLLAMA_HOST"])
+def test_the_live_backend_asks_the_ollama_it_is_given(llm, local_server, monkeypatch, host_from):
+    host = local_server()
+    if host_from == "ollama_host":  # the parameter beats the environment
+        monkeypatch.setenv("OLLAMA_HOST", "http://127.0.0.1:9")  # nothing listens there
+        llm.params.update(ollama_host=host)
+    else:
+        monkeypatch.setenv("OLLAMA_HOST", host)
+    llm.params.update(backend="live", model="qwen2.5:3b")
+    clock = SimClock()
+    node = llm_node(llm, clock)
+    handle = goal(llm, clock)
+    result = node.execute(handle)
+    assert handle.state == "succeeded" and list(result.ranking) == [1, 0, 2]  # the stub's: [2, 1, 0]
+    assert node.ranker.model == "qwen2.5:3b" and node.ranker.last.outcome == "ok"
+    [event] = energy_events(llm, node)
+    assert event.energy_wh > 0.0 and event.duration_s == result.latency_s > 0.0
+
+
+def test_the_recorded_backend_replays_the_answer_recorded_for_the_question(llm, tmp_path):
+    shown = [Frontier((f.row, f.col), f.size, list(f.nearby_objects)) for f in frontier_msgs(llm, 3)]
+    cache = tmp_path / "answers.jsonl"
+    recorded = record_line(build_prompt(shown, "mug"), [0, 2, 1], latency_s=0.8, energy_wh=0.0034)
+    cache.write_text(recorded + "\n")
+    llm.params.update(backend="recorded", cache_path=str(cache))
+    clock = SimClock()
+    node = llm_node(llm, clock)
+    handle = goal(llm, clock)
+    result = node.execute(handle)
+    assert handle.state == "succeeded" and list(result.ranking) == [0, 2, 1]  # the stub's: [2, 1, 0]
+    assert (result.latency_s, result.energy_wh) == (0.8, 0.0034) and node.ranker.stats["hits"] == 1
+
+
+def test_the_recorded_backend_does_not_start_without_its_cache(llm):
+    llm.params.update(backend="recorded")  # cache_path left empty: no answers to replay
+    with pytest.raises(ValueError, match="cache_path is empty"):
+        llm.load("llm_node").LLMNode()
+
+
+def test_feedback_keeps_coming_while_the_ranker_is_still_working(llm):
+    clock = SimClock()
+    node = llm_node(llm, clock)
+    node.ranker = BusyRanker(LLMAnswer([2, 0, 1], 0.4, 0.002))
+    handle = goal(llm, clock)
+    record = handle.publish_feedback
+
+    def publish_feedback(feedback):  # the model answers once mission_node has had two feedback messages
+        record(feedback)
+        if len(handle.feedback) == 2:
+            node.ranker.release.set()
+
+    handle.publish_feedback = publish_feedback
+    result = node.execute(handle)
+    assert node.ranker.released and handle.feedback[1] > handle.feedback[0]
+    assert handle.state == "succeeded" and list(result.ranking) == [2, 0, 1]
+
+
+def test_a_cancel_while_the_ranker_is_still_working_ends_the_goal_at_once_and_charges_nothing(llm):
+    clock = SimClock()
+    node = llm_node(llm, clock)
+    node.ranker = BusyRanker(LLMAnswer([2, 0, 1], 0.8, 0.0034))
+    handle = goal(llm, clock, cancel_at_s=0.0)  # mission_node cancels while the model still thinks
+    result = node.execute(handle)
+    working = not node.ranker.done.is_set()
+    node.ranker.release.set()
+    assert node.ranker.done.wait(timeout=2.0)
+    assert working and handle.state == "canceled" and not result.success and result.message == "canceled"
+    assert energy_events(llm, node) == []  # the call that was still running is dropped
+
+
+def test_a_ranker_that_fails_aborts_the_goal_and_charges_nothing(llm, monkeypatch):
+    errors = []
+    monkeypatch.setattr(threading, "excepthook", errors.append)  # the worker thread reports the error
+    clock = SimClock()
+    node = llm_node(llm, clock)
+    node.ranker = FailingRanker()
+    handle = goal(llm, clock)
+    result = node.execute(handle)
+    assert handle.state == "aborted" and not result.success and result.message == "ranker failed (see log)"
+    assert energy_events(llm, node) == []
+    [error] = errors
+    assert isinstance(error.exc_value, RuntimeError)
 
 
 def test_the_node_spins_with_threads_to_spare_for_the_clock_while_an_answer_is_held(llm):
