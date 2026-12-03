@@ -105,6 +105,39 @@ class SimpleBattery:
         return self.remaining_wh <= 0
 
 
+def charge_llm_answer(battery, energy_wh: float, duration_s: float | None = None) -> float:
+    """Charge one LLM answer to the battery and return the Wh charged (before the battery's
+    own floor at empty).
+
+    energy_wh is what llm_node reported for the answer (tdgh_interfaces/msg/EnergyEvent): the
+    measured compute energy of a live call, or the recorded one of a recorded answer. 0 means
+    "use the battery model's default cost", the battery's llm_call_wh: the stub backend reports
+    0 unless stub_energy_wh is set. An answer of 0 Wh in 0 s (duration_s) sent no query, as the
+    live and recorded rankers do with fewer than two frontiers, so it charges nothing. A
+    negative or non-finite energy raises ValueError and charges nothing.
+
+    core.battery has no public drain for an amount in Wh, so the amount is drained as the
+    driving distance (with no driving cost, the idle time) that costs the same, as sim2d does
+    (sim2d/env.py, _drain_wh). Works for core's Battery and for SimpleBattery.
+    """
+    wh = float(energy_wh)
+    if not math.isfinite(wh) or wh < 0:
+        raise ValueError(f"an LLM answer's energy must be a finite number >= 0 Wh, got {energy_wh!r}")
+    p = getattr(battery, "p", battery)  # core's Battery keeps its parameters in .p
+    if wh == 0.0:
+        if duration_s is not None and float(duration_s) == 0.0:
+            return 0.0  # no query was sent
+        battery.drain_llm_call()
+        return p.llm_call_wh
+    if p.drive_wh_per_m > 0:
+        battery.drain_drive(wh / p.drive_wh_per_m)
+    elif p.idle_w > 0:
+        battery.drain_idle(wh * 3600.0 / p.idle_w)
+    else:
+        raise ValueError("charging an amount in Wh needs drive_wh_per_m or idle_w above 0")
+    return wh
+
+
 # ---------------------------------------------------------------- LLM / policy / shield
 
 

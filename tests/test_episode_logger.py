@@ -157,6 +157,32 @@ def test_a_stop_by_the_shield_is_an_intervention_but_no_action(ros, tmp_path):
         "1", "1", "0", "0")
 
 
+def test_an_ask_that_sent_no_query_is_neither_an_llm_query_nor_an_answer(ros, tmp_path):
+    # with fewer than two frontiers an ask sends no query and llm_node reports 0 Wh in 0 s;
+    # sim2d does not count it as an LLM call either (sim2d/env.py)
+    m = Mission(ros, tmp_path / "e.csv")
+    m.at(1.0).decision(Action.ASK_WAIT)
+    m.at(2.0).llm(0.8, 0.003)
+    m.at(3.0).decision(Action.ASK_DRIVE)
+    m.at(3.0).llm(0.0, 0.0)
+    m.at(9.0).outcome("timeout")
+    [row] = rows(tmp_path / "e.csv")
+    assert (row["ask_wait"], row["ask_drive"], row["asks_without_query"], row["llm_queries"]) == (
+        "1", "1", "1", "1")
+    assert row["llm_answers"] == "1" and float(row["mean_llm_latency_s"]) == pytest.approx(0.8)
+    assert float(row["max_llm_latency_s"]) == pytest.approx(0.8)
+
+
+def test_an_episode_of_asks_that_sent_no_query_has_no_llm_latency(ros, tmp_path):
+    m = Mission(ros, tmp_path / "e.csv")
+    m.at(1.0).decision(Action.ASK_WAIT)
+    m.at(1.0).llm(0.0, 0.0)
+    m.at(2.0).outcome("timeout")
+    [row] = rows(tmp_path / "e.csv")
+    assert (row["llm_queries"], row["asks_without_query"], row["llm_answers"]) == ("0", "1", "0")
+    assert row["mean_llm_latency_s"] == "" and float(row["llm_energy_wh"]) == 0.0
+
+
 def test_energy_events_from_other_sources_are_not_llm_answers(ros, tmp_path):
     m = Mission(ros, tmp_path / "e.csv")
     m.at(1.0).decision(Action.FOLLOW_PLANNER)

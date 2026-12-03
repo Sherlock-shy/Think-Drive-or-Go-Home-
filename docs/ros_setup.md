@@ -51,6 +51,29 @@ HEADLESS=1 docker compose run --rm ros ros2 launch tdgh_ros bringup.launch.py gu
 
 Pieces separately: `sim.launch.py`, `slam.launch.py`, `nav2.launch.py`, `tdgh_nodes.launch.py`.
 
+## Live LLM (`llm_backend:=live`)
+
+The model runs in Ollama on the Mac, outside the container, so it uses the Mac's GPU (Docker on a Mac has none). `docker-compose.yml` sets `OLLAMA_HOST=http://host.docker.internal:11434`, which is where `llm_node` looks.
+
+On the Mac, once:
+
+```bash
+brew install ollama
+ollama serve                     # keep this terminal open; or start the Ollama app instead
+ollama pull llama3.2:3b          # in a second terminal
+```
+
+In the container, check that Ollama answers, then launch with a name for the run:
+
+```bash
+curl -s "$OLLAMA_HOST/api/version"
+ros2 launch tdgh_ros bringup.launch.py llm_backend:=live run_label:=live_1
+```
+
+`llm_node` logs `LLM backend: live`. The first answer also loads the model, so it takes a few seconds; after that llama3.2:3b answers in about 0.8 s on an M2 MacBook Air (`data/llm_cache/README.md`). `llm_node` holds each answer until its latency has passed in sim time, so the robot waits as long as in sim2d; Gazebo runs slower than real time, so in wall-clock time an answer takes several times its latency. Each answer's latency and energy go out on `/tdgh/energy_events`: `battery_node` charges that energy and `episode_logger_node` records it.
+
+If the `curl` gets no answer, stop `ollama serve` and start it with `OLLAMA_HOST=0.0.0.0:11434 ollama serve`, which also accepts connections from the container (and from the local network, so stop it when you are done).
+
 ## Smoke test (run after any change to the image)
 
 ```bash

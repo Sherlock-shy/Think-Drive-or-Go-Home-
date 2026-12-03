@@ -37,8 +37,8 @@ Launch arguments (`policy:=`, `checkpoint:=`, `llm_backend:=`, `use_custom_plann
 | `/tdgh/particles` | `geometry_msgs/PoseArray` | PF → RViz | N×3 particle poses in the map frame (m, m, rad), from `ParticleFilter.get_particles_world()` |
 | `/tdgh/battery` | `tdgh_interfaces/BatteryStatus` | battery → mission | 2 Hz. `energy_to_dock_wh` = `energy_for_distance(A* path length to the dock)`; NaN until known |
 | `/battery_state` | `sensor_msgs/BatteryState` | battery → tools | Same data as a standard type |
-| `/tdgh/energy_events` | `tdgh_interfaces/EnergyEvent` | llm → battery | `source="llm"` triggers `Battery.drain_llm_call()` |
-| `/tdgh/rank_frontiers` | action `tdgh_interfaces/RankFrontiers` | llm ← mission | An action, so ASK_DRIVE keeps driving and can cancel. `ranking` = indices into `goal.frontiers`, best first |
+| `/tdgh/energy_events` | `tdgh_interfaces/EnergyEvent` | llm → battery | One per LLM answer (`source="llm"`). The battery is charged the `energy_wh` the answer reports, or `llm_call_wh` when it reports 0 (the stub). An answer of 0 Wh in 0 s sent no query (fewer than two frontiers) and costs nothing |
+| `/tdgh/rank_frontiers` | action `tdgh_interfaces/RankFrontiers` | llm ← mission | An action, so ASK_DRIVE keeps driving while the LLM thinks (a goal can also be cancelled). `ranking` = indices into `goal.frontiers`, best first. The result comes `latency_s` after the goal in sim time (`llm_node` holds it), so the robot waits as long as in sim2d; with fewer than two frontiers it comes at once with 0 s and 0 Wh (no query) |
 | `/tdgh/decide` | srv `tdgh_interfaces/Decide` | policy ← mission | `observation` is in `core.types.OBS_FIELDS` order. `action` is a `core.types.Action` **value** (not an index into `ACTION_SETS`) |
 | `/tdgh/decision` | `tdgh_interfaces/Decision` | mission → episode logger, rosbag | One per decision point: observation, requested and executed action, shield flag, Q-values |
 | `/tdgh/object_found` | `std_msgs/Bool` | object → mission | Every map update. `true` once the target has been seen: the robot goes home and the episode is a SUCCESS when it arrives |
@@ -50,8 +50,8 @@ Frames: `map` (SLAM, origin = spawn pose = **dock**), `odom`, `base_footprint`.
 ## Owner notes
 
 - **Kun (A*/PF).** `astar(grid, start, goal)` gets `core.grid.OccupancyGrid(data, resolution, origin)` straight from `/map` (values -1/0/100, `data[row, col]`). Unknown cells are `-1`: decide whether A* may cross them, because frontiers sit next to unknown space. `ParticleFilter.predict(odom_delta)` gets `(forward_m, left_m, dtheta_rad)` in the previous robot frame. `update(ranges, angles)` gets numpy arrays, and `ranges` may contain `inf`.
-- **Jiayi (battery).** The node calls `drain_drive(m)` on every odom update, `drain_idle(s)` at 2 Hz (sim time), and `drain_llm_call()` per LLM event. Put your calibrated numbers in `ros2_ws/src/tdgh_ros/config/tdgh.yaml`.
-- **Abdulrahman (LLM).** Choose the backend with `llm_backend:=live|recorded|stub`. In Docker, Ollama on the Mac is reachable at `http://host.docker.internal:11434` (`OLLAMA_HOST`). Your ranker runs in a worker thread and can block.
+- **Jiayi (battery).** The node calls `drain_drive(m)` on every odom update, `drain_idle(s)` at 2 Hz (sim time), and per LLM event charges the energy the answer reports (`fallbacks.charge_llm_answer`), or calls `drain_llm_call()` when it reports 0 (the stub); an answer of 0 Wh in 0 s sent no query and costs nothing. Put your calibrated numbers in `ros2_ws/src/tdgh_ros/config/tdgh.yaml`.
+- **Abdulrahman (LLM).** Choose the backend with `llm_backend:=live|recorded|stub`. In Docker, Ollama on the Mac is reachable at `http://host.docker.internal:11434` (`OLLAMA_HOST`); `docs/ros_setup.md` has the steps for a live run. Your ranker runs in a worker thread and can block.
 - **Ho Siu (DQN).** Run `policy:=dqn checkpoint:=/ws/repo/experiments/results/<run>/final.pt`. The node calls `DQNPolicy.from_checkpoint`, so 3- and 4-action agents and battery-blind agents work unchanged.
 
 ## Open items (need a team decision)
@@ -80,10 +80,11 @@ To check it in Gazebo: `ros2 topic echo /tdgh/seen_objects` as the robot explore
 ros2 launch tdgh_ros tdgh_nodes.launch.py policy:=dqn checkpoint:=<network> llm_backend:=live run_label:=dqn_live_1
 ```
 
-A row holds the outcome, whether it was a success, the decisions, LLM queries (`ask_wait`, `ask_drive`), shield interventions, the mission time and the time to find the target (sim time, from the first decision), the energy used and left, and the LLM answers with their measured energy and latency. `run_label`, `llm_backend`, `target_object` and the policy label it. The measures are the 2D simulator's, so the Gazebo table compares with it:
+A row holds the outcome, whether it was a success, the decisions, the asks (`ask_wait`, `ask_drive`) and the LLM queries they sent (`llm_queries`; an ask with fewer than two frontiers sends none, `asks_without_query`, as in sim2d), shield interventions, the mission time and the time to find the target (sim time, from the first decision), the energy used and left, and the LLM answers with their measured energy and latency. `run_label`, `llm_backend`, `target_object` and the policy label it. The measures are the 2D simulator's, so the Gazebo table compares with it:
 
 - A shield intervention ends the episode as `shield` (`core/reward.py`), so `success` counts only missions the policy completed itself, never one the shield rescued.
-- `energy_used_wh` is `battery_node`'s account, which charges `llm_call_wh` per LLM answer. `llm_energy_wh` is what `llm_node` measured for those answers (0 with the stub backend).
+- The LLM latencies are the answers' measured latencies, in wall-clock seconds of the computer running the model; `llm_node` holds each answer that long in sim time. The other times are sim time.
+- `energy_used_wh` is `battery_node`'s account, which charges each LLM answer the energy `llm_node` reported for it, or `llm_call_wh` when it reported 0. `llm_energy_wh` is what `llm_node` reported for those answers (0 with the stub backend, whose answers cost `llm_call_wh`).
 
 Several launches append to one file, with one header, so a set of runs is one table.
 

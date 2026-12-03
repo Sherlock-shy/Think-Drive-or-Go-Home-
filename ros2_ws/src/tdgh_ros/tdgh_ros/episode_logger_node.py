@@ -8,15 +8,22 @@ csv_path when mission_node publishes the episode's outcome:
   /tdgh/decision         each decision: the policy, the executed action and
                          whether the safety shield intervened
   /tdgh/energy_events    each LLM answer: its latency and the energy llm_node
-                         measured (0 with the stub backend)
+                         measured (0 with the stub backend); 0 Wh in 0 s means
+                         the ask sent no query (fewer than two frontiers)
   /tdgh/battery          the battery left
   /tdgh/object_found     when the target was first seen
   /tdgh/episode_outcome  the outcome: ends the episode and writes its row
 
 The episode starts at its first decision, so its time and energy leave out
 Gazebo, SLAM and Nav2 starting up. Times are sim time, as mission_node's.
-energy_used_wh is the battery_node's own account (its llm_call_wh per LLM
-answer, not llm_energy_wh). A shield intervention ends the episode as
+The LLM latencies are the answers' measured latencies (wall-clock seconds of
+the computer running the model); llm_node holds each answer that long in sim
+time, so the robot waits as in sim2d. ask_wait and ask_drive count the asks the
+robot carried out; an ask with fewer than two frontiers sends no query
+(asks_without_query), so llm_queries and the LLM answers leave it out, as sim2d
+does. energy_used_wh is the battery_node's own account (each LLM answer costs the
+energy it reports, or llm_call_wh when it reports 0, as the stub's answers
+do). A shield intervention ends the episode as
 "shield" (core/reward.py), so success counts only the missions the policy
 completed itself, never one the shield rescued.
 
@@ -40,7 +47,8 @@ from tdgh_interfaces.msg import BatteryStatus, Decision, EnergyEvent
 from tdgh_ros import common
 
 COLUMNS = ("episode", "finished_at", "run_label", "policy", "llm_backend", "target_object", "outcome", "success",
-           "decisions", "llm_queries", "ask_wait", "ask_drive", "return_dock", "shield_interventions",
+           "decisions", "llm_queries", "ask_wait", "ask_drive", "asks_without_query", "return_dock",
+           "shield_interventions",
            "duration_s", "time_to_target_s", "energy_used_wh", "battery_left_wh", "battery_capacity_wh",
            "llm_answers", "llm_energy_wh", "mean_llm_latency_s", "max_llm_latency_s")
 ACTIONS = {int(action) for action in Action}  # mission_node sends 255 when the shield stops the robot
@@ -70,6 +78,7 @@ class EpisodeLoggerNode(Node):
         self.decisions = self.interventions = 0
         self.executed = {action: 0 for action in Action}
         self.latencies, self.llm_wh = [], 0.0
+        self.asks_without_query = 0
 
     def now_s(self) -> float:
         return self.get_clock().now().nanoseconds * 1e-9
@@ -85,9 +94,13 @@ class EpisodeLoggerNode(Node):
             self.executed[Action(msg.action)] += 1
 
     def on_energy(self, msg: EnergyEvent):
-        if msg.source == EnergyEvent.SOURCE_LLM:
-            self.latencies.append(float(msg.duration_s))
-            self.llm_wh += float(msg.energy_wh)
+        if msg.source != EnergyEvent.SOURCE_LLM:
+            return
+        if msg.energy_wh == 0.0 and msg.duration_s == 0.0:  # fewer than two frontiers: no query was sent
+            self.asks_without_query += 1
+            return
+        self.latencies.append(float(msg.duration_s))
+        self.llm_wh += float(msg.energy_wh)
 
     def on_battery(self, msg: BatteryStatus):
         self.battery = msg
@@ -112,12 +125,14 @@ class EpisodeLoggerNode(Node):
         b, started = self.battery, self.started_s
         left = None if b is None else float(b.remaining_wh)
         found = None if self.found_s is None or started is None else max(0.0, self.found_s - started)
+        asks = self.executed[Action.ASK_WAIT] + self.executed[Action.ASK_DRIVE]
         values = {
             "episode": self.episode, "finished_at": datetime.now().isoformat(timespec="seconds"), **self.labels,
             "policy": self.policy, "outcome": outcome, "success": outcome == Outcome.SUCCESS.value,
             "decisions": self.decisions,
-            "llm_queries": self.executed[Action.ASK_WAIT] + self.executed[Action.ASK_DRIVE],
+            "llm_queries": max(0, asks - self.asks_without_query),
             "ask_wait": self.executed[Action.ASK_WAIT], "ask_drive": self.executed[Action.ASK_DRIVE],
+            "asks_without_query": self.asks_without_query,
             "return_dock": self.executed[Action.RETURN_DOCK], "shield_interventions": self.interventions,
             "duration_s": None if started is None else ended_s - started, "time_to_target_s": found,
             "energy_used_wh": None if self.start_wh is None or left is None else self.start_wh - left,
