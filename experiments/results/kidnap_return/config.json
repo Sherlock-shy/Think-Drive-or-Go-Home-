@@ -13,6 +13,7 @@
     "none",
     "fixed",
     "augmented",
+    "augmented_excl",
     "reset"
   ],
   "refine": 2,
@@ -40,6 +41,7 @@
   "position_tol_m": 0.3,
   "heading_tol_deg": 15.0,
   "confirm": 5,
+  "lost_m": 1.0,
   "drive_wh_per_m": 0.01,
   "idle_w": 4.0,
   "speed_mps": 0.2,
@@ -103,46 +105,79 @@
       "time_cost_per_s": 0.0
     }
   },
-  "python": "3.12.16",
-  "numpy": "1.26.4",
+  "python": "3.12.14",
+  "numpy": "2.5.4",
   "gymnasium": "1.4.0",
-  "platform": "Linux-6.8.0-149-generic-aarch64-with-glibc2.35",
-  "machine": "aarch64",
-  "git_commit": "92b84ec",
+  "platform": "macOS-15.2-arm64-arm-64bit",
+  "machine": "arm64",
+  "git_commit": "cb09c6e",
   "git_dirty": false,
   "paired_tests": {
     "augmented vs fixed, docked": {
       "buildings": 100,
       "pairs": 500,
-      "first_better": 45,
-      "second_better": 31,
-      "effect": 0.09600000000000002,
-      "effect_ci_low": 0.041999999999999996,
-      "effect_ci_high": 0.154,
-      "p_value": 0.1353851052994308,
-      "p_holm": 0.5415404211977232
+      "first_better": 54,
+      "second_better": 17,
+      "effect": 0.13,
+      "effect_ci_low": 0.08199999999999999,
+      "effect_ci_high": 0.18200000000000002,
+      "p_value": 1.2526823964854769e-05,
+      "p_holm": 6.263411982427385e-05
     },
     "augmented vs fixed, relocalised": {
       "buildings": 100,
       "pairs": 500,
-      "first_better": 49,
-      "second_better": 21,
-      "effect": 0.11399999999999999,
-      "effect_ci_low": 0.06,
-      "effect_ci_high": 0.17,
-      "p_value": 0.0010932449729686132,
-      "p_holm": 0.005466224864843066
+      "first_better": 59,
+      "second_better": 13,
+      "effect": 0.16,
+      "effect_ci_low": 0.11399999999999999,
+      "effect_ci_high": 0.20800000000000002,
+      "p_value": 3.808597848374418e-08,
+      "p_holm": 2.666018493862093e-07
     },
     "augmented vs fixed, extra_wh": {
-      "buildings": 73,
-      "pairs": 124,
-      "first_better": 33,
-      "second_better": 40,
-      "effect": 0.0013352153541523748,
-      "effect_ci_low": -0.019734892361303057,
-      "effect_ci_high": 0.013031262189625525,
-      "p_value": 0.4827885568440213,
-      "p_holm": 1.0
+      "buildings": 76,
+      "pairs": 145,
+      "first_better": 34,
+      "second_better": 42,
+      "effect": 0.003308670116070101,
+      "effect_ci_low": -0.01744927700371325,
+      "effect_ci_high": 0.011217704834200815,
+      "p_value": 0.4221911049923154,
+      "p_holm": 0.5057087883762216
+    },
+    "augmented_excl vs augmented, docked": {
+      "buildings": 100,
+      "pairs": 500,
+      "first_better": 26,
+      "second_better": 36,
+      "effect": -0.034,
+      "effect_ci_low": -0.078,
+      "effect_ci_high": 0.01,
+      "p_value": 0.2528543941881108,
+      "p_holm": 0.5057087883762216
+    },
+    "augmented_excl vs augmented, relocalised": {
+      "buildings": 100,
+      "pairs": 500,
+      "first_better": 20,
+      "second_better": 37,
+      "effect": -0.046,
+      "effect_ci_low": -0.08600000000000002,
+      "effect_ci_high": -0.006000000000000001,
+      "p_value": 0.033143967787505446,
+      "p_holm": 0.09943190336251634
+    },
+    "augmented_excl vs augmented, extra_wh": {
+      "buildings": 89,
+      "pairs": 195,
+      "first_better": 56,
+      "second_better": 33,
+      "effect": -0.004189620152102304,
+      "effect_ci_low": -0.015387889939150523,
+      "effect_ci_high": -0.0013590979003768183,
+      "p_value": 0.01918660866014697,
+      "p_holm": 0.07674643464058788
     },
     "fixed vs none, docked": {
       "buildings": 100,
@@ -153,7 +188,7 @@
       "effect_ci_low": 0.37000000000000005,
       "effect_ci_high": 0.4600000000000001,
       "p_value": 1.6155871338926322e-27,
-      "p_holm": 1.454028420503369e-26
+      "p_holm": 1.6155871338926322e-26
     },
     "fixed vs none, relocalised": {
       "buildings": 100,
@@ -164,7 +199,7 @@
       "effect_ci_low": 0.37400000000000005,
       "effect_ci_high": 0.462,
       "p_value": 8.077935669463161e-28,
-      "p_holm": 8.077935669463161e-27
+      "p_holm": 8.885729236409477e-27
     },
     "fixed vs none, extra_wh": {
       "buildings": 0,
@@ -174,30 +209,30 @@
       "effect": "",
       "effect_ci_low": "",
       "effect_ci_high": "",
-      "p_value": 1.0,
-      "p_holm": 1.0
+      "p_value": "",
+      "p_holm": ""
     },
     "augmented vs none, docked": {
       "buildings": 100,
       "pairs": 500,
-      "first_better": 94,
+      "first_better": 95,
       "second_better": 0,
-      "effect": 0.512,
-      "effect_ci_low": 0.46194999999999997,
-      "effect_ci_high": 0.5619999999999998,
-      "p_value": 1.0097419586828951e-28,
-      "p_holm": 1.1107161545511846e-27
+      "effect": 0.5459999999999999,
+      "effect_ci_low": 0.496,
+      "effect_ci_high": 0.594,
+      "p_value": 5.048709793414476e-29,
+      "p_holm": 6.058451752097371e-28
     },
     "augmented vs none, relocalised": {
       "buildings": 100,
       "pairs": 500,
-      "first_better": 95,
+      "first_better": 96,
       "second_better": 0,
-      "effect": 0.532,
-      "effect_ci_low": 0.484,
-      "effect_ci_high": 0.5780000000000001,
-      "p_value": 5.048709793414476e-29,
-      "p_holm": 6.058451752097371e-28
+      "effect": 0.5780000000000001,
+      "effect_ci_low": 0.53,
+      "effect_ci_high": 0.6239999999999999,
+      "p_value": 2.524354896707238e-29,
+      "p_holm": 3.281661365719409e-28
     },
     "augmented vs none, extra_wh": {
       "buildings": 0,
@@ -207,41 +242,41 @@
       "effect": "",
       "effect_ci_low": "",
       "effect_ci_high": "",
-      "p_value": 1.0,
-      "p_holm": 1.0
+      "p_value": "",
+      "p_holm": ""
     },
     "reset vs augmented, docked": {
       "buildings": 100,
       "pairs": 500,
       "first_better": 6,
-      "second_better": 77,
-      "effect": -0.32199999999999995,
-      "effect_ci_low": -0.376,
-      "effect_ci_high": -0.266,
-      "p_value": 8.445814568882953e-17,
-      "p_holm": 5.912070198218067e-16
+      "second_better": 81,
+      "effect": -0.35400000000000004,
+      "effect_ci_low": -0.408,
+      "effect_ci_high": -0.29800000000000004,
+      "p_value": 7.034485519207362e-18,
+      "p_holm": 5.627588415365889e-17
     },
     "reset vs augmented, relocalised": {
       "buildings": 100,
       "pairs": 500,
-      "first_better": 5,
+      "first_better": 3,
       "second_better": 82,
-      "effect": -0.3459999999999999,
-      "effect_ci_low": -0.3960000000000001,
-      "effect_ci_high": -0.29400000000000004,
-      "p_value": 5.077541690652894e-19,
-      "p_holm": 4.062033352522315e-18
+      "effect": -0.39,
+      "effect_ci_low": -0.4439999999999999,
+      "effect_ci_high": -0.336,
+      "p_value": 5.295300088834776e-21,
+      "p_holm": 4.765770079951298e-20
     },
     "reset vs augmented, extra_wh": {
-      "buildings": 51,
-      "pairs": 66,
-      "first_better": 46,
-      "second_better": 5,
-      "effect": -0.028603432868822692,
-      "effect_ci_low": -0.07145142331995387,
-      "effect_ci_high": -0.011805980122967671,
-      "p_value": 2.3280151140170346e-09,
-      "p_holm": 1.3968090684102208e-08
+      "buildings": 49,
+      "pairs": 69,
+      "first_better": 43,
+      "second_better": 6,
+      "effect": -0.02442517211692749,
+      "effect_ci_low": -0.04442144315057226,
+      "effect_ci_high": -0.014790407391335511,
+      "p_value": 5.7277652842913085e-08,
+      "p_holm": 3.436659170574785e-07
     }
   }
 }
