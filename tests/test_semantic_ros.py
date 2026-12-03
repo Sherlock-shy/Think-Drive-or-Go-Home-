@@ -23,8 +23,9 @@ import pytest
 from core.features import (ROOM_CUES, ROOM_TARGETS, TARGET_ROOM, frontier_scores, relatedness,
                            score_ambiguity, target_room_type)
 from core.grid import FREE, OCCUPIED, UNKNOWN
+from core.reward import Outcome
 from core.semantic_map import SemanticMap, parse_objects, world_to_map
-from core.types import Frontier
+from core.types import Action, Frontier
 from sim2d.config import Sim2DConfig
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -83,11 +84,16 @@ PRIMITIVES = {"string": "", "bool": False, "float32": 0.0, "float64": 0.0}
 
 
 def interface_msg(name, known):
-    """A stand-in for tdgh_interfaces/msg/<name>, with the fields of its .msg file."""
-    fields = {}
+    """A stand-in for tdgh_interfaces/msg/<name>, with the fields and constants of its .msg file."""
+    fields, constants = {}, {}
     for line in (IFACE / "msg" / f"{name}.msg").read_text(encoding="utf-8").splitlines():
         line = line.split("#", 1)[0].strip()
-        if not line or "=" in line:  # blank, comment or constant
+        if not line:  # blank or comment
+            continue
+        if "=" in line:  # a constant: string SOURCE_LLM="llm", uint8 ASK_WAIT=1
+            kind, rest = line.split(None, 1)
+            constant, value = (part.strip() for part in rest.split("=", 1))
+            constants[constant] = value.strip('"') if kind == "string" else int(value)
             continue
         kind, field = line.split()[:2]
         if kind.endswith("[]"):
@@ -98,7 +104,10 @@ def interface_msg(name, known):
             fields[field] = 0
         else:
             fields[field] = known[kind.split("/")[-1]]
-    return msg(name, **fields)
+    stand_in = msg(name, **fields)
+    for constant, value in constants.items():
+        setattr(stand_in, constant, value)
+    return stand_in
 
 
 class Recorder:
@@ -188,12 +197,12 @@ def ros(monkeypatch):
         "visualization_msgs": module("visualization_msgs"),
         "visualization_msgs.msg": module("visualization_msgs.msg", Marker=Marker, MarkerArray=MarkerArray),
         "nav_msgs": module("nav_msgs"),
-        "nav_msgs.msg": module("nav_msgs.msg", OccupancyGrid=NS),
+        "nav_msgs.msg": module("nav_msgs.msg", OccupancyGrid=NS, Odometry=NS),
         "nav_msgs.srv": module("nav_msgs.srv", GetPlan=action),
         "nav2_msgs": module("nav2_msgs"),
         "nav2_msgs.action": module("nav2_msgs.action", FollowPath=action, NavigateToPose=action),
         "sensor_msgs": module("sensor_msgs"),
-        "sensor_msgs.msg": module("sensor_msgs.msg", LaserScan=NS),
+        "sensor_msgs.msg": module("sensor_msgs.msg", LaserScan=NS, BatteryState=NS),
         "tf2_ros": module("tf2_ros", Buffer=anything, TransformListener=anything),
         "tdgh_interfaces": module("tdgh_interfaces"),
         "tdgh_interfaces.msg": module("tdgh_interfaces.msg", **{k: v for k, v in known.items()
@@ -448,6 +457,122 @@ def test_mission_ambiguity_uses_only_the_frontiers_the_llm_would_be_shown(ros):
     assert blacklisted.llm_top_k == Sim2DConfig().llm_max_frontiers == 3
 
 
+def test_mission_goes_home_when_the_target_is_found_while_the_policy_decides(ros):
+    node = mission_node(ros, frontiers=[(1.0, 0.0, []), (0.0, 2.0, [])])
+    node.get_clock = lambda: NS(now=lambda: NS(to_msg=lambda: None, nanoseconds=0))
+    node.phase = ros.load("mission_node").DECIDING  # the /tdgh/decide call is on its way
+    node.on_object_found(Bool(data=True))  # object_node: the target is seen
+    assert node.current_target == node.dock and node.outcome_on_arrival == Outcome.SUCCESS
+    late = NS(result=lambda: NS(action=int(Action.FOLLOW_PLANNER), q_values=[], policy="dqn"))
+    node.on_decided(late, None)  # the decision that comes back after it is dropped
+    assert node.current_target == node.dock
+
+
+def asking_mission(ros, spots=((1.0, 0.0), (0.0, 2.0), (-3.0, 0.0))):
+    """A mission_node at its first decision, with sim time in node.sim_s; returns it, the mission_node
+    module and the frontiers the LLM is shown."""
+    node = mission_node(ros, frontiers=[(x, y, []) for x, y in spots])
+    node.sim_s = 5.0
+    node.get_clock = lambda: NS(now=lambda: NS(to_msg=lambda: None, nanoseconds=int(node.sim_s * 1e9)))
+    node.battery.depleted = False
+    node.step = 1
+    shown = [node.frontiers.frontiers[i] for i, _ in node.candidate_frontiers()[: node.llm_top_k]]
+    return node, ros.load("mission_node"), shown
+
+
+def answer(ranking, latency_s=0.8):
+    return NS(success=True, ranking=list(ranking), latency_s=latency_s)
+
+
+def test_ask_drive_waits_for_the_answer_when_it_reaches_the_planners_frontier_first(ros):
+    # as sim2d: drive toward the planner's frontier, wait out the rest of the latency, then go
+    # where the LLM says
+    node, m, shown = asking_mission(ros)
+    node.navigate((1.0, 0.0))
+    node.ask_llm(drive_meanwhile=True)
+    node.on_goal_finished(succeeded=True, token=node.nav_token)
+    assert node.phase == m.ASKING
+    node.on_llm_answer(answer([2, 0, 1]), shown, True, node.step)
+    assert node.phase == m.DRIVING and node.current_target == (-3.0, 0.0)
+
+
+@pytest.mark.parametrize("result", [answer([0, 2, 1]), None])
+def test_ask_drive_answer_for_the_frontier_already_reached_lets_the_policy_decide_again(ros, result):
+    node, m, shown = asking_mission(ros)
+    node.navigate((1.0, 0.0))
+    node.ask_llm(drive_meanwhile=True)
+    node.on_goal_finished(succeeded=True, token=node.nav_token)
+    node.on_llm_answer(result, shown, True, node.step)  # None: llm_node failed
+    assert node.phase == m.IDLE and node.current_target is None
+
+
+def test_ask_drive_answer_while_still_driving_retargets_only_when_the_llm_disagrees(ros):
+    node, m, shown = asking_mission(ros)
+    node.navigate((1.0, 0.0))
+    node.ask_llm(drive_meanwhile=True)
+    node.on_llm_answer(answer([0, 1, 2]), shown, True, node.step)
+    assert node.current_target == (1.0, 0.0)
+    node.on_llm_answer(answer([1, 0, 2]), shown, True, node.step)
+    assert node.phase == m.DRIVING and node.current_target == (0.0, 2.0)
+
+
+@pytest.mark.parametrize("ranking", [[0, 1, 2], [1, 0, 2]])
+def test_ask_drive_whose_answer_came_while_driving_lets_the_policy_decide_when_the_drive_ends(ros, ranking):
+    node, m, shown = asking_mission(ros)
+    node.navigate((1.0, 0.0))
+    node.ask_llm(drive_meanwhile=True)
+    node.on_llm_answer(answer(ranking), shown, True, node.step)  # agrees, or re-targets
+    node.on_goal_finished(succeeded=True, token=node.nav_token)
+    assert node.phase == m.IDLE
+
+
+def test_ask_wait_lets_the_policy_decide_once_it_reaches_the_llms_frontier(ros):
+    node, m, shown = asking_mission(ros)
+    node.phase = m.ASKING
+    node.ask_llm(drive_meanwhile=False)
+    node.on_llm_answer(answer([2, 0, 1]), shown, False, node.step)
+    assert node.phase == m.DRIVING and node.current_target == (-3.0, 0.0)
+    node.on_goal_finished(succeeded=True, token=node.nav_token)
+    assert node.phase == m.IDLE
+
+
+@pytest.mark.parametrize("drive_meanwhile", [False, True])
+def test_a_lost_llm_answer_does_not_leave_the_robot_waiting(ros, drive_meanwhile):
+    # e.g. llm_node restarted mid-question: after twice max_llm_latency_s the robot gives up on it
+    # and acts as for an unusable answer; the answer is ignored if it still comes
+    node, m, shown = asking_mission(ros)
+    if drive_meanwhile:
+        node.navigate((1.0, 0.0))
+        node.ask_llm(drive_meanwhile=True)
+        node.on_goal_finished(succeeded=True, token=node.nav_token)
+    else:
+        node.phase = m.ASKING
+        node.ask_llm(drive_meanwhile=False)
+    node.sim_s += 2 * node.max_llm_latency_s - 1.0
+    node.tick()
+    assert node.phase == m.ASKING
+    node.sim_s += 2.0
+    node.tick()
+    if drive_meanwhile:  # the planner's frontier is reached already: decide again
+        assert node.phase == m.IDLE and node.current_target is None
+    else:  # follow the planner
+        assert node.phase == m.DRIVING and node.current_target == (1.0, 0.0)
+    node.on_llm_answer(answer([2, 0, 1]), shown, drive_meanwhile, node.step)
+    assert node.current_target != (-3.0, 0.0)
+
+
+def test_an_ask_with_one_frontier_leaves_the_llm_latency_and_query_time_alone(ros):
+    # with fewer than two frontiers no query is sent (llm_node answers at once with 0 s), so sim2d
+    # neither restarts the time since the last query nor learns a latency from it
+    node, m, shown = asking_mission(ros, spots=[(1.0, 0.0)])
+    latencies = list(node.llm_latencies)
+    node.phase = m.ASKING
+    node.ask_llm(drive_meanwhile=False)
+    node.on_llm_answer(answer([0], latency_s=0.0), shown, False, node.step)
+    assert node.last_query_t is None and node.llm_latencies == latencies
+    assert node.current_target == (1.0, 0.0)
+
+
 def test_mission_node_refuses_a_target_sim2d_never_trains_on(ros):
     with pytest.raises(ValueError, match="unknown target object 'chair'"):
         mission_node(ros, target="chair")
@@ -522,3 +647,93 @@ def test_object_node_is_installed_and_launched_with_the_missions_target():
     assert call, "tdgh_nodes.launch.py does not start object_node"
     for param in ('"target_object": lc("target_object")', '"world": lc("world")', '"spawn_x"', '"spawn_y"'):
         assert param in call.group(1)
+def test_split_frontiers_keep_nearest_object_label(ros):
+    objects = object_node(ros)
+    frontiers = frontier_node(ros)
+
+    ros.params.update({
+        "connectivity": 8,
+        "max_span_m": 1.0,
+    })
+    frontiers = ros.load("frontier_node").FrontierNode()
+
+    data = np.full((80, 80), UNKNOWN)
+    data[:, :30] = FREE
+    message = map_msg(data, origin=(0.0, 0.0))
+
+    objects.subscriptions[topic(ros, "MAP")][1](message)
+    seen = objects.publishers[
+        topic(ros, "SEEN_OBJECTS")
+    ].sent[-1]
+
+    frontiers.subscriptions[
+        topic(ros, "SEEN_OBJECTS")
+    ][1](seen)
+    frontiers.subscriptions[
+        topic(ros, "MAP")
+    ][1](message)
+
+    out = frontiers.publishers[
+        topic(ros, "FRONTIERS")
+    ].sent[-1]
+
+    assert len(out.frontiers) > 1
+    labelled = [
+        f for f in out.frontiers
+        if "fridge" in f.nearby_objects
+    ]
+    assert len(labelled) == 1
+    assert any(
+        not f.nearby_objects
+        for f in out.frontiers
+    )
+
+
+def test_split_frontiers_relabel_without_moving(ros):
+    objects = object_node(ros)
+    ros.params.update({
+        "min_size": 1,
+        "connectivity": 8,
+        "max_span_m": 1.0,
+    })
+    frontiers = ros.load("frontier_node").FrontierNode()
+
+    sent = frontiers.publishers[
+        topic(ros, "FRONTIERS")
+    ].sent
+
+    data = np.full((80, 80), UNKNOWN)
+    data[:, :30] = FREE
+    message = map_msg(data, origin=(0.0, 0.0))
+
+    frontiers.subscriptions[
+        topic(ros, "MAP")
+    ][1](message)
+
+    assert len(sent) == 1
+    assert len(sent[0].frontiers) > 1
+    assert all(
+        not f.nearby_objects
+        for f in sent[0].frontiers
+    )
+
+    objects.subscriptions[topic(ros, "MAP")][1](message)
+    seen = objects.publishers[
+        topic(ros, "SEEN_OBJECTS")
+    ].sent[-1]
+
+    frontiers.subscriptions[
+        topic(ros, "SEEN_OBJECTS")
+    ][1](seen)
+
+    assert len(sent) == 2
+    assert [
+        f.centroid for f in sent[1].frontiers
+    ] == [
+        f.centroid for f in sent[0].frontiers
+    ]
+
+    assert sum(
+        "fridge" in f.nearby_objects
+        for f in sent[1].frontiers
+    ) == 1

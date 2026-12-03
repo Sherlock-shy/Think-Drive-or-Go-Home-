@@ -11,6 +11,8 @@
 frontier_node:
   ros__parameters:
     min_size: 8
+    connectivity: 8
+    max_span_m: 1.0
 
 object_node:
   ros__parameters:
@@ -68,14 +70,17 @@ battery_node:
     capacity_wh: 20.0
     drive_wh_per_m: 0.5
     idle_w: 5.0
-    llm_call_wh: 0.0032  # 0.77 s x 15 W
+    # An LLM answer costs the energy llm_node reports for it (live: measured latency x 15 W).
+    # llm_call_wh is the cost of an answer that reports 0, as the stub does: llama3.2:3b's mean
+    # answer, 0.77 s x 15 W (data/llm_cache/README.md; tests/test_ros_fallbacks.py checks it).
+    llm_call_wh: 0.0032
 
 llm_node:
   ros__parameters:
     model: llama3.2:3b
     cache_path: ""
     stub_latency_s: 2.0
-    stub_energy_wh: 0.0
+    stub_energy_wh: 0.0      # 0: battery_node charges its llm_call_wh
 
 policy_node:
   ros__parameters:

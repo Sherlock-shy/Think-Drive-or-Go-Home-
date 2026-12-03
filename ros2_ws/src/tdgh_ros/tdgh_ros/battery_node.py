@@ -3,7 +3,9 @@
 Owner: Jiayi.
 
 Drains on: distance driven (/odom), idle power (wall-clock in sim time), and
-/tdgh/energy_events (LLM queries). Every second it asks /tdgh/compute_path for
+/tdgh/energy_events (LLM answers: the energy llm_node reports for each, or
+llm_call_wh when it reports 0, as the stub does; 0 Wh in 0 s means no query was
+sent and costs nothing). Every second it asks /tdgh/compute_path for
 the path to the dock to fill energy_to_dock_wh. Publishes /tdgh/battery
 (tdgh_interfaces/BatteryStatus) and /battery_state (sensor_msgs/BatteryState,
 so standard tools can show it).
@@ -45,7 +47,7 @@ class BatteryNode(Node):
             capacity_wh=self.declare_parameter("capacity_wh", 20.0).value,
             drive_wh_per_m=self.declare_parameter("drive_wh_per_m", 0.5).value,
             idle_w=self.declare_parameter("idle_w", 5.0).value,
-            llm_call_wh=self.declare_parameter("llm_call_wh", 0.3).value,
+            llm_call_wh=self.declare_parameter("llm_call_wh", 0.0032).value,  # see tdgh.yaml
         )
         self.dock = (self.declare_parameter("dock_x", 0.0).value,
                      self.declare_parameter("dock_y", 0.0).value)
@@ -78,10 +80,14 @@ class BatteryNode(Node):
         self.last_xy = xy
 
     def on_energy(self, msg: EnergyEvent):
-        if msg.source == EnergyEvent.SOURCE_LLM:
-            self.battery.drain_llm_call()
-        else:
+        if msg.source != EnergyEvent.SOURCE_LLM:
             self.get_logger().warning(f"ignoring energy event from unknown source '{msg.source}'")
+            return
+        try:  # the energy llm_node reported for the answer; 0 means llm_call_wh, 0 in 0 s no query
+            fallbacks.charge_llm_answer(self.battery, msg.energy_wh, msg.duration_s)
+        except ValueError as exc:
+            self.get_logger().warning(f"{exc}: charging llm_call_wh instead")
+            self.battery.drain_llm_call()
 
     def request_dock_path(self):
         if self.path_pending or not self.path_client.service_is_ready():

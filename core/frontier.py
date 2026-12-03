@@ -13,8 +13,28 @@ class Target:
     group_size: int
 
 
-def frontier_groups(grid, min_size=1):
-    """Group frontier cells by four-connectivity; outside the map is not unknown."""
+
+def _group_neighbors(grid, p, connectivity):
+    """Neighbours used only for frontier clustering."""
+    yield from neighbors(grid, p)
+
+    if connectivity == 8:
+        row, col = p
+        rows, cols = grid.shape
+
+        for dr, dc in (
+            (-1, -1), (-1, 1),
+            (1, -1), (1, 1),
+        ):
+            r, c = row + dr, col + dc
+            if 0 <= r < rows and 0 <= c < cols:
+                yield (r, c)
+
+
+def frontier_groups(grid, min_size=1, *, connectivity=4):
+    """Group frontier cells by four- or eight-connectivity; outside the map is not unknown."""
+    if type(connectivity) is not int or connectivity not in (4, 8):
+        raise ValueError("connectivity must be 4 or 8")
     grid = validate_grid(grid)
     if not isinstance(min_size, int) or isinstance(min_size, bool) or min_size < 1:
         raise ValueError('min_size must be a positive integer')
@@ -28,7 +48,7 @@ def frontier_groups(grid, min_size=1):
         while queue:
             p = queue.popleft()
             group.append(p)
-            for n in neighbors(grid, p):
+            for n in _group_neighbors(grid, p, connectivity):
                 if n in remaining:
                     remaining.remove(n)
                     queue.append(n)
@@ -65,15 +85,61 @@ def select_target(grid, start, min_size=1):
     return Target(goal, path[::-1], -negative_size)
 
 
-def detect_frontiers(grid, min_size: int = 3) -> list[Frontier]:
+def _split_frontier_group(group, min_size, max_span_cells):
+    """Split a large frontier into spatial bins."""
+    if max_span_cells is None:
+        return [group]
+
+    bins = {}
+    for r, c in group:
+        key = (r // max_span_cells, c // max_span_cells)
+        bins.setdefault(key, []).append((r, c))
+
+    return [
+        bins[key]
+        for key in sorted(bins)
+        if len(bins[key]) >= min_size
+    ]
+
+
+def detect_frontiers(
+    grid,
+    min_size: int = 3,
+    *,
+    connectivity: int = 4,
+    max_span_cells: int | None = None,
+) -> list[Frontier]:
     """Return groups represented by their member closest to the mean cell.
 
     The representative is a free frontier cell. Reachability from the robot
     must be checked by the caller, since this interface has no start pose.
     """
+    if max_span_cells is not None and (
+        type(max_span_cells) is not int
+        or max_span_cells < 1
+    ):
+        raise ValueError(
+            "max_span_cells must be a positive integer or None"
+        )
+
     result = []
-    for group in frontier_groups(grid.data, min_size):
-        centre = np.mean(group, axis=0)
-        representative = min(group, key=lambda p: (float(np.sum((p-centre)**2)), p))
-        result.append(Frontier(tuple(map(int, representative)), len(group)))
+    for group in frontier_groups(
+        grid.data, min_size, connectivity=connectivity
+    ):
+        for part in _split_frontier_group(
+            group, min_size, max_span_cells
+        ):
+            centre = np.mean(part, axis=0)
+            representative = min(
+                part,
+                key=lambda p: (
+                    float(np.sum((p-centre)**2)), p
+                ),
+            )
+            result.append(
+                Frontier(
+                    tuple(map(int, representative)),
+                    len(part),
+                )
+            )
     return result

@@ -217,8 +217,10 @@ def test_bad_reply_is_repaired_and_keeps_latency_and_energy(text, ranking, live_
 @pytest.mark.parametrize("payload, detail", [
     (b"<html>502</html>", "not JSON"),
     (b"\xff\xfe", "not JSON"),
-    (b"[" * 100_000, "not JSON (RecursionError)"),
-    (b" " * (1 << 20) + b"{}", "larger than 1 MiB"),
+    # short ids: pytest would build these from the payloads (100 kB and 1 MiB), too long for
+    # the PYTEST_CURRENT_TEST environment variable on Windows
+    pytest.param(b"[" * 100_000, "not JSON (RecursionError)", id="deeply-nested"),
+    pytest.param(b" " * (1 << 20) + b"{}", "larger than 1 MiB", id="over-1-MiB"),
     ({"done": True}, "no 'response'"),
     ({"response": 5}, "no 'response'"),
     (["response"], "no 'response'"),

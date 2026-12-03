@@ -10,11 +10,17 @@ At each decision point (start, goal reached, goal failed/timed out):
        FOLLOW_PLANNER  drive to the planner's frontier (nearest reachable one)
        ASK_WAIT        query /tdgh/rank_frontiers, wait, drive to its top frontier
        ASK_DRIVE       drive to the planner's frontier while the LLM thinks;
-                       re-target if the LLM disagrees
+                       re-target if the LLM disagrees; if the drive ends
+                       first, wait for the answer where it stopped (as sim2d)
        RETURN_DOCK     drive to the dock; the episode ends there
   5. publish tdgh_interfaces/Decision on /tdgh/decision
 Once /tdgh/object_found is true the robot returns to the dock on its own
 (matching core.types.Observation: the controller only decides during search).
+An ask with fewer than two frontiers sends no query (llm_node answers at once),
+so as in sim2d it neither restarts the time since the last query nor adds a
+latency to the expected one. An answer that has not come after twice
+max_llm_latency_s (llm_node restarted mid-question, say) is given up on and
+treated as unusable, so the robot never waits for ever.
 
 Driving uses Nav2 NavigateToPose by default. With use_custom_planner:=true it
 asks planner_node (A*) for the path and sends it to Nav2's FollowPath instead.
@@ -92,6 +98,9 @@ class MissionNode(Node):
         self.nav_handle = None
         self.nav_started = 0.0
         self.pending_llm_frontiers = None
+        self.drive_ask_step: int | None = None  # the step whose ASK_DRIVE answer is still on its way
+        self.ask_sent_s: float | None = None  # sim time the latest question went to llm_node
+        self.given_up_step: int | None = None  # the step whose answer took too long and is ignored
         self.decision_e_dock_wh = 0.0  # what the DQN saw, reused for the shield
 
         self.tf_buffer = Buffer()
@@ -126,7 +135,7 @@ class MissionNode(Node):
         if msg.data and not self.object_found:
             self.get_logger().info("object found: returning to dock")
             self.object_found = True
-            if self.phase in (DRIVING, ASKING, IDLE):
+            if self.phase in (DRIVING, ASKING, IDLE, DECIDING):  # a decision still on its way is dropped
                 self.go_home(Outcome.SUCCESS)
 
     def on_map(self, msg):
@@ -167,6 +176,10 @@ class MissionNode(Node):
             self.cancel_nav()
             self.on_goal_finished(succeeded=False)
             return
+
+        if self.phase == ASKING and self.ask_sent_s is not None \
+                and self.now_s() - self.ask_sent_s > 2 * self.max_llm_latency_s:
+            return self.give_up_llm_answer()
 
         if self.phase == IDLE:
             if self.object_found:
@@ -282,8 +295,12 @@ class MissionNode(Node):
             return
         frontiers = [self.frontiers.frontiers[i] for i, _ in top]
         self.pending_llm_frontiers = frontiers
-        self.last_query_t = self.now_s()
+        if len(frontiers) >= 2:  # with fewer, llm_node sends no query and answers at once (as sim2d)
+            self.last_query_t = self.now_s()
         asked_at_step = self.step  # lets on_llm_answer spot answers to old questions
+        self.ask_sent_s = self.now_s()
+        if drive_meanwhile:
+            self.drive_ask_step = asked_at_step
         goal = RankFrontiers.Goal(frontiers=frontiers, target_object=self.target_object,
                                   map_key=f"{self.get_name()}-{asked_at_step}")
         fut = self.rank_client.send_goal_async(goal)
@@ -299,26 +316,48 @@ class MissionNode(Node):
 
     def on_llm_answer(self, result, frontiers, drive_meanwhile, asked_at_step):
         ok = result is not None and result.success
-        if ok:
+        if ok and len(frontiers) >= 2:  # fewer sent no query, so there is no latency to learn from
             self.llm_latencies.append(result.latency_s)  # late answers still measure latency
+        if drive_meanwhile and self.drive_ask_step == asked_at_step:
+            self.drive_ask_step = None
+        if asked_at_step == self.given_up_step:
+            self.get_logger().info(f"dropping the LLM answer to step {asked_at_step}, which came too late")
+            return
         if self.phase in (DONE,) or self.outcome_on_arrival is not None:
             return  # already heading home; drop the answer
         if asked_at_step != self.step or self.phase not in (ASKING, DRIVING):
             self.get_logger().info(f"dropping stale LLM answer from step {asked_at_step}")
             return
+        # ASK_DRIVE whose drive ended first (reached, failed or timed out): the robot has waited for this answer
+        waited = drive_meanwhile and self.phase == ASKING
         ranking = list(result.ranking) if ok else []
         if not ranking or not 0 <= ranking[0] < len(frontiers):
             self.get_logger().warning("LLM gave no usable ranking, following the planner")
-            if not drive_meanwhile:
+            if waited:
+                self.phase = IDLE  # the drive toward the planner's frontier is over: decide again
+            elif not drive_meanwhile:
                 self.follow_planner()
             return
         best = frontiers[ranking[0]]
         target = (best.centroid.x, best.centroid.y)
-        if drive_meanwhile:
+        if waited and any(math.dist(target, b) < self.blacklist_radius_m for b in self.blacklist):
+            self.phase = IDLE  # the LLM agrees with the planner, whose frontier is reached: decide again
+            return
+        if drive_meanwhile and not waited:
             if self.current_target is not None and math.dist(target, self.current_target) < self.blacklist_radius_m:
                 return  # LLM agrees with the planner
             self.get_logger().info("LLM disagrees with the planner: re-targeting")
         self.navigate(target)
+
+    def give_up_llm_answer(self):
+        """No answer after twice max_llm_latency_s: act as for an unusable one and ignore it if it comes."""
+        self.get_logger().warning(f"no LLM answer after {2 * self.max_llm_latency_s:.0f} s, following the planner")
+        self.given_up_step = self.step
+        if self.drive_ask_step == self.step:  # ASK_DRIVE: the drive toward the planner's frontier is over
+            self.drive_ask_step = None
+            self.phase = IDLE
+        else:
+            self.follow_planner()
 
     # ------------------------------------------------------------ navigation
     def pose_stamped(self, xy):
@@ -386,6 +425,9 @@ class MissionNode(Node):
         if self.current_target is not None:  # reached or failed: never pick it again
             self.blacklist.append(self.current_target)
         self.current_target = None
+        if self.drive_ask_step == self.step:  # ASK_DRIVE got there before the answer: wait for it, as sim2d
+            self.phase = ASKING
+            return
         self.phase = IDLE
 
     def go_home(self, outcome: Outcome):
