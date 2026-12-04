@@ -178,7 +178,7 @@ def test_matches_particle_filter_exactly_when_injection_is_off(max_range):
     for pf in (plain, augmented):
         pf.max_range = max_range
         pf.particles[:] = START + np.random.default_rng(1).normal(0.0, 0.05, (300, 3))
-    for step in range(15):
+    for _ in range(15):
         scan = simulate_scan(demo_grid(), START, rng)
         for pf in (plain, augmented):
             pf.predict((0.02, 0.0, 0.01))
