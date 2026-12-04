@@ -1,0 +1,133 @@
+{
+  "meta": {
+    "bootstrap": {
+      "resamples": 2000,
+      "seed": 0
+    },
+    "cache": "data/llm_cache/llama3.2-3b.jsonl",
+    "finished_at": "2026-12-03T20:56:03+00:00",
+    "git_commit": "e7acb12",
+    "host": "http://localhost:11434",
+    "machine": "macOS-15.2-arm64-arm-64bit | Apple M2 | 16 GB",
+    "model": "llama3.2:3b",
+    "model_digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+    "n": 300,
+    "n_requested": 300,
+    "numpy": "2.5.4",
+    "ollama_version": "0.40.16",
+    "prompt_version": "frontier-rank-v1",
+    "python": "3.12.14",
+    "recorded": {
+      "machines": [
+        "macOS-15.2-arm64-arm-64bit | Apple M2 | 16 GB"
+      ],
+      "ollama_versions": [
+        "0.40.16"
+      ]
+    },
+    "sample_seed": 0,
+    "seed": 0,
+    "started_at": "2026-12-03T20:52:56+00:00",
+    "temperature": 0.0,
+    "timeout_s": 30.0,
+    "warnings": []
+  },
+  "summary": {
+    "answered": 300,
+    "both_valid": {
+      "of": 294,
+      "same_first": {
+        "ci": [
+          0.987102336807292,
+          1.0
+        ],
+        "count": 294,
+        "of": 294,
+        "rate": 1.0
+      },
+      "same_ranking": {
+        "ci": [
+          0.987102336807292,
+          1.0
+        ],
+        "count": 294,
+        "of": 294,
+        "rate": 1.0
+      }
+    },
+    "kendall_tau": {
+      "ci": [
+        1.0,
+        1.0
+      ],
+      "mean": 1.0
+    },
+    "latency_difference": {
+      "ci_s": [
+        -0.15264386331114171,
+        -0.13108288203746393
+      ],
+      "mean_s": -0.14211703888489866,
+      "ratio_of_means": 0.8148151811000299
+    },
+    "live_latency": {
+      "ci_s": [
+        0.6177345431046609,
+        0.6327769989539035
+      ],
+      "count": 300,
+      "max_s": 1.0344489580020308,
+      "mean_s": 0.6253164890311503,
+      "median_s": 0.6070985205005854,
+      "min_s": 0.47870745800901204,
+      "p95_s": 0.7501713524223306,
+      "std_s": 0.06718007404224585
+    },
+    "live_outcomes": {
+      "bad_reply": 6,
+      "error": 0,
+      "ok": 294
+    },
+    "questions": 300,
+    "recorded_latency": {
+      "ci_s": [
+        0.7587586445155587,
+        0.7761715576690815
+      ],
+      "count": 300,
+      "max_s": 1.0733217090019025,
+      "mean_s": 0.767433527916049,
+      "median_s": 0.7713611255021533,
+      "min_s": 0.5508987500215881,
+      "p95_s": 0.8830292285507312,
+      "std_s": 0.0762061664269626
+    },
+    "same_first": {
+      "ci": [
+        0.9873570287754538,
+        1.0
+      ],
+      "count": 300,
+      "of": 300,
+      "rate": 1.0
+    },
+    "same_ranking": {
+      "ci": [
+        0.9873570287754538,
+        1.0
+      ],
+      "count": 300,
+      "of": 300,
+      "rate": 1.0
+    },
+    "same_reply": {
+      "ci": [
+        0.9873570287754538,
+        1.0
+      ],
+      "count": 300,
+      "of": 300,
+      "rate": 1.0
+    }
+  }
+}
