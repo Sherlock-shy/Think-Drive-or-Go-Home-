@@ -6,7 +6,7 @@ Action server /tdgh/rank_frontiers (tdgh_interfaces/action/RankFrontiers).
 backend parameter:
   stub      - rank by frontier size, with latency `stub_latency_s` (default; no LLM needed)
   live      - core.llm.live.LiveRanker against Ollama (OLLAMA_HOST env or `ollama_host`)
-  recorded  - core.llm.recorded.RecordedRanker from `cache_path`
+  recorded  - core.llm.recorded.RecordedRanker from `cache_path` (launch argument llm_cache_path)
 With fewer than two frontiers there is nothing to rank: every backend answers at
 once with 0 s and 0 Wh, meaning no query was sent (as sim2d and core/llm do).
 After every answer it publishes an EnergyEvent so battery_node drains the LLM cost.
@@ -25,7 +25,11 @@ The ranker call runs in a worker thread, so a cancel returns at once; a slow liv
 call finishes in the background and is dropped. A cancel while an answer is held
 still leaves the answer's energy charged, since the computer has done the work.
 The hold runs in the action's execute callback, so the node spins with several
-threads: the /clock subscription and cancel requests need one of their own.
+threads: the /clock subscription and cancel requests need one of their own. Each
+question in progress holds a thread until its answer is out, so the node takes at
+most EXECUTOR_THREADS - 1 questions at a time and refuses more; with every thread
+held, the clock would stop and no answer would be released. mission_node normally
+has one question out, and treats a refused one like an unusable answer.
 """
 import math
 import os
@@ -35,7 +39,7 @@ import time
 import rclpy
 from rclpy.action import ActionServer, CancelResponse, GoalResponse
 from rclpy.callback_groups import ReentrantCallbackGroup
-from rclpy.executors import MultiThreadedExecutor
+from rclpy.executors import ExternalShutdownException, MultiThreadedExecutor
 from rclpy.node import Node
 
 from core.llm.base import LLMAnswer
@@ -47,6 +51,7 @@ from tdgh_ros import common, fallbacks
 
 HOLD_POLL_S = 0.05  # wall-clock seconds between checks of the node's clock while an answer is held
 EXECUTOR_THREADS = 4  # at least 2: one holds an answer while another receives /clock
+MAX_QUESTIONS = EXECUTOR_THREADS - 1  # questions in progress at once; one thread stays free for /clock
 
 
 class StubRanker:
@@ -77,6 +82,9 @@ class LLMNode(Node):
             from core.llm.live import LiveRanker
             self.ranker = LiveRanker(model, host)
         elif backend == "recorded":
+            if not cache:
+                raise ValueError("llm_backend:=recorded needs the answer cache: add "
+                                 "llm_cache_path:=<repo>/data/llm_cache/llama3.2-3b.jsonl")
             from core.llm.recorded import RecordedRanker
             self.ranker = RecordedRanker(cache)
         else:
@@ -84,9 +92,11 @@ class LLMNode(Node):
         self.get_logger().info(f"LLM backend: {backend}")
 
         self.energy_pub = self.create_publisher(EnergyEvent, common.ENERGY_EVENTS, 10)
+        self.questions = 0  # accepted and not answered yet
+        self.questions_lock = threading.Lock()
         self.server = ActionServer(
             self, RankFrontiers, common.RANK_FRONTIERS, self.execute,
-            goal_callback=lambda _: GoalResponse.ACCEPT,
+            goal_callback=self.on_goal,
             cancel_callback=lambda _: CancelResponse.ACCEPT,
             callback_group=ReentrantCallbackGroup())
 
@@ -99,7 +109,23 @@ class LLMNode(Node):
                 self.ranker = self.stub
             return self.stub.rank(frontiers, target, key)
 
+    def on_goal(self, _request):
+        """Takes a question only while a thread is left for /clock (module docstring)."""
+        with self.questions_lock:
+            if self.questions >= MAX_QUESTIONS:
+                self.get_logger().warning(f"{self.questions} questions in progress already, refusing another")
+                return GoalResponse.REJECT
+            self.questions += 1
+            return GoalResponse.ACCEPT
+
     def execute(self, goal_handle):
+        try:
+            return self.answer(goal_handle)
+        finally:  # however the question ends, its thread is free again
+            with self.questions_lock:
+                self.questions -= 1
+
+    def answer(self, goal_handle):
         g = goal_handle.request
         frontiers = [Frontier((f.row, f.col), f.size, list(f.nearby_objects)) for f in g.frontiers]
         box = {}
@@ -154,5 +180,10 @@ def main():
     node = LLMNode()
     executor = MultiThreadedExecutor(num_threads=EXECUTOR_THREADS)
     executor.add_node(node)
-    executor.spin()
-    rclpy.shutdown()
+    try:
+        executor.spin()
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass  # Ctrl-C, or ros2 launch stopping the node
+    finally:
+        node.destroy_node()
+        rclpy.try_shutdown()

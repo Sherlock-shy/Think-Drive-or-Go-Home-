@@ -5,6 +5,7 @@ tests/test_semantic_ros.py, which build the tdgh_interfaces messages from the .m
 """
 import csv
 import re
+import sys
 from pathlib import Path
 
 import pytest
@@ -204,3 +205,17 @@ def test_the_logger_is_installed_and_launched_with_the_runs_labels():
     assert 'DeclareLaunchArgument("run_label", default_value=""' in launch
     # csv_path keeps its default in the node: set in tdgh.yaml, it would beat -p csv_path:=... too
     assert "csv_path" not in (PKG / "config" / "tdgh.yaml").read_text()
+
+
+def test_the_logger_stops_without_a_traceback_when_ros_shuts_down(ros, monkeypatch):
+    # Ctrl-C in ros2 launch shuts the context down: spin() ends with ExternalShutdownException,
+    # and rclpy.shutdown() would raise as well, so both printed a traceback
+    shutdowns = []
+
+    def spin(node):
+        raise stand_ins.ExternalShutdownException()
+
+    monkeypatch.setattr(sys.modules["rclpy"], "spin", spin)
+    monkeypatch.setattr(sys.modules["rclpy"], "try_shutdown", lambda: shutdowns.append(1))
+    ros.load("episode_logger_node").main()
+    assert shutdowns == [1]
