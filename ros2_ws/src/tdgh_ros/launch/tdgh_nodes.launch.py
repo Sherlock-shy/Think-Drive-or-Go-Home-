@@ -4,6 +4,7 @@ and the episode logger.
   ros2 launch tdgh_ros tdgh_nodes.launch.py policy:=dqn checkpoint:=/ws/repo/experiments/results/<run>/final.pt
   ros2 launch tdgh_ros tdgh_nodes.launch.py target_object:=laptop
   ros2 launch tdgh_ros tdgh_nodes.launch.py policy:=dqn llm_backend:=live run_label:=dqn_live_1
+  ros2 launch tdgh_ros tdgh_nodes.launch.py llm_backend:=recorded llm_cache_path:=/ws/repo/data/llm_cache/llama3.2-3b.jsonl
 """
 import os
 
@@ -30,6 +31,8 @@ def generate_launch_description():
                               description="rule | dqn | never_ask | always_ask_wait | always_ask_drive | hand_tuned"),
         DeclareLaunchArgument("checkpoint", default_value="", description="DQN checkpoint (policy:=dqn)"),
         DeclareLaunchArgument("llm_backend", default_value="stub", description="stub | live | recorded"),
+        DeclareLaunchArgument("llm_cache_path", default_value="",
+                              description="answer cache to replay (llm_backend:=recorded)"),
         DeclareLaunchArgument("use_custom_planner", default_value="false",
                               description="drive A* paths via Nav2 FollowPath instead of NavigateToPose"),
         DeclareLaunchArgument("target_object", default_value="mug",
@@ -49,7 +52,8 @@ def generate_launch_description():
         node("planner_node"),
         node("localization_node"),
         node("battery_node"),
-        node("llm_node", {"backend": lc("llm_backend")}),
+        node("llm_node", {"backend": lc("llm_backend"),
+                          "cache_path": ParameterValue(lc("llm_cache_path"), value_type=str)}),
         node("policy_node", {"policy": lc("policy"),
                              "checkpoint": ParameterValue(lc("checkpoint"), value_type=str)}),
         node("mission_node", {"use_custom_planner": ParameterValue(lc("use_custom_planner"), value_type=bool),
