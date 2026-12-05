@@ -25,8 +25,10 @@ docker compose build
 docker compose run --rm --service-ports ros        # shell inside the container, repo at /ws/repo
 # inside the container:
 cd ros2_ws && colcon build --symlink-install && source install/setup.bash && cd ..
-ros2 launch tdgh_ros bringup.launch.py
+ros2 launch tdgh_ros bringup.launch.py x_pose:=6.3 y_pose:=1.0
+
 ```
+The robot starts in the office and looks for the mug. Without `x_pose` and `y_pose` it starts outside the house.
 
 Open **http://localhost:6080/vnc.html** on the Mac to see Gazebo and RViz.
 
