@@ -32,13 +32,16 @@ Some script comments point to `REPORT_NOTES.md`. These are the authors' research
 
 ## Setup
 
-- **Python:** 3.12, with numpy 1.26.4, torch 2.5.1 (CPU), gymnasium 1.4.0 and pytest 7.4.4. The figures also need matplotlib 3.10.9. These are the versions every result was made with.
+- **Python:** 3.12, with numpy 1.26.4, torch 2.5.1 (CPU), gymnasium 1.4.0 and pytest 7.4.4. The figures also need matplotlib 3.10.9. These are the versions the results in `sweep_small/`, `final_recipe/` and `real_llm_small/` were made with. `kidnap_return/` records its own in its `config.json` (numpy 2.5.4).
 - **Install first:** install the repo into the environment, `pip install -e .` from the repo root. The scripts import `core`, `sim2d` and `experiments`.
 - **Where to run:** every command runs from the repo root, in bash (Git Bash on Windows).
 - **Which Python:** the `.sh` scripts take it from `PY`, and use `python` if `PY` is not set. For example: `PY=/path/to/env/bin/python bash experiments/results/final_recipe/_analysis/run_all.sh`.
 - **Parallel jobs:** the training scripts run 5 to 15 runs at once (both `run_all.sh` scripts use `xargs -P 14` and `-P 8`; the others start every run in the background). On a smaller machine, run fewer at a time.
 - **Memory:** `dev_crossed.py` needs about 1 GB and `mc_check.py` about 3 GB.
-- **Platforms:** every result was made on one Windows PC, where each seed reproduces exactly. The sim's floating-point maths may differ slightly on another platform, so numbers re-made on Linux or macOS can differ a little from the tables.
+- **Platforms:** every result in `sweep_small/`, `final_recipe/` and `real_llm_small/` was made on one Windows PC, where each seed reproduces exactly. On another platform the same network or rule on the same maps does not give exactly the same episodes:
+  - On macOS (Apple M2, the versions above), never-ask on test maps 1000-3999 ends differently on 116 of the 3,000 small-battery maps, on 85 of the medium ones and on none of the large ones. Its successes are 1930 against 1940 in the table's run, and 2601 against 2596. The other rules and the networks that were re-scored differ on 3 to 5 % of the small-battery maps, with success rates within 0.7 points of the tables.
+  - The cause is the simulated range sensor (`_ray` in `sim2d/sensor.py`). Its four diagonal rays pass exactly through cell corners, so the next column boundary and the next row boundary are equally far, and the last bit of `cos` and `sin` decides which neighbour the ray enters first. That bit depends on the platform's maths library. With the 45 degree ray made to enter the row neighbour first, macOS gives the committed per-map results exactly.
+  - Exact reproduction of the tables therefore needs the Windows PC.
 - **Paths inside JSON files:** every JSON file here that names checkpoints (the specs, `selection.json` and the per-map score files) was written on Windows, with backslashes. On Linux or macOS, convert them all before running anything:
 
 ```
@@ -203,6 +206,8 @@ python experiments/results/real_llm_small/_analysis/plot_real.py          # figu
   - `acc_clear` 0.506.
 - **Where the settings come from:** llama3.2:3b's recorded answers. `sim_overrides.json` and `recording_summary.json` were made by the `record_llm analyse` command on the `llm-sim2d-recording` branch at `937e11f`.
 - **The energy per call was not measured.** `llm_call_wh` assumes 15 W times the mean latency.
+- **Waiting and driving are the same action here.** With these latencies (under 1 s) the robot covers less than one 0.5 m cell while the answer is pending, so in sim2d ask-while-driving does exactly what ask-and-wait does (`_lead_drive` in `sim2d/env.py`). The last line of `verdict_real.txt` checks this map by map. In Gazebo the two still differ, because the robot really moves while it waits.
+- **One battery size.** The measured LLM numbers were run on the small battery only.
 - **Post hoc only:** `posthoc_real.txt` holds comparisons added after the one-time results were seen, so they are descriptive only.
 - **Its first selection** is kept in `first_pick/`. It ran before the 30 Nov pre-scoring amendment and chose the same checkpoints and buffers; its spec lacks the `acc|` and `cost|` AskWhenClear rows.
 
