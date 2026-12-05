@@ -87,8 +87,10 @@ class LLMNode(Node):
                                  "llm_cache_path:=<repo>/data/llm_cache/llama3.2-3b.jsonl")
             from core.llm.recorded import RecordedRanker
             self.ranker = RecordedRanker(cache)
-        else:
+        elif backend == "stub":
             self.ranker = self.stub
+        else:  # a typing mistake such as llm_backend:=Live would otherwise run the stub under that name
+            raise ValueError(f"unknown llm_backend {backend!r}: use stub, live or recorded")
         self.get_logger().info(f"LLM backend: {backend}")
 
         self.energy_pub = self.create_publisher(EnergyEvent, common.ENERGY_EVENTS, 10)

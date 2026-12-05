@@ -300,6 +300,19 @@ def test_the_recorded_backend_does_not_start_without_its_cache(llm):
         llm.load("llm_node").LLMNode()
 
 
+@pytest.mark.parametrize("backend", ["Live", "lve", "ollama", ""])
+def test_an_unknown_backend_does_not_start(llm, backend):
+    # it used to run the stub, while the log and the episode CSV carried the name that was typed
+    llm.params.update(backend=backend)
+    with pytest.raises(ValueError, match="unknown llm_backend"):
+        llm.load("llm_node").LLMNode()
+
+
+def test_the_stub_backend_is_the_default(llm):
+    node = llm.load("llm_node").LLMNode()
+    assert node.ranker is node.stub
+
+
 def test_the_recorded_backend_gets_its_cache_from_the_launch_command():
     # llm_backend:=recorded had no way to give llm_node its cache: tdgh.yaml's empty cache_path beat a
     # value given at launch (see test_launch_arguments_are_not_shadowed_by_tdgh_yaml), so llm_node
