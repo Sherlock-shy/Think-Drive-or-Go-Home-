@@ -66,6 +66,8 @@ class MissionNode(Node):
         target_room_type(self.target_object)  # ValueError now, not mid-episode, for a name sim2d never uses
         self.use_custom_planner = dp("use_custom_planner", False).value
         self.goal_timeout_s = dp("goal_timeout_s", 90.0).value
+        self.max_episode_s = dp("max_episode_s", 900.0).value  # ends as a timeout
+        self.max_dock_tries = dp("max_dock_tries", 5).value
         self.dock_tolerance_m = dp("dock_tolerance_m", 0.4).value
         self.max_frontiers = dp("max_frontiers", 20).value
         self.max_llm_latency_s = dp("max_llm_latency_s", 30.0).value
@@ -94,6 +96,8 @@ class MissionNode(Node):
         # episode state
         self.phase = WAIT_INPUTS
         self.step = 0
+        self.episode_start_s = 0.0
+        self.dock_failures = 0
         self.outcome_on_arrival: Outcome | None = None
         self.last_query_t: float | None = None
         self.blacklist: list[tuple[float, float]] = []
@@ -167,13 +171,25 @@ class MissionNode(Node):
             return self.finish(Outcome.BATTERY_DEAD)
 
         if self.phase == WAIT_INPUTS:
-            ready = (self.autostart and self.frontiers is not None and self.battery is not None
-                     and self.robot_xy() is not None and self.decide_client.service_is_ready()
-                     and self.nav_client.server_is_ready())
-            if ready:
+            drive = self.follow_client if self.use_custom_planner else self.nav_client
+            checks = {"frontiers": self.frontiers is not None, "battery": self.battery is not None,
+                      "robot pose": self.robot_xy() is not None,
+                      "policy_node": self.decide_client.service_is_ready(),
+                      "llm_node": self.rank_client.server_is_ready(),
+                      "A* service": not self.use_custom_planner or self.path_client.service_is_ready(),
+                      "Nav2": drive.server_is_ready()}
+            missing = [name for name, ok in checks.items() if not ok]
+            if self.autostart and not missing:
                 self.get_logger().info("all inputs ready, starting episode")
+                self.episode_start_s = self.now_s()
                 self.phase = IDLE
+            elif missing:
+                self.get_logger().info(f"waiting for: {', '.join(missing)}", throttle_duration_sec=10.0)
             return
+        
+        if self.now_s() - self.episode_start_s > self.max_episode_s:
+            self.get_logger().warning(f"episode time limit ({self.max_episode_s:.0f} s) reached")
+            return self.finish(Outcome.TIMEOUT)
 
         if self.phase == DRIVING and self.now_s() - self.nav_started > self.goal_timeout_s:
             self.get_logger().warning("goal timed out")
@@ -424,7 +440,11 @@ class MissionNode(Node):
             at_dock = xy is not None and math.dist(xy, self.dock) <= self.dock_tolerance_m
             if succeeded or at_dock:
                 return self.finish(self.outcome_on_arrival)
-            self.get_logger().warning("failed to reach the dock, retrying")
+            self.dock_failures += 1
+            if self.dock_failures >= self.max_dock_tries:
+                self.get_logger().error(f"failed to reach the dock {self.dock_failures} times: giving up")
+                return self.finish(Outcome.TIMEOUT)
+            self.get_logger().warning(f"failed to reach the dock, retrying ({self.dock_failures})")
             return self.navigate(self.dock)
         if self.current_target is not None:  # reached or failed: never pick it again
             self.blacklist.append(self.current_target)

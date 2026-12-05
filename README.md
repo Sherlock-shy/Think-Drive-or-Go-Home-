@@ -38,7 +38,7 @@ docker compose build
 docker compose run --rm --service-ports ros
 # in the container:
 cd ros2_ws && colcon build --symlink-install && source install/setup.bash && cd ..
-ros2 launch tdgh_ros bringup.launch.py      # GUI at http://localhost:6080/vnc.html
+ros2 launch tdgh_ros bringup.launch.py x_pose:=6.3 y_pose:=1.0      # GUI at http://localhost:6080/vnc.html
 ```
 
 Setup details: [docs/ros_setup.md](docs/ros_setup.md). Topic, service and action contract, and who owns which node: [docs/ros_interfaces.md](docs/ros_interfaces.md).

@@ -66,10 +66,10 @@ localization_node:
 
 battery_node:
   ros__parameters:
-    # PLACEHOLDER numbers until Jiayi's model is calibrated
-    capacity_wh: 20.0
-    drive_wh_per_m: 0.5
-    idle_w: 5.0
+    # the small battery of sim2d
+    capacity_wh: 1.1
+    drive_wh_per_m: 0.01
+    idle_w: 4.0
     # An LLM answer costs the energy llm_node reports for it (live: measured latency x 15 W).
     # llm_call_wh is the cost of an answer that reports 0, as the stub does: llama3.2:3b's mean
     # answer, 0.77 s x 15 W (data/llm_cache/README.md; tests/test_ros_fallbacks.py checks it).
@@ -103,5 +103,5 @@ mission_node:
     llm_latency_per_frontier_s: 1.0
     map_area_m2: 108.0  # house only, Ho estimate
     # Safety shield
-    shield_margin_wh: 1.0
+    shield_margin_wh: 0.15
     shield_min_obstacle_m: 0.12
