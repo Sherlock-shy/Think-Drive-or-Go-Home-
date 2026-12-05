@@ -18,7 +18,7 @@ from core.llm.live import LiveRanker
 from core.llm.prompt import PROMPT_VERSION, build_prompt
 from core.types import Frontier
 from experiments import llm_agreement as la
-from experiments.record_llm import WARM_UP, wilson
+from experiments.record_llm import WARM_UP, mean_ci, wilson
 from sim2d.llm_sim import prompt_key
 
 MODEL = "llama3.2:3b"
@@ -293,3 +293,32 @@ def test_main_refuses_a_sample_of_nothing(tmp_path):
     cache = write_cache(tmp_path / "cache.jsonl", [A])
     with pytest.raises(SystemExit):
         la.main(["--cache", cache, "--n", "0"], make_ranker=Server().ranker)
+
+
+def test_main_samples_with_the_seed_it_is_given(tmp_path):
+    records = [cache_record([[name], []], [0, 1]) for name in ("bed", "sink", "desk", "lamp", "sofa", "tv")]
+    seeds = {seed: [i for i, _ in la.sample(records, 2, seed)] for seed in range(8)}
+    seed = next(s for s in seeds if seeds[s] != seeds[0])
+    out = tmp_path / "out"
+    assert la.main(["--cache", write_cache(tmp_path / "cache.jsonl", records), "--n", "2", "--seed", str(seed),
+                    "--out", str(out)], make_ranker=Server().ranker) == 0
+    with open(out / "pairs.csv", newline="", encoding="utf-8") as f:
+        assert [int(row["index"]) for row in csv.DictReader(f)] == seeds[seed]
+
+
+def test_failed_live_queries_that_are_not_in_a_row_do_not_stop_the_run(tmp_path):
+    names = ("bed", "sink", "desk", "lamp", "sofa", "tv", "oven", "fridge", "toilet", "bathtub")
+    records = [cache_record([[name], []], [0, 1]) for name in names]
+    server = Server(time_out=[r["prompt"] for r in records[::2]])  # 5 failures, never two in a row
+    out = tmp_path / "out"
+    assert la.main(["--cache", write_cache(tmp_path / "cache.jsonl", records), "--out", str(out)],
+                   make_ranker=server.ranker) == 0
+    summary = json.loads((out / "summary.json").read_text())["summary"]
+    assert (summary["questions"], summary["answered"], summary["live_outcomes"]["error"]) == (10, 5, 5)
+
+
+def test_the_latency_difference_interval_is_of_the_paired_differences():
+    _, rows = compared()
+    s = la.summarise(rows, resamples=200, seed=0)
+    diffs = [r["live_latency_s"] - r["recorded_latency_s"] for r in rows if r["live_outcome"] != "error"]
+    assert s["latency_difference"]["ci_s"] == list(mean_ci(diffs, 200, 0))

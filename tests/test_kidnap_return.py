@@ -987,3 +987,15 @@ def test_plot_draws_every_figure(tmp_path):
     assert kr.plot(tmp_path, rows)
     for name in ("outcomes.png", "relocalised.png", "error.png", "extra_energy.png"):
         assert (tmp_path / name).stat().st_size > 0
+
+
+def test_every_filter_is_built_on_the_robots_own_map_not_the_true_building(monkeypatch):
+    known = ASYM.copy()
+    known[1:3, 8:15] = UNKNOWN  # a room the robot has not seen, away from its way home
+    home = HomeRun(world=ASYM, known=known, start=(8, 14), dock=(1, 1), energy_wh=1.0)
+    grids, make = [], kr.make_filter
+    monkeypatch.setattr(kr, "make_filter",
+                        lambda method, grid, pose, n, seed: grids.append(grid) or make(method, grid, pose, n, seed))
+    run_building(kr.Task(home=home, index=0, seed=0, particles=50, max_steps=5))
+    assert grids and all((g.data == refine(known)).all() for g in grids)
+    assert not (refine(known) == refine(ASYM)).all()

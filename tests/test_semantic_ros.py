@@ -939,3 +939,28 @@ def test_split_frontiers_relabel_without_moving(ros):
         "fridge" in f.nearby_objects
         for f in sent[1].frontiers
     ) == 1
+
+
+def test_the_nodes_agree_on_a_map_that_is_not_square_and_does_not_start_at_zero(ros):
+    # a SLAM map is never square and its origin is never (0, 0): 40 rows x 160 columns from (-1.3, 2.1)
+    origin = (-1.3, 2.1)
+    data = np.full((40, 160), UNKNOWN)
+    data[:, 20:140] = FREE  # two frontiers: column 20 and column 139
+    fridge = (origin[0] + 30.5 * RES, origin[1] + 10.5 * RES)  # the centre of cell (10, 30)
+    objects = object_node(ros, objects=[spec("fridge", *fridge), spec("mug", 50.0, 50.0)])
+    frontiers = frontier_node(ros)
+    message = map_msg(data, origin=origin)
+    objects.subscriptions[topic(ros, "MAP")][1](message)
+    seen = objects.publishers[topic(ros, "SEEN_OBJECTS")].sent[-1]
+    assert [(o.name, o.position.x, o.position.y) for o in seen.objects] == [
+        ("fridge", pytest.approx(fridge[0]), pytest.approx(fridge[1]))]
+    frontiers.subscriptions[topic(ros, "SEEN_OBJECTS")][1](seen)
+    frontiers.subscriptions[topic(ros, "MAP")][1](message)
+    out = sorted(frontiers.publishers[topic(ros, "FRONTIERS")].sent[-1].frontiers, key=lambda f: f.col)
+    assert [(f.col, f.size) for f in out] == [(20, 40), (139, 40)]
+    for f in out:
+        assert data[f.row, f.col] == FREE
+        assert (f.centroid.x, f.centroid.y) == (pytest.approx(origin[0] + (f.col + 0.5) * RES),
+                                                pytest.approx(origin[1] + (f.row + 0.5) * RES))
+    # the fridge is 0.5 m from the left frontier and 5.4 m from the right one
+    assert [list(f.nearby_objects) for f in out] == [["fridge"], []]

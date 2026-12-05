@@ -750,3 +750,28 @@ def test_cli_record_reports_a_file_problem_without_a_traceback(tmp_path, monkeyp
     patch_live(monkeypatch)
     assert main(["record", "--model", "llama3.2:3b", "--cache", str(tmp_path), "--episodes", "1"]) == 2
     assert capsys.readouterr().err.startswith("error:")
+
+
+def test_an_answer_stamped_at_a_runs_last_second_belongs_to_that_run(tmp_path):
+    records = [answer((CLEAR[0], target), [0, 1, 2], 0.5) for target in TARGETS[:2]]
+    records[0]["recorded_at"], records[1]["recorded_at"] = "2026-11-29T01:00:00+00:00", "2026-11-29T01:44:16+00:00"
+    path = tmp_path / "a.jsonl"
+    path.write_text("".join(json.dumps(r) + "\n" for r in records))
+    (tmp_path / "a.runs.jsonl").write_text(json.dumps(
+        {"started_at": "2026-11-29T01:00:00+00:00", "finished_at": "2026-11-29T01:44:16+00:00",
+         "live_stats": {}}) + "\n")
+    (run,) = analyse(path)["latency_by_run"]
+    assert run["answers"] == 2
+
+
+def test_the_coverage_check_uses_validation_episodes_never_the_recorded_training_ones(tmp_path, monkeypatch):
+    splits = []
+
+    def spy(episodes, *, split="train", **kwargs):
+        splits.append(split)
+        return []
+
+    monkeypatch.setattr(rl, "collect_questions", spy)
+    cache = write_cache(tmp_path / "answers.jsonl", ROWS)
+    assert main(["analyse", "--cache", str(cache), "--coverage-episodes", "2", "--out", str(tmp_path / "o")]) == 0
+    assert splits and set(splits) == {"valid"}
