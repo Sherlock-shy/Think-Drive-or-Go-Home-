@@ -20,7 +20,10 @@ from sim2d.config import Sim2DConfig
 
 assert Path(baselines.__file__).resolve().is_relative_to(source)
 info = json.loads((a.initial / 'run-info.json').read_text(encoding='utf-8-sig'))
-digest = hashlib.sha256(Path(baselines.__file__).read_bytes()).hexdigest()
+# run-info.json holds the digest of a Windows checkout (CRLF line endings),
+# so hash the file with CRLF endings whatever the checkout has.
+digest = hashlib.sha256(
+    Path(baselines.__file__).read_bytes().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')).hexdigest()
 assert digest.lower() == info['baseline_sha256'].lower(), 'Baseline version changed'
 assert info['simulator_commit'] == 'ced19f4425ff374232bad89e5036fea3e26e5d3d'
 assert info['split'] == 'train' and info['base_seed'] == 0

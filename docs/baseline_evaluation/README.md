@@ -128,3 +128,36 @@ in the experiments directory.
 
 The original simulator snapshot and experimental inputs
 must be preserved to reproduce the reported results.
+
+The simulator runs use the pinned snapshot `ced19f4` as
+`--source`, not the current tree: the scripts check a hash
+of that snapshot's `core/policies/baselines.py`, and the
+tuned parameters were written into the file afterwards.
+From the repository root, in bash:
+
+```bash
+mkdir -p baseline_rerun/src baseline_rerun/initial baseline_rerun/tuning baseline_rerun/final
+git archive ced19f4 | tar -x -C baseline_rerun/src
+unzip -q docs/baseline_evaluation/data/baseline-train-initial-20261127-114753.zip -d baseline_rerun/initial
+unzip -q docs/baseline_evaluation/data/baseline-train-tuning-20261127-115709.zip -d baseline_rerun/tuning
+unzip -q docs/baseline_evaluation/data/baseline-test-final-20261127-120655.zip -d baseline_rerun/final
+
+# figures and tables from the archived episodes
+python experiments/plot_baseline_evaluation.py --final baseline_rerun/final --train baseline_rerun/tuning --out baseline_rerun/plots
+
+# the training-only search and the final 900 test episodes, run again
+python experiments/tune_baseline_train.py --source baseline_rerun/src --initial baseline_rerun/initial --out baseline_rerun/tune_again
+python experiments/run_baseline_final_eval.py --source baseline_rerun/src --initial baseline_rerun/initial --out baseline_rerun/eval_again
+```
+
+The archived runs were made on Windows with Python 3.11.9
+and numpy 2.4.6 (`manifest.json` in each zip). On macOS the
+same commands build the same 900 maps, but 321 of the 900
+episodes differ in some field and 59 in their outcome, and
+the success rates move by up to 2.7 percentage points (for
+example NeverAsk 88.67 % instead of 87.33 %). The simulated
+range sensor (`sim2d/sensor.py`) decides ties on its
+diagonal rays by the last bit of `cos` and `sin`, which
+differs between platforms. NeverAsk stays the best rule on
+success and mean return, and HandTunedRule keeps its
+99.33 % dock return rate.

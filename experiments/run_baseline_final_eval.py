@@ -28,8 +28,10 @@ from sim2d.env import TDGHEnv
 
 assert Path(baselines.__file__).resolve().is_relative_to(source)
 
+# The digest below was recorded on a Windows checkout (CRLF line endings),
+# so hash the file with CRLF endings whatever the checkout has.
 digest = hashlib.sha256(
-    Path(baselines.__file__).read_bytes()
+    Path(baselines.__file__).read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
 ).hexdigest()
 
 expected = "69F431C21C0F1C0136AE4D834C63B63C5EC8BA481821FA394CF5820F11B6BFCE"
