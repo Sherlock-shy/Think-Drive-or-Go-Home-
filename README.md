@@ -2,36 +2,174 @@
 
 Our aim is to find out when a robot should use its reasoning capabilities. The robot uses SLAM and standard frontier exploration, while a reinforcement learning (RL) controller decides when to ask an LLM, whether to keep moving while waiting for the answer, and when to return to its dock, with every action draining the same battery.
 
-Intelligent Robotics group project, University of Birmingham MSc Robotics.
+Intelligent Robotics group project (Group 20), University of Birmingham, 2026.
+
+## What is in this repository
+
+- **A 2D simulator** (`sim2d/`). The DQN controller is trained here, and every controller is compared over thousands of seeded episodes.
+- **The controllers** (`core/policies/`): the DQN, and six rule-based baselines: never ask, always ask and wait, always ask while driving, ask every few decisions, ask when the clues are unclear, and a hand-tuned rule.
+- **The LLM component** (`core/llm/`):
+  - a fixed, versioned prompt, built only from the objects the robot has seen near each frontier;
+  - a live ranker that asks a local Ollama server;
+  - llama3.2:3b's recorded answers to the 10,645 questions the robot met in sim2d (`data/llm_cache/`).
+- **Localisation** (`core/particle_filter.py`, `core/augmented_mcl.py`): Monte Carlo localisation, with Augmented MCL (Thrun, Burgard and Fox, *Probabilistic Robotics*, Table 8.3) to recover from a kidnap.
+- **A ROS 2 Jazzy and Gazebo Harmonic stack** (`ros2_ws/`): TurtleBot3, slam_toolbox, Nav2 and our nodes, for end-to-end runs with the live LLM.
+
+The same `core/` code runs in the simulator and inside the ROS 2 nodes. It never imports `rclpy`, and `tests/test_core_no_ros.py` checks that.
 
 ## Layout
 
 ```
-core/        pure Python, no ROS imports: grid, frontier, planner (A*), particle_filter (MCL),
-             battery, shield, llm/ (live + recorded rankers), policies/ (baselines + DQN)
-sim2d/       Gymnasium env (one step = one decision point)
-ros2_ws/     thin ROS 2 wrappers + launch files
-experiments/ configs, run scripts, results (experiments/results/README.md: how each result is rebuilt)
-tests/       pytest, one file per core module
-data/        llm_cache/: llama3.2:3b's recorded frontier rankings (data/llm_cache/README.md)
-docs/        ROS setup and interfaces; baseline_evaluation/: the rule-based baselines (issue #8)
-maps/        first SLAM map of turtlebot3_world
-docker/      the ROS 2 Jazzy / Gazebo Harmonic image
-Kun_navigation/ the standalone 2D navigation and particle-filter prototype; navigation/ now re-exports core/
+Think-Drive-or-Go-Home-/
+├── core/                        pure Python, shared by sim2d and ROS
+│   ├── grid.py                  occupancy grid
+│   ├── frontier.py              frontier detection
+│   ├── planner.py               A* path planning
+│   ├── particle_filter.py       Monte Carlo localisation (MCL)
+│   ├── augmented_mcl.py         Augmented MCL, kidnap recovery
+│   ├── semantic_map.py          objects seen near each frontier
+│   ├── features.py              the controller's observation
+│   ├── battery.py               shared battery model
+│   ├── shield.py                safety shield
+│   ├── reward.py                episode outcomes and rewards
+│   ├── types.py                 shared types
+│   ├── llm/
+│   │   ├── base.py              ranker interface
+│   │   ├── prompt.py            prompt building and reply parsing
+│   │   ├── live.py              live Ollama ranker
+│   │   └── recorded.py          replay and record answers
+│   └── policies/
+│       ├── base.py              controller interface
+│       ├── baselines.py         rule-based baselines
+│       └── dqn.py               the DQN (our own PyTorch code)
+├── sim2d/                       2D simulator, one step per decision
+│   ├── env.py                   Gymnasium environment
+│   ├── floorplan.py             seeded floor plans
+│   ├── sensor.py                line-of-sight range sensor
+│   ├── llm_sim.py               simulated LLM ranker
+│   ├── logic.py                 small pure helpers
+│   └── config.py                settings and their defaults
+├── experiments/
+│   ├── harness.py               training and evaluation loop
+│   ├── config.py                run configuration
+│   ├── train_dqn.py             train the DQN
+│   ├── evaluate.py              score a checkpoint
+│   ├── calibrate_sim.py         calibrate the battery sizes
+│   ├── cartpole_check.py        check the DQN learning step
+│   ├── mock_env.py              decision-level stand-in task
+│   ├── record_llm.py            record and analyse LLM answers
+│   ├── llm_agreement.py         live against recorded LLM answers
+│   ├── kidnap_return.py         kidnapped on the way home
+│   ├── kidnapping.py            kidnap test: none, fixed, Augmented
+│   ├── tune_baseline_train.py   tune the rule-based baselines
+│   ├── run_baseline_final_eval.py  score the rule-based baselines
+│   ├── plot_baseline_evaluation.py figures for the baselines
+│   ├── configs/                 training configs
+│   └── results/                 results in git (README: how to rebuild)
+│       ├── sweep_small/         small-battery development
+│       ├── final_recipe/        every battery size, ablations
+│       ├── real_llm_small/      retrained with measured LLM numbers
+│       ├── kidnap_return/       the kidnapped-robot test
+│       └── llm_agreement/       live against recorded LLM
+├── ros2_ws/src/
+│   ├── tdgh_interfaces/         7 messages, 1 service, 1 action
+│   └── tdgh_ros/
+│       ├── tdgh_ros/
+│       │   ├── mission_node.py          runs each episode
+│       │   ├── policy_node.py           DQN or baseline decisions
+│       │   ├── llm_node.py              ranks frontiers with the LLM
+│       │   ├── frontier_node.py         frontiers on the SLAM map
+│       │   ├── object_node.py           stand-in object detector
+│       │   ├── planner_node.py          A* path service
+│       │   ├── localization_node.py     particle filter
+│       │   ├── battery_node.py          energy model
+│       │   ├── episode_logger_node.py   one CSV row per episode
+│       │   ├── common.py                topic names
+│       │   └── fallbacks.py             placeholders until core is ready
+│       ├── launch/              bringup, sim, slam, nav2, tdgh_nodes
+│       └── config/              tdgh.yaml, slam and Nav2 params
+├── data/llm_cache/              llama3.2:3b's recorded answers
+├── docs/
+│   ├── ros_setup.md             Docker, launch, live LLM, smoke test
+│   ├── ros_interfaces.md        topics, services, actions, owners
+│   └── baseline_evaluation/     the rule-based baselines (issue #8)
+├── docker/                      ROS 2 Jazzy / Gazebo Harmonic image
+├── maps/                        first SLAM map, made during set-up
+├── Kun_navigation/              early navigation and PF prototype
+├── tests/                       pytest, one file per module or node
+├── .github/workflows/           pytest on every pull request
+├── docker-compose.yml
+└── pyproject.toml
 ```
-
-`core/` must never import `rclpy`, so the same code runs in the 2D simulator and inside ROS 2 nodes. `tests/test_core_no_ros.py` enforces this.
 
 ## Setup
 
+Use Python 3.12. `pyproject.toml` allows 3.10 or later, but one analysis script needs 3.12. Every result was made with numpy 1.26.4, torch 2.5.1 (CPU), gymnasium 1.4.0 and pytest 7.4.4, and the figures with matplotlib 3.10.9.
+
 ```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
 pip install -e ".[dev]"
-pytest
+pip install "matplotlib==3.10.9"
+pytest -q
 ```
 
-## ROS 2 / Gazebo
+On Windows, activate with `.venv\Scripts\activate` and run the `.sh` scripts in Git Bash. matplotlib is only needed for the figures.
 
-Everything ROS runs in one pinned Docker image (ROS 2 Jazzy, Gazebo Harmonic, TurtleBot3, slam_toolbox, Nav2). It builds natively on Apple Silicon.
+The tests need neither ROS nor Ollama. The ROS nodes are tested without ROS, and `tests/test_llm_live.py` asks a local Ollama server only when one is running.
+
+## Where each result comes from
+
+| Result | Where it is | How to re-make it |
+|---|---|---|
+| DQN against the baselines: every battery size, the battery-blind ablation, 3 actions against 4, waiting or driving while asking | `experiments/results/final_recipe/`, with `sweep_small/` for the small battery | `experiments/results/README.md` |
+| DQN retrained with the measured LLM numbers | `experiments/results/real_llm_small/` | `experiments/results/README.md` |
+| Rule-based baselines (issue #8) | `docs/baseline_evaluation/` | its README |
+| LLM latency, energy, position bias and coverage | `data/llm_cache/README.md` | `python -m experiments.record_llm analyse --cache data/llm_cache/llama3.2-3b.jsonl` |
+| Live against recorded LLM answers | `experiments/results/llm_agreement/` | `python -m experiments.llm_agreement --cache data/llm_cache/llama3.2-3b.jsonl --n 300` (needs Ollama) |
+| The kidnapped robot on its way home | `experiments/results/kidnap_return/` | `python -m experiments.kidnap_return --plots` |
+
+`experiments/results/README.md` covers the DQN folders. The other results have their own README with their settings, versions and how to read the numbers.
+
+## Training and evaluating the DQN
+
+Run from the repo root. Training runs on the 2D simulator (`sim2d/env.py`, env `tdgh`, config `experiments/configs/dqn_sim2d.json`) or on `experiments/mock_env.py`, a decision-level stand-in (env `mock`, the default config).
+
+```bash
+# 1. Check the learning step on CartPole-v1 (PASS = greedy mean return >= 475, a few minutes on a CPU)
+python -m experiments.cartpole_check
+
+# 2. Train on the 2D simulator; results go to experiments/results/<run>/
+python -m experiments.train_dqn --config experiments/configs/dqn_sim2d.json --battery small --seed 0
+python -m experiments.train_dqn --config experiments/configs/dqn_sim2d.json --battery-blind   # ablation
+
+# 3. Evaluate a checkpoint on held-out test episodes (three sets of them: --seeds 0 1 2)
+python -m experiments.evaluate --checkpoint experiments/results/<run>/final.pt --seeds 0 1 2 --out experiments/results/<run>/eval.json
+```
+
+- **LLM costs:** sim2d's default LLM costs (6 s + 1 s per frontier shown, 0.05 Wh per call) are placeholders. The measured llama3.2:3b values (0.49 s + 0.095 s per frontier, 0.0032 Wh per call) are in `experiments/results/real_llm_small/_analysis/cfg_real_llm.json`, fitted from `data/llm_cache/`.
+- **Battery sizes:** small 1.1 Wh, medium 1.55 Wh and large 2.4 Wh, calibrated with `python -m experiments.calibrate_sim`. Train one run per size: `mixed` (a size drawn per episode) is for evaluation only, since the observation does not show the capacity.
+- **Run folders:** each holds `config.json`, `episodes.csv`, `evals.csv`, `checkpoints/`, `best.pt`, `final.pt` and `summary.json`. The config records every simulator setting, so `evaluate` rebuilds the world a network was trained in. A `--out` folder that already holds a run is refused; add `--overwrite` to replace it.
+- **Error bars:** `evaluate --seeds` picks different test episodes for one checkpoint, so its mean +- std is test-episode noise. For error bars over training seeds, train one run per `--seed` and evaluate each run's `final.pt`.
+
+## LLM and kidnapped-robot experiments
+
+Run from the repo root. Figures (`--plots`) need matplotlib.
+
+```bash
+# Tables for the recorded llama3.2:3b answers (latency, energy, position bias, coverage); no Ollama needed
+python -m experiments.record_llm analyse --cache data/llm_cache/llama3.2-3b.jsonl
+# Ask a sample of the recorded questions again, live, and compare (needs Ollama with llama3.2:3b)
+python -m experiments.llm_agreement --cache data/llm_cache/llama3.2-3b.jsonl --n 300
+# Kidnapped on the way home: plain MCL, fixed injection, Augmented MCL and an informed reset
+python -m experiments.kidnap_return --plots
+```
+
+For the live LLM, install Ollama (`brew install ollama`, or the installer from ollama.com), then run `ollama serve` and `ollama pull llama3.2:3b`.
+
+## ROS 2 and Gazebo
+
+Everything ROS runs in one pinned Docker image (ROS 2 Jazzy, Gazebo Harmonic, TurtleBot3, slam_toolbox, Nav2). It builds natively on Apple Silicon and on x86.
 
 ```bash
 docker compose build
@@ -41,41 +179,21 @@ cd ros2_ws && colcon build --symlink-install && source install/setup.bash && cd 
 ros2 launch tdgh_ros bringup.launch.py x_pose:=6.3 y_pose:=1.0      # GUI at http://localhost:6080/vnc.html
 ```
 
-Setup details: [docs/ros_setup.md](docs/ros_setup.md). Topic, service and action contract, and who owns which node: [docs/ros_interfaces.md](docs/ros_interfaces.md).
+The robot starts in the office and looks for the mug. Without `x_pose` and `y_pose` it starts outside the house.
 
-## RL quickstart
-
-Run from the repo root. Training runs on the 2D simulator (`sim2d/env.py`, env `tdgh`, config `experiments/configs/dqn_sim2d.json`) or on `experiments/mock_env.py`, a decision-level stand-in (env `mock`, the default config). sim2d's default LLM costs (6 s + 1 s per frontier shown, 0.05 Wh per call) and the mock env's numbers are placeholders. The measured llama3.2:3b values (0.49 s + 0.095 s per frontier, 0.0032 Wh per call) are in `experiments/results/real_llm_small/_analysis/cfg_real_llm.json`, fitted from `data/llm_cache/` (see its README).
-
-```bash
-# 1. Check the learning step on CartPole-v1 (PASS = greedy mean return >= 475, a few minutes on a CPU)
-python -m experiments.cartpole_check
-
-# 2. Train on the 2D simulator; results go to experiments/results/<run>/
-python -m experiments.train_dqn --config experiments/configs/dqn_sim2d.json --battery small --seed 0
-python -m experiments.train_dqn --config experiments/configs/dqn_sim2d.json --battery-blind   # ablation
-#    or on the mock env (experiments/configs/dqn_mock.json, the default)
-python -m experiments.train_dqn --battery small --n-actions 3 --seed 1
-
-# 3. Evaluate a checkpoint on held-out test episodes (three sets of them: --seeds 0 1 2)
-python -m experiments.evaluate --checkpoint experiments/results/<run>/final.pt --seeds 0 1 2 --out experiments/results/<run>/eval.json
-```
-
-The simulator's battery sizes were calibrated with `python -m experiments.calibrate_sim` (baselines and scripted rules on each battery size; `--need` prints the energy never-ask needs). Its tests are in `tests/test_sim2d.py`. A simulator run's `config.json` and checkpoints record every simulator setting, so `evaluate` rebuilds the world it was trained in even after the provisional defaults are recalibrated. Train one run per battery size: `mixed` (a size drawn per episode) is for evaluation only, since the observation does not show the capacity.
-
-Each run folder holds `config.json`, `episodes.csv` (one row per training episode), `evals.csv` (greedy evals), `checkpoints/`, `best.pt` (best greedy eval once training has started), `final.pt` and `summary.json`. A `--out` folder that already holds a run is refused; add `--overwrite` to replace it.
-
-`evaluate --seeds` picks different test episodes for one checkpoint, so its mean +- std is test-episode noise, not training-seed error bars. For error bars, train one run per `--seed` and evaluate each run's `final.pt`.
-
-## LLM and kidnapped-robot experiments
-
-Run from the repo root. Figures (`--plots`) need matplotlib (the results used 3.10.9).
+Launch arguments:
+- `policy:=` chooses the controller: `rule`, `dqn`, `never_ask`, `always_ask_wait`, `always_ask_drive` or `hand_tuned`.
+- `llm_backend:=` chooses the LLM: `stub`, `live` or `recorded`.
+- `run_label:=` names the run. `episode_logger_node` adds one row per episode to `gazebo_episodes.csv`.
 
 ```bash
-# Tables for the recorded llama3.2:3b answers (latency, energy, position bias, coverage); no Ollama needed
-python -m experiments.record_llm analyse --cache data/llm_cache/llama3.2-3b.jsonl
-# Ask a sample of the recorded questions again, live, and compare (needs Ollama with llama3.2:3b)
-python -m experiments.llm_agreement --cache data/llm_cache/llama3.2-3b.jsonl --n 300
-# Kidnapped on the way home: plain MCL vs fixed injection vs Augmented MCL (experiments/results/kidnap_return/)
-python -m experiments.kidnap_return --plots
+ros2 launch tdgh_ros bringup.launch.py x_pose:=6.3 y_pose:=1.0 gui:=false policy:=always_ask_wait llm_backend:=live run_label:=wait_1
+ros2 launch tdgh_ros bringup.launch.py x_pose:=6.3 y_pose:=1.0 gui:=false policy:=dqn llm_backend:=live run_label:=dqn_1 \
+  checkpoint:=/ws/repo/experiments/results/real_llm_small/small_real_seed2/checkpoints/episode_012500.pt
 ```
+
+The DQN used in Gazebo is `real_llm_small/small_real_seed2/checkpoints/episode_012500.pt`, trained with the measured LLM numbers. For it, set `llm_latency_base_s: 0.49` and `llm_latency_per_frontier_s: 0.095` in `mission_node`'s section of `ros2_ws/src/tdgh_ros/config/tdgh.yaml`. The committed values (6.0 and 1.0) are for the final-recipe networks, and launch arguments cannot override a node's section. The battery in `tdgh.yaml` is sim2d's small battery, the one this network was trained on: 1.1 Wh, 0.01 Wh/m driving, 4 W idle and a 0.15 Wh shield margin.
+
+More detail:
+- [docs/ros_setup.md](docs/ros_setup.md): setup, the live LLM from inside the container, and a smoke test.
+- [docs/ros_interfaces.md](docs/ros_interfaces.md): topics, services, actions and who owns which node.
