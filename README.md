@@ -194,6 +194,8 @@ ros2 launch tdgh_ros bringup.launch.py x_pose:=6.3 y_pose:=1.0 gui:=false policy
 
 The DQN used in Gazebo is `real_llm_small/small_real_seed2/checkpoints/episode_012500.pt`, trained with the measured LLM numbers. For it, set `llm_latency_base_s: 0.49` and `llm_latency_per_frontier_s: 0.095` in `mission_node`'s section of `ros2_ws/src/tdgh_ros/config/tdgh.yaml`. The committed values (6.0 and 1.0) are for the final-recipe networks, and launch arguments cannot override a node's section. The battery in `tdgh.yaml` is sim2d's small battery, the one this network was trained on: 1.1 Wh, 0.01 Wh/m driving, 4 W idle and a 0.15 Wh shield margin.
 
+Our Gazebo runs of 4 and 5 December (282 runs: the house with three battery sizes, and ten test buildings of the 2D simulator) are in [experiments/results/gazebo/](experiments/results/gazebo/README.md), with every run's files, settings, launch commands and scripts. On the medium and large batteries, the live-LLM DQN used `real_llm_ml/medium_real_seed3/checkpoints/episode_018500.pt` and `real_llm_ml/large_real_seed3/checkpoints/episode_020000.pt`.
+
 More detail:
 - [docs/ros_setup.md](docs/ros_setup.md): setup, the live LLM from inside the container, and a smoke test.
 - [docs/ros_interfaces.md](docs/ros_interfaces.md): topics, services, actions and who owns which node.

@@ -20,6 +20,8 @@ The commands below re-make them. Read "Retraining on a fresh clone" first.
 | `sweep_small/` | Small-battery development: sweeps 1 and 2, policy surgery, batches 1 and 2, then the pre-registered final small-battery test on 3,000 fresh maps | small-battery results, and why the first DQN fell short |
 | `final_recipe/` | The frozen recipe on every battery size, the battery-blind ablation, 3 actions vs 4, waiting or driving while asking, and figures 1-7 | all battery sizes, ablation, 3 actions, waiting or driving |
 | `real_llm_small/` | The small battery retrained with the simulated LLM set to the measured llama3.2:3b numbers, and figure 8 | the measured LLM numbers |
+| `real_llm_ml/` | The medium and large batteries retrained the same way, 5 seeds each; the live-LLM DQN's medium and large networks in Gazebo come from it | the measured LLM numbers |
+| `gazebo/` | Our 282 Gazebo runs of 4 and 5 December: every run's files, settings and scripts; its own README says how they were made | the Gazebo results |
 | `kidnap_return/` | The kidnapped robot on its way home: plain MCL, fixed injection, Augmented MCL (Table 8.3 and our variant) and an informed reset, over 500 paired runs; its own README says how it was made | the kidnapped robot |
 
 Each folder has one run folder per training run (`<name>_seed<k>/`, out of git except the networks listed below) and an `_analysis/` folder with the scripts and their outputs.
@@ -206,12 +208,23 @@ python experiments/results/real_llm_small/_analysis/plot_real.py          # figu
 - **Post hoc only:** `posthoc_real.txt` holds comparisons added after the one-time results were seen, so they are descriptive only.
 - **Its first selection** is kept in `first_pick/`. It ran before the 30 Nov pre-scoring amendment and chose the same checkpoints and buffers; its spec lacks the `acc|` and `cost|` AskWhenClear rows.
 
+### `real_llm_ml/`: the measured LLM numbers on the medium and large batteries
+
+```
+bash experiments/results/real_llm_ml/_analysis/run_night.sh   # 5 runs per size, select on the shared-valid maps, score once on test maps 7000-9999: table_ml.txt
+```
+
+- The same five LLM settings as `real_llm_small/`, on the medium and large batteries, seeds 0-4.
+- `selection.txt` lists each run's selected checkpoint and, for each size, the network used in Gazebo.
+- `run_night.sh` is copied as it ran on the Windows PC that trained the networks, with that PC's folder paths replaced by `<scratch>` and `<conda-env>`, so it does not run elsewhere as it is.
+
 ## The trained networks in git
 
 Git holds the 99 checkpoints (8.5 MB) that the three one-time scoring specs point at, at their original paths:
 - `final_recipe/_analysis/spec_fresh.json`;
 - `sweep_small/_analysis/batch2/spec_fresh.json`;
-- `real_llm_small/_analysis/spec_fresh.json`.
+- `real_llm_small/_analysis/spec_fresh.json`;
+- `real_llm_ml/_analysis/spec_test.json` (10 more checkpoints, added with the Gazebo runs).
 
 So every final table can be re-scored without training again. The development tables, such as the policy surgery and batch 1, need networks that are not in git.
 
@@ -221,6 +234,7 @@ So every final table can be re-scored without training again. The development ta
 | `sweep_small/10k_energy_seed0-2` (old recipe) | `final.pt` |
 | `final_recipe/{medium,large}_full_seed0-4`, `{small,medium,large}_blind_seed0-4`, `small_3a_seed0-2` | selected checkpoint and `final.pt` of each |
 | `real_llm_small/small_real_seed0-7` | selected checkpoint and `final.pt` of each |
+| `real_llm_ml/{medium,large}_real_seed0-4` | selected checkpoint and `final.pt` of each |
 
 **The selection:**
 - Each run's selected checkpoint is listed in its folder's `selection.txt` (`batch2/selection.txt` for `huber10`).
@@ -239,7 +253,7 @@ So every final table can be re-scored without training again. The development ta
 | medium | `experiments/results/final_recipe/medium_full_seed4/checkpoints/episode_017500.pt` | 0.897 |
 | large | `experiments/results/final_recipe/large_full_seed1/checkpoints/episode_019500.pt` | 1.000 |
 
-With the live llama3.2:3b on the small battery, they use `experiments/results/real_llm_small/small_real_seed2/checkpoints/episode_012500.pt`, with `llm_latency_base_s: 0.49` and `llm_latency_per_frontier_s: 0.095` in `tdgh.yaml`.
+With the live llama3.2:3b on the small battery, they use `experiments/results/real_llm_small/small_real_seed2/checkpoints/episode_012500.pt`, with `llm_latency_base_s: 0.49` and `llm_latency_per_frontier_s: 0.095` in `tdgh.yaml`. On the medium and large batteries, they use `experiments/results/real_llm_ml/medium_real_seed3/checkpoints/episode_018500.pt` and `experiments/results/real_llm_ml/large_real_seed3/checkpoints/episode_020000.pt`. Our 282 Gazebo runs with all of these: [gazebo/README.md](gazebo/README.md).
 
 These networks know only sim2d's battery and inputs:
 - **Battery:** `ros2_ws/src/tdgh_ros/config/tdgh.yaml` has sim2d's small battery: a capacity of 1.1 Wh, 0.01 Wh/m driving, 4 W idle and a 0.15 Wh shield margin. For the other two sizes, set `capacity_wh` to 1.55 or 2.4.
@@ -251,7 +265,9 @@ These networks know only sim2d's battery and inputs:
 - **The other checkpoints, and each run's `config.json`, `episodes.csv`, `evals.csv` and `summary.json`.** Re-make them with the launch scripts above. `make_spec.py` also needs `evals.csv` and `summary.json`.
 - **Logs** (`_analysis/**/logs/`, `*.log`).
 - **Per-episode files** (`*.jsonl`).
-- **Four per-map score files over 1 MB.** They are needed only to re-run the statistics.
+- **Six per-map score files over 1 MB.** They are needed only to re-run the statistics.
+  - `real_llm_ml/_analysis/eval_test3000.json` (3.7 MB) is what `table_ml.py` reads. Its networks are in git, so it can be re-made from git alone: `python experiments/results/sweep_small/_analysis/eval_ckpts.py experiments/results/real_llm_ml/_analysis/spec_test.json 3000 7000 experiments/results/real_llm_ml/_analysis/eval_test3000.json test`.
+  - `real_llm_ml/_analysis/eval_valid300.json` (3.3 MB) was the input to the selection. Re-making it needs the checkpoints in `spec_valid.json`, which are not in git (`run_night.sh`).
   - `real_llm_small/_analysis/eval_fresh3000.json` (13 MB) is all that `verdict_real.py` and `plot_real.py` need. It can be re-made from git alone, because its networks are in git: `python experiments/results/sweep_small/_analysis/eval_ckpts.py experiments/results/real_llm_small/_analysis/spec_fresh.json 3000 7000 experiments/results/real_llm_small/_analysis/eval_fresh3000.json test`.
   - `real_llm_small/_analysis/eval_valid300.json` (4.8 MB) was the input to the selection. `posthoc_real.py` reads it too, together with each run's `checkpoints/episode_020000.pt`. Neither is in git, so `posthoc_real.py` needs `run_all.sh`, then `final_eval.sh`.
   - `sweep_small/_analysis/surgery_500.json` and `surgery_energy_500.json` (2.4 and 3.1 MB) are needed by `surgery_stats.py`, `dev_crossed.py` and `reviewers/stats/surgery_asis.py`. Re-making them needs sweep 1's `10k_base` and `10k_energy` networks: run `launch.sh`, then `policy_surgery.py` and `surgery_energy.py`.

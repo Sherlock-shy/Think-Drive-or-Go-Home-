@@ -1,0 +1,356 @@
+[INFO] [launch]: All log files can be found below /root/.ros/log/2026-12-05-13-32-58-457547-f16a551a6aa8-339871
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [frontier_node-1]: process started with pid [339874]
+[INFO] [object_node-2]: process started with pid [339875]
+[INFO] [planner_node-3]: process started with pid [339876]
+[INFO] [localization_node-4]: process started with pid [339877]
+[INFO] [battery_node-5]: process started with pid [339878]
+[INFO] [llm_node-6]: process started with pid [339879]
+[INFO] [policy_node-7]: process started with pid [339880]
+[INFO] [mission_node-8]: process started with pid [339881]
+[INFO] [episode_logger_node-9]: process started with pid [339882]
+[llm_node-6] [INFO] [1796477580.194072320] [llm_node]: LLM backend: stub
+[planner_node-3] [WARN] [1796477580.247935430] [planner_node]: compute_path: no map->base_footprint TF yet
+[object_node-2] [INFO] [1796477580.277208872] [object_node]: looking for 'detergent' among 28 cue objects
+[object_node-2] [INFO] [1796477580.281459236] [object_node]: seen 'tv' at (-0.50, 2.00)
+[episode_logger_node-9] [INFO] [1796477580.374983257] [episode_logger_node]: logging every episode to /tmp/run_a_b1002_medium_r1/gazebo_episodes.csv
+[mission_node-8] [INFO] [1796477580.764212394] [mission_node]: waiting for: frontiers, battery, robot pose
+[planner_node-3] [WARN] [1796477581.160634474] [planner_node]: compute_path: no map->base_footprint TF yet
+[planner_node-3] [WARN] [1796477582.233975062] [planner_node]: compute_path: no map->base_footprint TF yet
+[mission_node-8] [INFO] [1796477583.858033485] [mission_node]: all inputs ready, starting episode
+[mission_node-8] [INFO] [1796477584.385039422] [mission_node]: step 1: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477584.912977943] [mission_node]: step 2: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477587.691519309] [mission_node]: step 3: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477592.212081211] [mission_node]: step 4: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477596.119681839] [mission_node]: step 5: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[object_node-2] [INFO] [1796477596.144127595] [object_node]: seen 'bed' at (0.50, -2.00)
+[mission_node-8] [INFO] [1796477599.665965446] [mission_node]: step 6: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477606.796022292] [mission_node]: step 7: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477611.371938432] [mission_node]: step 8: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477613.111539886] [mission_node]: step 9: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477620.288495587] [mission_node]: step 10: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477625.346515776] [mission_node]: step 11: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[object_node-2] [INFO] [1796477628.148031878] [object_node]: seen 'lamp' at (0.50, -5.00)
+[mission_node-8] [INFO] [1796477630.875628720] [mission_node]: step 12: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477635.482161184] [mission_node]: step 13: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477641.290575748] [mission_node]: step 14: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477647.514183896] [mission_node]: step 15: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[object_node-2] [INFO] [1796477648.160727354] [object_node]: seen 'wardrobe' at (2.00, -5.50)
+[mission_node-8] [INFO] [1796477653.483625239] [mission_node]: step 16: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477660.368471822] [mission_node]: step 17: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477666.031556282] [mission_node]: step 18: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477669.489254130] [mission_node]: step 19: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477681.001104712] [mission_node]: step 20: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477688.374129824] [mission_node]: step 21: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477694.461727213] [mission_node]: step 22: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477698.194035108] [mission_node]: step 23: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477709.162506993] [mission_node]: step 24: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477747.140379029] [mission_node]: step 25: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477748.654777637] [mission_node]: step 26: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477757.061269281] [mission_node]: step 27: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477762.569520394] [mission_node]: step 28: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477767.723923050] [mission_node]: step 29: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477771.514527458] [mission_node]: step 30: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[object_node-2] [INFO] [1796477774.179103653] [object_node]: seen 'bathtub' at (5.50, -2.00)
+[mission_node-8] [INFO] [1796477775.957358983] [mission_node]: step 31: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477777.414344843] [mission_node]: step 32: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477782.477787967] [mission_node]: step 33: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477787.856223603] [mission_node]: step 34: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477796.493708058] [mission_node]: step 35: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477804.543680694] [mission_node]: step 36: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477804.647255841] [mission_node]: step 37: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477812.044967934] [mission_node]: step 38: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477816.332923200] [mission_node]: step 39: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477821.224418382] [mission_node]: step 40: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[object_node-2] [INFO] [1796477826.166151963] [object_node]: seen 'lamp' at (13.00, 2.00)
+[object_node-2] [INFO] [1796477828.185194462] [object_node]: seen 'tv' at (12.50, -2.00)
+[mission_node-8] [INFO] [1796477829.211094715] [mission_node]: step 41: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477831.874129256] [mission_node]: step 42: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477842.648739436] [mission_node]: step 43: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477849.609696489] [mission_node]: step 44: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[object_node-2] [INFO] [1796477850.167677695] [object_node]: seen 'sofa' at (13.50, -4.00)
+[mission_node-8] [INFO] [1796477853.308590724] [mission_node]: step 45: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477857.811259422] [mission_node]: step 46: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477861.924356191] [mission_node]: step 47: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[object_node-2] [INFO] [1796477862.210794615] [object_node]: seen 'sofa' at (10.50, -4.00)
+[mission_node-8] [INFO] [1796477868.693015109] [mission_node]: step 48: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477873.494256727] [mission_node]: step 49: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477877.176484323] [mission_node]: step 50: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477884.037654719] [mission_node]: step 51: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477885.922709420] [mission_node]: step 52: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477890.632511180] [mission_node]: step 53: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477898.963296819] [mission_node]: step 54: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[object_node-2] [INFO] [1796477916.208223077] [object_node]: seen 'fridge' at (15.00, -2.00)
+[mission_node-8] [INFO] [1796477917.348792380] [mission_node]: step 55: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [WARN] [1796477918.491154422] [mission_node]: A* found no path
+[mission_node-8] [INFO] [1796477918.703806535] [mission_node]: step 56: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [WARN] [1796477919.756465158] [mission_node]: A* found no path
+[mission_node-8] [INFO] [1796477919.913176941] [mission_node]: step 57: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [WARN] [1796477920.892415150] [mission_node]: A* found no path
+[mission_node-8] [INFO] [1796477921.131810173] [mission_node]: step 58: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477946.457112645] [mission_node]: step 59: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477953.198519928] [mission_node]: step 60: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477961.459184238] [mission_node]: step 61: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477974.074583375] [mission_node]: step 62: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[object_node-2] [INFO] [1796477974.190049991] [object_node]: seen 'oven' at (14.50, -4.00)
+[mission_node-8] [INFO] [1796477982.549654119] [mission_node]: step 63: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477989.112984691] [mission_node]: step 64: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[object_node-2] [INFO] [1796477990.210532948] [object_node]: seen 'fridge' at (15.50, -4.50)
+[mission_node-8] [INFO] [1796477993.904391804] [mission_node]: step 65: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796477997.170383557] [mission_node]: step 66: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796478005.505830175] [mission_node]: step 67: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796478018.037371632] [mission_node]: step 68: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796478049.362272954] [mission_node]: step 69: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796478070.682454456] [mission_node]: step 70: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796478075.576810265] [mission_node]: step 71: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796478077.421477456] [mission_node]: step 72: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796478081.192885981] [mission_node]: step 73: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796478091.633785917] [mission_node]: step 74: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[object_node-2] [INFO] [1796478096.201918252] [object_node]: seen 'desk' at (13.00, 6.00)
+[mission_node-8] [INFO] [1796478101.062962735] [mission_node]: step 75: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796478110.550749292] [mission_node]: step 76: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[object_node-2] [INFO] [1796478114.201616033] [object_node]: seen 'desk' at (9.50, 4.50)
+[mission_node-8] [INFO] [1796478117.200741141] [mission_node]: step 77: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796478125.077076807] [mission_node]: step 78: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796478129.501050651] [mission_node]: step 79: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796478132.953611483] [mission_node]: step 80: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796478143.373210875] [mission_node]: step 81: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[object_node-2] [INFO] [1796478148.201140970] [object_node]: seen 'washing machine' at (8.50, 4.50)
+[mission_node-8] [INFO] [1796478149.227765741] [mission_node]: step 82: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796478149.759962565] [mission_node]: step 83: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796478158.945164217] [mission_node]: step 84: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[object_node-2] [INFO] [1796478160.206517877] [object_node]: seen 'desk' at (11.00, 7.00)
+[mission_node-8] [INFO] [1796478164.864095692] [mission_node]: step 85: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796478170.416923986] [mission_node]: step 86: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796478177.450734337] [mission_node]: step 87: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796478188.380900924] [mission_node]: step 88: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[object_node-2] [INFO] [1796478242.219612732] [object_node]: seen 'washing machine' at (6.50, 2.00)
+[mission_node-8] [INFO] [1796478243.845035036] [mission_node]: step 89: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796478251.818299001] [mission_node]: step 90: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796478261.184773877] [mission_node]: step 91: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796478266.331577513] [mission_node]: step 92: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796478272.269925888] [mission_node]: step 93: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796478279.132035328] [mission_node]: step 94: policy=RETURN_DOCK executed=RETURN_DOCK shield=False
+[mission_node-8] [INFO] [1796478328.551326677] [mission_node]: episode finished: home_no_object after 94 decisions
+[episode_logger_node-9] [INFO] [1796478328.553268584] [episode_logger_node]: episode 1: home_no_object after 94 decisions, 0 LLM queries, 0 shield interventions (row added to /tmp/run_a_b1002_medium_r1/gazebo_episodes.csv)
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [episode_logger_node-9]: sending signal 'SIGINT' to process[episode_logger_node-9]
+[INFO] [mission_node-8]: sending signal 'SIGINT' to process[mission_node-8]
+[INFO] [policy_node-7]: sending signal 'SIGINT' to process[policy_node-7]
+[INFO] [llm_node-6]: sending signal 'SIGINT' to process[llm_node-6]
+[INFO] [battery_node-5]: sending signal 'SIGINT' to process[battery_node-5]
+[INFO] [localization_node-4]: sending signal 'SIGINT' to process[localization_node-4]
+[INFO] [planner_node-3]: sending signal 'SIGINT' to process[planner_node-3]
+[INFO] [object_node-2]: sending signal 'SIGINT' to process[object_node-2]
+[INFO] [frontier_node-1]: sending signal 'SIGINT' to process[frontier_node-1]
+[mission_node-8] Traceback (most recent call last):
+[mission_node-8]   File "/tmp/ovl/install/tdgh_ros/lib/tdgh_ros/mission_node", line 33, in <module>
+[mission_node-8]     sys.exit(load_entry_point('tdgh_ros==0.1.0', 'console_scripts', 'mission_node')())
+[mission_node-8]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[mission_node-8]   File "/tmp/ovl/install/tdgh_ros/lib/python3.12/site-packages/tdgh_ros/mission_node.py", line 473, in main
+[mission_node-8]     rclpy.spin(MissionNode())
+[mission_node-8]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+[mission_node-8]     executor.spin_once()
+[mission_node-8]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 926, in spin_once
+[mission_node-8]     self._spin_once_impl(timeout_sec)
+[mission_node-8]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 907, in _spin_once_impl
+[mission_node-8]     handler, entity, node = self.wait_for_ready_callbacks(
+[mission_node-8]                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[mission_node-8]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 877, in wait_for_ready_callbacks
+[mission_node-8]     return next(self._cb_iter)
+[mission_node-8]            ^^^^^^^^^^^^^^^^^^^
+[mission_node-8]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 781, in _wait_for_ready_callbacks
+[mission_node-8]     wait_set.wait(timeout_nsec)
+[mission_node-8] KeyboardInterrupt
+[policy_node-7] Traceback (most recent call last):
+[policy_node-7]   File "/tmp/ovl/install/tdgh_ros/lib/tdgh_ros/policy_node", line 33, in <module>
+[policy_node-7]     sys.exit(load_entry_point('tdgh_ros==0.1.0', 'console_scripts', 'policy_node')())
+[policy_node-7]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[policy_node-7]   File "/tmp/ovl/install/tdgh_ros/lib/python3.12/site-packages/tdgh_ros/policy_node.py", line 72, in main
+[policy_node-7]     rclpy.spin(PolicyNode())
+[policy_node-7]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+[policy_node-7]     executor.spin_once()
+[policy_node-7]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 926, in spin_once
+[policy_node-7]     self._spin_once_impl(timeout_sec)
+[policy_node-7]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 907, in _spin_once_impl
+[policy_node-7]     handler, entity, node = self.wait_for_ready_callbacks(
+[policy_node-7]                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[policy_node-7]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 877, in wait_for_ready_callbacks
+[policy_node-7]     return next(self._cb_iter)
+[policy_node-7]            ^^^^^^^^^^^^^^^^^^^
+[policy_node-7]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 781, in _wait_for_ready_callbacks
+[battery_node-5] Traceback (most recent call last):
+[battery_node-5]   File "/tmp/ovl/install/tdgh_ros/lib/tdgh_ros/battery_node", line 33, in <module>
+[battery_node-5]     sys.exit(load_entry_point('tdgh_ros==0.1.0', 'console_scripts', 'battery_node')())
+[battery_node-5]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[battery_node-5]   File "/tmp/ovl/install/tdgh_ros/lib/python3.12/site-packages/tdgh_ros/battery_node.py", line 152, in main
+[battery_node-5]     rclpy.spin(BatteryNode())
+[battery_node-5]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+[battery_node-5]     executor.spin_once()
+[battery_node-5]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 926, in spin_once
+[planner_node-3] Traceback (most recent call last):
+[planner_node-3]   File "/tmp/ovl/install/tdgh_ros/lib/tdgh_ros/planner_node", line 33, in <module>
+[planner_node-3]     sys.exit(load_entry_point('tdgh_ros==0.1.0', 'console_scripts', 'planner_node')())
+[planner_node-3]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[planner_node-3]   File "/tmp/ovl/install/tdgh_ros/lib/python3.12/site-packages/tdgh_ros/planner_node.py", line 178, in main
+[planner_node-3]     rclpy.spin(PlannerNode())
+[planner_node-3]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+[planner_node-3]     executor.spin_once()
+[planner_node-3]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 926, in spin_once
+[planner_node-3]     self._spin_once_impl(timeout_sec)
+[planner_node-3]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 916, in _spin_once_impl
+[planner_node-3]     handler()
+[planner_node-3]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/task.py", line 270, in __call__
+[planner_node-3]     self._execute_coroutine_step(self._handler)
+[planner_node-3]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/task.py", line 286, in _execute_coroutine_step
+[planner_node-3]     result = coro.send(None)
+[planner_node-3]              ^^^^^^^^^^^^^^^
+[planner_node-3]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 592, in handler
+[planner_node-3]     await call_coroutine()
+[planner_node-3]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 531, in _execute
+[planner_node-3]     response = await await_or_execute(srv.callback, request, srv.srv_type.Response())
+[planner_node-3]                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[planner_node-3]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 115, in await_or_execute
+[planner_node-3]     return callback(*args)
+[planner_node-3]            ^^^^^^^^^^^^^^^
+[planner_node-3]   File "/tmp/ovl/install/tdgh_ros/lib/python3.12/site-packages/tdgh_ros/planner_node.py", line 162, in on_compute_path
+[planner_node-3]     points = self.plan(start, goal)
+[planner_node-3]              ^^^^^^^^^^^^^^^^^^^^^^
+[planner_node-3]   File "/tmp/ovl/install/tdgh_ros/lib/python3.12/site-packages/tdgh_ros/common.py", line 50, in __call__
+[planner_node-3]     return self.core_fn(*args, **kwargs)
+[planner_node-3]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[planner_node-3]   File "/tmp/ovl/install/tdgh_ros/lib/python3.12/site-packages/tdgh_ros/planner_node.py", line 137, in _core_plan
+[planner_node-3]     g = nearest_free(reachable(plan, s), data, goal, 2 * radius)
+[planner_node-3]                      ^^^^^^^^^^^^^^^^^^
+[planner_node-3]   File "/tmp/ovl/install/tdgh_ros/lib/python3.12/site-packages/tdgh_ros/planner_node.py", line 84, in reachable
+[planner_node-3]     if 0 <= nb[0] < h and 0 <= nb[1] < w and plan[nb] == FREE and out[nb] != FREE:
+[planner_node-3]                                                                   ^^^^^^^^^^^^^^^
+[planner_node-3] KeyboardInterrupt
+[battery_node-5]     self._spin_once_impl(timeout_sec)
+[battery_node-5]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 907, in _spin_once_impl
+[battery_node-5]     handler, entity, node = self.wait_for_ready_callbacks(
+[battery_node-5]                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[battery_node-5]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 877, in wait_for_ready_callbacks
+[battery_node-5]     return next(self._cb_iter)
+[battery_node-5]            ^^^^^^^^^^^^^^^^^^^
+[battery_node-5]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 781, in _wait_for_ready_callbacks
+[battery_node-5]     wait_set.wait(timeout_nsec)
+[battery_node-5] KeyboardInterrupt
+[object_node-2] Traceback (most recent call last):
+[object_node-2]   File "/tmp/ovl/install/tdgh_ros/lib/tdgh_ros/object_node", line 33, in <module>
+[object_node-2]     sys.exit(load_entry_point('tdgh_ros==0.1.0', 'console_scripts', 'object_node')())
+[object_node-2]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[object_node-2]   File "/tmp/ovl/install/tdgh_ros/lib/python3.12/site-packages/tdgh_ros/object_node.py", line 119, in main
+[object_node-2]     rclpy.spin(ObjectNode())
+[object_node-2]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+[object_node-2]     executor.spin_once()
+[object_node-2]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 926, in spin_once
+[object_node-2]     self._spin_once_impl(timeout_sec)
+[object_node-2]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 907, in _spin_once_impl
+[object_node-2]     handler, entity, node = self.wait_for_ready_callbacks(
+[object_node-2]                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[object_node-2]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 877, in wait_for_ready_callbacks
+[object_node-2]     return next(self._cb_iter)
+[object_node-2]            ^^^^^^^^^^^^^^^^^^^
+[object_node-2]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 781, in _wait_for_ready_callbacks
+[object_node-2]     wait_set.wait(timeout_nsec)
+[object_node-2] KeyboardInterrupt
+[policy_node-7]     wait_set.wait(timeout_nsec)
+[policy_node-7] KeyboardInterrupt
+[frontier_node-1] Traceback (most recent call last):
+[frontier_node-1]   File "/tmp/ovl/install/tdgh_ros/lib/tdgh_ros/frontier_node", line 33, in <module>
+[frontier_node-1]     sys.exit(load_entry_point('tdgh_ros==0.1.0', 'console_scripts', 'frontier_node')())
+[frontier_node-1]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[frontier_node-1]   File "/tmp/ovl/install/tdgh_ros/lib/python3.12/site-packages/tdgh_ros/frontier_node.py", line 99, in main
+[frontier_node-1]     rclpy.spin(FrontierNode())
+[frontier_node-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+[frontier_node-1]     executor.spin_once()
+[frontier_node-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 926, in spin_once
+[frontier_node-1]     self._spin_once_impl(timeout_sec)
+[frontier_node-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 916, in _spin_once_impl
+[frontier_node-1]     handler()
+[frontier_node-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/task.py", line 270, in __call__
+[frontier_node-1]     self._execute_coroutine_step(self._handler)
+[frontier_node-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/task.py", line 286, in _execute_coroutine_step
+[frontier_node-1]     result = coro.send(None)
+[frontier_node-1]              ^^^^^^^^^^^^^^^
+[frontier_node-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 592, in handler
+[frontier_node-1]     await call_coroutine()
+[frontier_node-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 480, in _execute
+[frontier_node-1]     await await_or_execute(sub.callback, *msg_tuple)
+[frontier_node-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 115, in await_or_execute
+[frontier_node-1]     return callback(*args)
+[frontier_node-1]            ^^^^^^^^^^^^^^^
+[frontier_node-1]   File "/tmp/ovl/install/tdgh_ros/lib/python3.12/site-packages/tdgh_ros/frontier_node.py", line 69, in on_map
+[frontier_node-1]     self.latest = (msg.header, grid, self.detect(grid))
+[frontier_node-1]                                      ^^^^^^^^^^^^^^^^^
+[frontier_node-1]   File "/tmp/ovl/install/tdgh_ros/lib/python3.12/site-packages/tdgh_ros/common.py", line 50, in __call__
+[frontier_node-1]     return self.core_fn(*args, **kwargs)
+[frontier_node-1]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[frontier_node-1]   File "/tmp/ovl/install/tdgh_ros/lib/python3.12/site-packages/tdgh_ros/frontier_node.py", line 41, in <lambda>
+[frontier_node-1]     lambda grid: detect_frontiers(
+[frontier_node-1]                  ^^^^^^^^^^^^^^^^^
+[frontier_node-1]   File "/ws/repo/core/frontier.py", line 126, in detect_frontiers
+[frontier_node-1]     for group in frontier_groups(
+[frontier_node-1]                  ^^^^^^^^^^^^^^^^
+[frontier_node-1]   File "/ws/repo/core/frontier.py", line 42, in frontier_groups
+[frontier_node-1]     if any(grid[n] == UNKNOWN for n in neighbors(grid, tuple(p)))}
+[frontier_node-1]        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[frontier_node-1]   File "/ws/repo/core/frontier.py", line 42, in <genexpr>
+[frontier_node-1]     if any(grid[n] == UNKNOWN for n in neighbors(grid, tuple(p)))}
+[frontier_node-1]           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[frontier_node-1]   File "/ws/repo/core/grid.py", line 25, in neighbors
+[localization_node-4] Traceback (most recent call last):
+[localization_node-4]   File "/tmp/ovl/install/tdgh_ros/lib/tdgh_ros/localization_node", line 33, in <module>
+[localization_node-4]     sys.exit(load_entry_point('tdgh_ros==0.1.0', 'console_scripts', 'localization_node')())
+[localization_node-4]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[localization_node-4]   File "/tmp/ovl/install/tdgh_ros/lib/python3.12/site-packages/tdgh_ros/localization_node.py", line 172, in main
+[localization_node-4]     rclpy.spin(LocalizationNode())
+[localization_node-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+[localization_node-4]     executor.spin_once()
+[localization_node-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 926, in spin_once
+[localization_node-4]     self._spin_once_impl(timeout_sec)
+[localization_node-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 916, in _spin_once_impl
+[localization_node-4]     handler()
+[localization_node-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/task.py", line 270, in __call__
+[localization_node-4]     self._execute_coroutine_step(self._handler)
+[localization_node-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/task.py", line 286, in _execute_coroutine_step
+[localization_node-4]     result = coro.send(None)
+[localization_node-4]              ^^^^^^^^^^^^^^^
+[localization_node-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 592, in handler
+[frontier_node-1]     if valid_cell(grid, p):
+[frontier_node-1]        ^^^^^^^^^^^^^^^^^^^
+[frontier_node-1]   File "/ws/repo/core/grid.py", line 18, in valid_cell
+[localization_node-4]     await call_coroutine()
+[localization_node-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 480, in _execute
+[localization_node-4]     await await_or_execute(sub.callback, *msg_tuple)
+[localization_node-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 115, in await_or_execute
+[localization_node-4]     return callback(*args)
+[localization_node-4]            ^^^^^^^^^^^^^^^
+[localization_node-4]   File "/tmp/ovl/install/tdgh_ros/lib/python3.12/site-packages/tdgh_ros/localization_node.py", line 119, in on_scan
+[localization_node-4]     if self._try(self.pf.update, ranges, angles) is False:
+[localization_node-4]        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[localization_node-4]   File "/tmp/ovl/install/tdgh_ros/lib/python3.12/site-packages/tdgh_ros/localization_node.py", line 148, in _try
+[localization_node-4]     r = fn(*args)
+[localization_node-4]         ^^^^^^^^^
+[localization_node-4]   File "/ws/repo/core/particle_filter.py", line 134, in update
+[frontier_node-1]     and all(isinstance(x, (int, np.integer)) and not isinstance(x, bool) for x in cell)
+[frontier_node-1]         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[frontier_node-1]   File "/ws/repo/core/grid.py", line 18, in <genexpr>
+[localization_node-4]     super().update(scan_angles, scan_ranges, limit)
+[localization_node-4]   File "/ws/repo/core/particle_filter.py", line 67, in update
+[localization_node-4]     cx = np.floor((x + distance*np.cos(theta+angle))/self.resolution).astype(int)
+[localization_node-4]                                 ^^^^^^^^^^^^^^^^^^^
+[localization_node-4] KeyboardInterrupt
+[frontier_node-1]     and all(isinstance(x, (int, np.integer)) and not isinstance(x, bool) for x in cell)
+[frontier_node-1]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[frontier_node-1] KeyboardInterrupt
+[ERROR] [frontier_node-1]: process has died [pid 339874, exit code -2, cmd '/tmp/ovl/install/tdgh_ros/lib/tdgh_ros/frontier_node --ros-args -r __node:=frontier_node --params-file /tmp/ovl/install/tdgh_ros/share/tdgh_ros/config/tdgh.yaml --params-file /tmp/launch_params_0_40didv --params-file /tmp/launch_params_kbe9bl_k'].
+[ERROR] [planner_node-3]: process has died [pid 339876, exit code -2, cmd '/tmp/ovl/install/tdgh_ros/lib/tdgh_ros/planner_node --ros-args -r __node:=planner_node --params-file /tmp/ovl/install/tdgh_ros/share/tdgh_ros/config/tdgh.yaml --params-file /tmp/launch_params_uiywqi1u --params-file /tmp/launch_params_vp0zcb5z'].
+[ERROR] [localization_node-4]: process has died [pid 339877, exit code -2, cmd '/tmp/ovl/install/tdgh_ros/lib/tdgh_ros/localization_node --ros-args -r __node:=localization_node --params-file /tmp/ovl/install/tdgh_ros/share/tdgh_ros/config/tdgh.yaml --params-file /tmp/launch_params_o8ccaudc --params-file /tmp/launch_params_ikn48aiq'].
+[ERROR] [mission_node-8]: process has died [pid 339881, exit code -2, cmd '/tmp/ovl/install/tdgh_ros/lib/tdgh_ros/mission_node --ros-args -r __node:=mission_node --params-file /tmp/ovl/install/tdgh_ros/share/tdgh_ros/config/tdgh.yaml --params-file /tmp/launch_params_aea0_sjw --params-file /tmp/launch_params_yn7wzjp3'].
+[ERROR] [battery_node-5]: process has died [pid 339878, exit code -2, cmd '/tmp/ovl/install/tdgh_ros/lib/tdgh_ros/battery_node --ros-args -r __node:=battery_node --params-file /tmp/ovl/install/tdgh_ros/share/tdgh_ros/config/tdgh.yaml --params-file /tmp/launch_params_colny5n2 --params-file /tmp/launch_params_rlz1xv3p'].
+[ERROR] [policy_node-7]: process has died [pid 339880, exit code -2, cmd '/tmp/ovl/install/tdgh_ros/lib/tdgh_ros/policy_node --ros-args -r __node:=policy_node --params-file /tmp/ovl/install/tdgh_ros/share/tdgh_ros/config/tdgh.yaml --params-file /tmp/launch_params_c57zqt46 --params-file /tmp/launch_params_9zkv7bmj'].
+[ERROR] [object_node-2]: process has died [pid 339875, exit code -2, cmd '/tmp/ovl/install/tdgh_ros/lib/tdgh_ros/object_node --ros-args -r __node:=object_node --params-file /tmp/ovl/install/tdgh_ros/share/tdgh_ros/config/tdgh.yaml --params-file /tmp/launch_params_v71010_e --params-file /tmp/launch_params_8hdwzk4l'].
+[INFO] [llm_node-6]: process has finished cleanly [pid 339879]
+[INFO] [episode_logger_node-9]: process has finished cleanly [pid 339882]

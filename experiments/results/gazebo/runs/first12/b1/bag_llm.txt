@@ -1,0 +1,48 @@
+=== timeline (sim s since the first message) ===
+     5.8  WARN  planner_node: compute_path: no map->base_footprint TF yet
+     5.8  INFO  episode_logger_node: logging every episode to /tmp/run_b1/gazebo_episodes.csv
+     5.8  INFO  llm_node: LLM backend: stub
+     5.9  INFO  object_node: looking for 'mug' among 18 cue objects
+     6.2  INFO  mission_node: waiting for: frontiers, battery, robot pose, policy_node
+     6.6  WARN  planner_node: compute_path: no map->base_footprint TF yet
+     7.3  INFO  policy_node: loaded DQN (4 actions) from /ws/repo/experiments/results/sweep_small/huber10_seed3/checkpoints/episode_011000.pt
+     7.6  WARN  planner_node: compute_path: no map->base_footprint TF yet
+     9.6  INFO  mission_node: all inputs ready, starting episode
+    10.1  DECISION step 0: FOLLOW -> FOLLOW shield=False policy=dqn q=[5.52 4.90 5.02 -0.94] | bat=0.996 dock=0.000 expl=0.020 nfront=0.400 angle=0.661 ambig=1.000 lat=0.300 gap=1.000
+    10.1  INFO  mission_node: step 1: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    10.1  WARN  controller_server: No controller was specified in action call. Server will use only plugin loaded FollowPath . This warning will appear once.
+    10.1  WARN  controller_server: No goal checker was specified in parameter 'current_goal_checker'. Server will use only plugin loaded goal_checker . This warning will appear once.
+    10.1  WARN  controller_server: No progress checker was specified in parameter 'current_progress_checker'. Server will use only plugin loaded progress_checker . This warning will appear once.
+    12.1  DECISION step 1: FOLLOW -> FOLLOW shield=False policy=dqn q=[5.46 4.88 5.08 -0.94] | bat=0.994 dock=0.000 expl=0.020 nfront=0.350 angle=0.476 ambig=1.000 lat=0.300 gap=1.000
+    12.1  INFO  mission_node: step 2: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    17.1  DECISION step 2: FOLLOW -> FOLLOW shield=False policy=dqn q=[5.65 5.03 4.96 -0.94] | bat=0.987 dock=0.001 expl=0.052 nfront=0.650 angle=0.999 ambig=1.000 lat=0.300 gap=1.000
+    17.1  INFO  mission_node: step 3: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    19.9  INFO  object_node: seen 'sink' at (0.65, -2.20)
+    21.3  INFO  object_node: seen 'fridge' at (-0.10, -1.70)
+    21.6  INFO  mission_node: step 4: policy=ASK_WAIT executed=ASK_WAIT shield=False
+    21.6  DECISION step 3: ASK_WAIT -> ASK_WAIT shield=False policy=dqn q=[6.75 7.88 7.85 -1.05] | bat=0.980 dock=0.006 expl=0.076 nfront=1.000 angle=0.523 ambig=0.000 lat=0.300 gap=1.000
+    21.6  ENERGY llm: 9.000 s, 50.000 mWh
+    33.6  DECISION step 4: FOLLOW -> FOLLOW shield=False policy=dqn q=[6.96 6.84 6.85 -1.15] | bat=0.922 dock=0.007 expl=0.092 nfront=1.000 angle=0.155 ambig=0.000 lat=0.300 gap=0.040
+    33.6  INFO  mission_node: step 5: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    36.1  DECISION step 5: FOLLOW -> FOLLOW shield=False policy=dqn q=[5.90 5.25 5.16 -1.26] | bat=0.916 dock=0.011 expl=0.102 nfront=1.000 angle=0.310 ambig=0.667 lat=0.300 gap=0.048
+    36.1  INFO  mission_node: step 6: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    39.6  DECISION step 6: ASK_DRIVE -> ASK_DRIVE shield=False policy=dqn q=[6.91 6.90 6.93 -1.18] | bat=0.911 dock=0.019 expl=0.129 nfront=1.000 angle=0.165 ambig=0.000 lat=0.300 gap=0.060
+    39.6  INFO  mission_node: step 7: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+    39.6  ENERGY llm: 9.000 s, 50.000 mWh
+    42.6  INFO  object_node: found the target 'mug' at (-0.85, -4.90) in the map frame
+    42.6  OBJECT FOUND
+    42.6  INFO  mission_node: object found: returning to dock
+    53.0  INFO  mission_node: episode finished: success after 7 decisions
+    53.0  OUTCOME success
+    53.0  INFO  episode_logger_node: episode 1: success after 7 decisions, 2 LLM queries, 0 shield interventions (row added to /tmp/run_b1/gazebo_episodes.csv)
+    70.1  WARN  map_saver: Free threshold unspecified. Setting it to default value: 0.250000
+    70.1  WARN  map_saver: Occupied threshold unspecified. Setting it to default value: 0.650000
+
+=== totals ===
+decisions: 7 | executed: {'FOLLOW': 5, 'ASK_WAIT': 1, 'ASK_DRIVE': 1} | requested: {'FOLLOW': 5, 'ASK_WAIT': 1, 'ASK_DRIVE': 1} | shield interventions: 0
+asks executed: 2 | LLM energy events: 2
+LLM latency s: min 9.000 median 9.000 max 9.000 | energy total 100.000 mWh
+latency input (x 30 s): 9.00 9.00 9.00 9.00 9.00 9.00 9.00
+battery: 1.0996 of 1.10 Wh at start -> 0.9003 Wh (0.818) at the end, depleted=False
+distance driven (odom): 5.43 m over 72 sim s
+object found at: 42.6 s | outcome: success at 53.0 s

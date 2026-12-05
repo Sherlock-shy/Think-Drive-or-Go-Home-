@@ -1,0 +1,79 @@
+diff -ru <scratch>/ovl_c1/tdgh_ros/config/tdgh.yaml <scratch>/ovl_c_b1004_small_r3/tdgh_ros/config/tdgh.yaml
+--- <scratch>/ovl_c1/tdgh_ros/config/tdgh.yaml	2026-12-04 08:53:31.163289800 +0000
++++ <scratch>/ovl_c_b1004_small_r3/tdgh_ros/config/tdgh.yaml	2026-12-05 07:27:21.867130800 +0000
+@@ -18,7 +18,7 @@
+   ros__parameters:
+     # target_object, world, spawn_x and spawn_y come from the launch arguments target_object,
+     # world, x_pose and y_pose (Gazebo's spawn point, where the map frame starts).
+-    objects_world: turtlebot3_house    # the world the objects below label; another world stops the node
++    objects_world: building_1004
+     spawn_yaw: 0.0
+     seen_radius_m: 0.25      # mapped free floor this close, in clear view, means seen
+     # turtlebot3_house labelled with sim2d's names (core.features), "name x y" in Gazebo
+@@ -27,36 +27,27 @@
+     # free floor at least 0.35 m from the walls and furniture at laser height. The robot
+     # starts outside the front door (x 0.7 to 1.6 at y -0.2), so no object is in view.
+     objects:
+-      # bathroom, x -7.4 to -5.2, y -3.9 to 0.9: door north to the bedroom
+-      - "toilet -6.30 0.35"
+-      - "sink -6.10 -1.80"
+-      - "bathtub -6.90 -3.20"
+-      - "towel -6.90 -1.00"
+-      # bedroom, x -7.4 to -5.2, y 1.0 to 5.2: archway east to the living room
+-      - "wardrobe -6.55 1.40"
+-      - "lamp -5.75 3.30"
+-      - "bed -6.80 3.20"
+-      - "pillow -6.90 4.20"
+-      # living room, x -5.1 to -0.1, y -0.1 to 5.2: open east to the entrance hall
+-      - "sofa -0.55 0.40"
+-      - "tv -4.55 3.30"
+-      - "lamp -2.66 1.55"
+-      - "remote control -1.40 2.40"
+-      # laundry, x 0.0 to 2.2, y 1.0 to 5.2: door east to the office at its north end
+-      - "washing machine 1.75 4.60"
+-      - "ironing board 0.60 3.00"
+-      - "sink 0.60 1.50"
+-      - "detergent 1.20 2.50"
+-      # office, x 2.4 to 7.4, y -0.1 to 5.2: doors to the hall, the laundry and the kitchen
+-      - "desk 2.85 0.45"
+-      - "lamp 2.85 4.60"
+-      - "bookshelf 5.20 4.35"
+-      - "laptop 4.88 1.90"
+-      # kitchen, x 5.0 to 7.4, y -5.2 to -0.3: door north to the office
+-      - "fridge 6.20 -0.70"
+-      - "sink 6.95 -1.20"
+-      - "oven 6.90 -4.70"
+-      - "mug 5.45 -3.90"
++      - "bed 3.75 6.25"
++      - "lamp 8.25 6.25"
++      - "sink 18.75 6.25"
++      - "tv 2.75 9.25"
++      - "sofa 7.25 14.25"
++      - "fridge 11.25 9.25"
++      - "oven 8.25 14.25"
++      - "sink 17.75 9.25"
++      - "lamp 2.75 4.75"
++      - "bed 1.25 3.25"
++      - "tv 9.25 3.75"
++      - "lamp 9.25 6.25"
++      - "sink 15.25 6.25"
++      - "sink 16.75 1.75"
++      - "sofa 2.25 11.25"
++      - "sofa 7.25 10.25"
++      - "oven 14.25 14.25"
++      - "sink 11.25 13.25"
++      - "sink 17.25 13.25"
++      - "ironing board 16.75 14.25"
++      - "kettle 9.75 11.25"
+ 
+ localization_node:
+   ros__parameters:
+@@ -101,7 +92,7 @@
+     # experiments/results/real_llm_small/_analysis/cfg_real_llm.json (0.49 and 0.095).
+     llm_latency_base_s: 0.49
+     llm_latency_per_frontier_s: 0.095
+-    map_area_m2: 108.0         # 0 = use the current SLAM map extent
++    map_area_m2: 257.0
+     # Safety shield
+     shield_margin_wh: 0.15
+     shield_min_obstacle_m: 0.12

@@ -1,0 +1,13 @@
+run,start,policy,outcome,decisions,llm_questions,llm_answers,llm_mean_s,time_s,mug_found_after_s,distance_m,battery_left_pct,shield_interventions,max_position_error_m,no_path,llm_failed,explored_m2
+a1,"office (6.3, 1.0)","rule-based, never asks",success,49,0,0,,387,374,71.2,26,0,0.09,0,0,99.8
+b1,"office (6.3, 1.0)",DQN + slow stub LLM,success,7,2,2,9.0,43,32,5.7,84,0,0.0,0,0,15.2
+c1,"office (6.3, 1.0)",DQN + live llama3.2:3b,success,6,4,4,0.3746,45,32,8.3,91,0,0.01,0,0,20.0
+a2,"office west (3.0, 2.0)","rule-based, never asks",success,11,0,0,,81,56,17.0,84,0,0.03,0,0,37.5
+b2,"office west (3.0, 2.0)",DQN + slow stub LLM,success,13,2,2,9.0,99,73,16.3,73,0,0.03,0,0,37.4
+c2,"office west (3.0, 2.0)",DQN + live llama3.2:3b,success,12,3,3,0.4168,85,57,15.6,83,0,0.06,0,0,36.3
+a3,"living room (-2.0, 1.5)","rule-based, never asks",success,48,0,0,,416,376,87.9,14,0,0.21,2,0,96.2
+b3,"living room (-2.0, 1.5)",DQN + slow stub LLM,home_no_object,40,2,2,9.0,345,,73.8,19,0,0.13,0,0,92.1
+c3,"living room (-2.0, 1.5)",DQN + live llama3.2:3b,success,38,18,18,0.4042,314,272,68.8,30,0,0.14,1,0,97.9
+a4,"bedroom (-6.0, 3.0)","rule-based, never asks",shield,46,0,0,,404,,90.5,14,1,0.15,1,0,93.6
+b4,"bedroom (-6.0, 3.0)",DQN + slow stub LLM,success,37,3,3,9.0,299,238,60.4,26,0,0.14,1,0,88.3
+c4,"bedroom (-6.0, 3.0)",DQN + live llama3.2:3b,home_no_object,38,21,21,0.3323,379,,84.5,16,0,0.22,3,0,85.0

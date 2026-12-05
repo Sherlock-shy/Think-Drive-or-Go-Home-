@@ -1,0 +1,195 @@
+--- a/tdgh_ros/planner_node.py
++++ b/tdgh_ros/planner_node.py
+@@ -21 +21 @@
+-from core.grid import FREE, OCCUPIED, OccupancyGrid as CoreGrid
++from core.grid import FREE, OCCUPIED, UNKNOWN, OccupancyGrid as CoreGrid
+@@ -26,5 +26,4 @@
+-def inflate_walls(data: np.ndarray, radius_cells: int) -> np.ndarray:
+-    """Copy of the map where free cells within radius_cells of a wall become occupied."""
+-    walls = data == OCCUPIED
+-    grown = walls.copy()
+-    h, w = walls.shape
++def grow(mask: np.ndarray, radius_cells: int) -> np.ndarray:
++    """Copy of the mask with every True cell grown to a disk of radius_cells."""
++    grown = mask.copy()
++    h, w = mask.shape
+@@ -37 +36,6 @@
+-            grown[dst] |= walls[src]
++            grown[dst] |= mask[src]
++    return grown
++
++
++def inflate_walls(data: np.ndarray, radius_cells: int) -> np.ndarray:
++    """Copy of the map where free cells within radius_cells of a wall become occupied."""
+@@ -39 +43,12 @@
+-    out[grown & (data == FREE)] = OCCUPIED
++    out[grow(data == OCCUPIED, radius_cells) & (data == FREE)] = OCCUPIED
++    return out
++
++
++def fill_gaps(data: np.ndarray, radius_cells: int) -> np.ndarray:
++    """Copy of the map where unmapped cells within radius_cells of mapped free floor count as free.
++
++    slam_toolbox ignores laser beams that hit nothing in range, so thin unmapped strips stay between the
++    beams, even across an open doorway, and A* would find no way through. Walls are grown after this.
++    """
++    out = data.copy()
++    out[grow(data == FREE, radius_cells) & (data == UNKNOWN)] = FREE
+@@ -44 +59,5 @@
+-    """The robot stands on free space: clear grown and unknown cells within its radius (real walls stay)."""
++    """The robot stands on free space: clear grown and unknown cells around it (real walls stay).
++
++    Only as far as the nearest floor where the robot fits, at most radius_cells: clearing more would
++    let the path leave too close past a table leg.
++    """
+@@ -47,2 +66,21 @@
+-    disk = (rows - start[0]) ** 2 + (cols - start[1]) ** 2 <= radius_cells ** 2
+-    out[disk & (raw != OCCUPIED)] = FREE
++    dist2 = (rows - start[0]) ** 2 + (cols - start[1]) ** 2
++    fits = dist2[inflated == FREE]
++    limit = min(fits.min(), radius_cells ** 2) if fits.size else radius_cells ** 2
++    out[(dist2 <= limit) & (raw != OCCUPIED)] = FREE
++    return out
++
++
++def reachable(plan, start):
++    """Copy of plan where only the free cells that can be reached from start stay FREE."""
++    h, w = plan.shape
++    out = np.full_like(plan, OCCUPIED)
++    if not (0 <= start[0] < h and 0 <= start[1] < w):
++        return out
++    out[start] = FREE
++    queue = deque([start])
++    while queue:
++        r, c = queue.popleft()
++        for nb in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
++            if 0 <= nb[0] < h and 0 <= nb[1] < w and plan[nb] == FREE and out[nb] != FREE:
++                out[nb] = FREE
++                queue.append(nb)
+@@ -74 +112,2 @@
+-        self.robot_radius_m = self.declare_parameter("robot_radius_m", 0.22).value
++        self.robot_radius_m = self.declare_parameter("robot_radius_m", 0.26).value
++        self.gap_m = self.declare_parameter("gap_m", 0.15).value  # unmapped gaps this close to free floor are crossed
+@@ -85,0 +125 @@
++        data = fill_gaps(data, int(round(self.gap_m / res)))
+@@ -91 +130,0 @@
+-        radius = int(np.ceil(self.robot_radius_m / res))
+@@ -93,6 +132,10 @@
+-        cells_data = free_start(self.inflated, data, s, radius)
+-        g = nearest_free(cells_data, data, fallbacks.world_to_cell(*goal_xy, res, origin), 2 * radius)
+-        if g is None:
+-            return None  # nowhere within 2 robot radii of the goal fits the robot: unreachable
+-        cells = astar(CoreGrid(cells_data, res, origin), s, g)
+-        return None if cells is None else [fallbacks.cell_to_world(c, res, origin) for c in cells]
++        goal = fallbacks.world_to_cell(*goal_xy, res, origin)
++        full = int(np.ceil(self.robot_radius_m / res))
++        for radius in (full, full - 1):  # second try one cell closer to the walls, for narrow ways through
++            inflated = self.inflated if radius == full else inflate_walls(data, radius)
++            plan = free_start(inflated, data, s, radius)
++            g = nearest_free(reachable(plan, s), data, goal, 2 * radius)
++            if g is not None:
++                cells = astar(CoreGrid(plan, res, origin), s, g)
++                return None if cells is None else [fallbacks.cell_to_world(c, res, origin) for c in cells]
++        return None  # nowhere within 2 robot radii of the goal can be reached
+--- a/config/nav2_params.yaml
++++ b/config/nav2_params.yaml
+@@ -125,26 +125,6 @@
+-      yaw_goal_tolerance: 0.25
+-    FollowPath:
+-      plugin: "dwb_core::DWBLocalPlanner"
+-      debug_trajectory_details: true
+-      min_vel_x: 0.0
+-      min_vel_y: 0.0
+-      max_vel_x: 0.3
+-      max_vel_y: 0.0
+-      max_vel_theta: 1.0
+-      min_speed_xy: 0.0
+-      max_speed_xy: 0.3
+-      min_speed_theta: 0.0
+-      # Add high threshold velocity for turtlebot 3 issue.
+-      # https://github.com/ROBOTIS-GIT/turtlebot3_simulations/issues/75
+-      acc_lim_x: 3.0
+-      acc_lim_y: 0.0
+-      acc_lim_theta: 3.2
+-      decel_lim_x: -2.5
+-      decel_lim_y: 0.0
+-      decel_lim_theta: -3.2
+-      vx_samples: 20
+-      vy_samples: 0
+-      vtheta_samples: 40
+-      sim_time: 1.5
+-      linear_granularity: 0.05
+-      angular_granularity: 0.025
++      yaw_goal_tolerance: 6.28  # tdgh: was 0.25; the final heading does not matter here
++    FollowPath:  # tdgh: pure pursuit; upstream's DWB stood still when the path began behind the robot
++      plugin: "nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController"
++      desired_linear_vel: 0.3
++      lookahead_dist: 0.3  # keep above xy_goal_tolerance (0.25), or the robot never drives
++      use_velocity_scaled_lookahead_dist: false
+@@ -152,15 +132,13 @@
+-      xy_goal_tolerance: 0.05
+-      trans_stopped_velocity: 0.25
+-      short_circuit_trajectory_evaluation: true
+-      stateful: true
+-      critics: ["RotateToGoal", "Oscillation", "BaseObstacle", "GoalAlign", "PathAlign", "PathDist", "GoalDist"]
+-      BaseObstacle.scale: 0.02
+-      PathAlign.scale: 32.0
+-      PathAlign.forward_point_distance: 0.1
+-      GoalAlign.scale: 24.0
+-      GoalAlign.forward_point_distance: 0.1
+-      PathDist.scale: 32.0
+-      GoalDist.scale: 24.0
+-      RotateToGoal.scale: 32.0
+-      RotateToGoal.slowing_factor: 5.0
+-      RotateToGoal.lookahead_time: -1.0
++      use_rotate_to_heading: true
++      rotate_to_heading_min_angle: 0.6
++      rotate_to_heading_angular_vel: 0.8
++      max_angular_accel: 2.0
++      allow_reversing: false
++      use_collision_detection: true
++      max_allowed_time_to_collision_up_to_carrot: 1.0
++      use_regulated_linear_velocity_scaling: true
++      regulated_linear_scaling_min_radius: 0.5
++      regulated_linear_scaling_min_speed: 0.1
++      use_cost_regulated_linear_velocity_scaling: false
++      min_approach_linear_velocity: 0.05
++      approach_velocity_scaling_dist: 0.3
+@@ -179 +157 @@
+-      resolution: 0.05
++      resolution: 0.025  # tdgh: was 0.05; with bigger cells pure pursuit refused to drive past corners
+--- a/config/slam_params.yaml
++++ b/config/slam_params.yaml
+@@ -40 +40 @@
+-    transform_timeout: 1.0
++    transform_timeout: 3.0  # tdgh: was 0.2; Docker's clock steps back on this PC and Nav2 then aborted goals
+@@ -59,2 +59,2 @@
+-    loop_match_minimum_response_coarse: 0.35    
+-    loop_match_minimum_response_fine: 0.45
++    loop_match_minimum_response_coarse: 0.5  # tdgh: was 0.35
++    loop_match_minimum_response_fine: 0.65  # tdgh: was 0.45
+@@ -68 +68 @@
+-    loop_search_space_dimension: 8.0
++    loop_search_space_dimension: 1.5  # tdgh: was 8.0; it joined two rooms through their wall
+--- a/config/tdgh.yaml
++++ b/config/tdgh.yaml
+@@ -70,3 +70,3 @@
+-    capacity_wh: 20.0
+-    drive_wh_per_m: 0.5
+-    idle_w: 5.0
++    capacity_wh: 1.1
++    drive_wh_per_m: 0.01
++    idle_w: 4.0
+@@ -81,2 +81,2 @@
+-    stub_latency_s: 2.0
+-    stub_energy_wh: 0.0      # 0: battery_node charges its llm_call_wh
++    stub_latency_s: 9.0
++    stub_energy_wh: 0.05      # 0: battery_node charges its llm_call_wh
+@@ -104 +104 @@
+-    map_area_m2: 0.0         # 0 = use the current SLAM map extent
++    map_area_m2: 108.0         # 0 = use the current SLAM map extent
+@@ -106 +106 @@
+-    shield_margin_wh: 1.0
++    shield_margin_wh: 0.15
+
+scratch copy ready: <scratch>\ovl_b1\tdgh_ros

@@ -1,0 +1,368 @@
+=== timeline (sim s since the first message) ===
+     0.0  WARN  bt_navigator: Error_code parameters were not set. Using default values of: follow_path_error_code compute_path_error_code
+Make sure these match your BT and there are not other sources of error codes youreported to your application
+     0.0  WARN  slam_toolbox: maximum laser range setting (20.0 m) exceeds the capabilities of the used Lidar (3.5 m)
+     6.3  INFO  llm_node: LLM backend: live
+     6.3  WARN  planner_node: compute_path: no map->base_footprint TF yet
+     6.4  INFO  episode_logger_node: logging every episode to /tmp/run_c_b1001_medium_r1/gazebo_episodes.csv
+     6.4  INFO  object_node: looking for 'cushion' among 25 cue objects
+     6.6  INFO  mission_node: waiting for: frontiers, battery, robot pose, policy_node
+     6.9  WARN  planner_node: compute_path: no map->base_footprint TF yet
+     7.9  WARN  planner_node: compute_path: no map->base_footprint TF yet
+     8.3  INFO  policy_node: loaded DQN (4 actions) from /ws/repo/experiments/results/real_llm_ml/medium_real_seed3/checkpoints/episode_018500.pt
+     8.9  WARN  planner_node: compute_path: no map->base_footprint TF yet
+     9.4  INFO  mission_node: all inputs ready, starting episode
+     9.9  WARN  mission_node: energy to dock unknown, waiting
+    10.9  DECISION step 0: FOLLOW -> FOLLOW shield=False policy=dqn q=[6.89 6.86 6.80 -0.96] | bat=0.997 dock=0.000 expl=0.011 nfront=0.300 angle=0.531 ambig=1.000 lat=0.026 gap=1.000
+    10.9  INFO  mission_node: step 1: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    10.9  WARN  controller_server: No controller was specified in action call. Server will use only plugin loaded FollowPath . This warning will appear once.
+    10.9  WARN  controller_server: No goal checker was specified in parameter 'current_goal_checker'. Server will use only plugin loaded goal_checker . This warning will appear once.
+    10.9  WARN  controller_server: No progress checker was specified in parameter 'current_progress_checker'. Server will use only plugin loaded progress_checker . This warning will appear once.
+    17.9  INFO  mission_node: step 2: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    17.9  DECISION step 1: FOLLOW -> FOLLOW shield=False policy=dqn q=[6.89 6.86 6.81 -1.01] | bat=0.991 dock=0.003 expl=0.019 nfront=0.400 angle=0.540 ambig=1.000 lat=0.026 gap=1.000
+    19.9  INFO  mission_node: step 3: policy=ASK_WAIT executed=ASK_WAIT shield=False
+    19.9  DECISION step 2: ASK_WAIT -> ASK_WAIT shield=False policy=dqn q=[6.67 6.78 6.73 -0.92] | bat=0.988 dock=0.005 expl=0.025 nfront=0.450 angle=0.062 ambig=1.000 lat=0.026 gap=1.000
+    20.2  ENERGY llm: 0.502 s, 2.093 mWh
+    27.4  INFO  object_node: seen 'desk' at (3.50, 2.50)
+    27.9  DECISION step 3: FOLLOW -> FOLLOW shield=False policy=dqn q=[6.76 6.72 6.69 -0.96] | bat=0.975 dock=0.011 expl=0.033 nfront=0.350 angle=0.161 ambig=1.000 lat=0.026 gap=0.027
+    27.9  INFO  mission_node: step 4: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    30.4  DECISION step 4: FOLLOW -> FOLLOW shield=False policy=dqn q=[6.77 6.73 6.67 -0.75] | bat=0.971 dock=0.014 expl=0.036 nfront=0.400 angle=0.860 ambig=1.000 lat=0.026 gap=0.035
+    30.4  INFO  mission_node: step 5: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    34.4  DECISION step 5: FOLLOW -> FOLLOW shield=False policy=dqn q=[6.76 6.69 6.69 -0.98] | bat=0.967 dock=0.016 expl=0.044 nfront=0.600 angle=0.283 ambig=1.000 lat=0.026 gap=0.048
+    34.4  INFO  mission_node: step 6: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    39.9  DECISION step 6: FOLLOW -> FOLLOW shield=False policy=dqn q=[6.69 6.65 6.63 -0.88] | bat=0.960 dock=0.020 expl=0.053 nfront=0.600 angle=0.666 ambig=1.000 lat=0.026 gap=0.067
+    39.9  INFO  mission_node: step 7: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    44.4  DECISION step 7: FOLLOW -> FOLLOW shield=False policy=dqn q=[6.70 6.64 6.65 -1.00] | bat=0.954 dock=0.025 expl=0.059 nfront=0.650 angle=0.335 ambig=1.000 lat=0.026 gap=0.082
+    44.4  INFO  mission_node: step 8: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    49.9  DECISION step 8: FOLLOW -> FOLLOW shield=False policy=dqn q=[6.71 6.67 6.68 -1.01] | bat=0.948 dock=0.025 expl=0.066 nfront=0.750 angle=0.281 ambig=1.000 lat=0.026 gap=0.100
+    49.9  INFO  mission_node: step 9: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    53.9  DECISION step 9: FOLLOW -> FOLLOW shield=False policy=dqn q=[6.68 6.65 6.65 -0.99] | bat=0.943 dock=0.029 expl=0.070 nfront=0.750 angle=0.427 ambig=1.000 lat=0.026 gap=0.113
+    53.9  INFO  mission_node: step 10: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    57.4  INFO  mission_node: step 11: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    57.4  DECISION step 10: FOLLOW -> FOLLOW shield=False policy=dqn q=[6.67 6.66 6.65 -0.99] | bat=0.938 dock=0.031 expl=0.079 nfront=0.800 angle=0.238 ambig=1.000 lat=0.026 gap=0.125
+    61.4  INFO  mission_node: step 12: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    61.4  DECISION step 11: FOLLOW -> FOLLOW shield=False policy=dqn q=[6.59 6.56 6.57 -1.04] | bat=0.933 dock=0.036 expl=0.083 nfront=0.700 angle=0.254 ambig=1.000 lat=0.026 gap=0.138
+    74.7  ERROR controller_server: Failed to make progress
+    74.7  WARN  controller_server: [follow_path] [ActionServer] Aborting handle.
+    74.9  DECISION step 12: ASK_WAIT -> ASK_WAIT shield=False policy=dqn q=[6.59 6.62 6.53 -0.87] | bat=0.920 dock=0.045 expl=0.093 nfront=0.800 angle=0.751 ambig=1.000 lat=0.026 gap=0.183
+    74.9  INFO  mission_node: step 13: policy=ASK_WAIT executed=ASK_WAIT shield=False
+    75.2  ENERGY llm: 0.403 s, 1.681 mWh
+    83.9  INFO  mission_node: step 14: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    83.9  DECISION step 13: FOLLOW -> FOLLOW shield=False policy=dqn q=[6.51 6.44 6.44 -1.01] | bat=0.910 dock=0.046 expl=0.094 nfront=0.650 angle=0.485 ambig=1.000 lat=0.026 gap=0.030
+    86.9  INFO  mission_node: step 15: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    86.9  DECISION step 14: FOLLOW -> FOLLOW shield=False policy=dqn q=[6.43 6.35 6.33 -1.03] | bat=0.907 dock=0.047 expl=0.094 nfront=0.550 angle=0.177 ambig=1.000 lat=0.026 gap=0.040
+    88.0  INFO  object_node: seen 'washing machine' at (6.00, 2.00)
+    96.4  INFO  mission_node: step 16: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    96.4  DECISION step 15: FOLLOW -> FOLLOW shield=False policy=dqn q=[6.56 6.54 6.48 -0.92] | bat=0.895 dock=0.051 expl=0.102 nfront=0.850 angle=0.465 ambig=1.000 lat=0.026 gap=0.072
+   102.4  DECISION step 16: ASK_WAIT -> ASK_WAIT shield=False policy=dqn q=[6.63 6.65 6.55 -0.83] | bat=0.887 dock=0.049 expl=0.114 nfront=1.000 angle=0.181 ambig=1.000 lat=0.026 gap=0.092
+   102.4  INFO  mission_node: step 17: policy=ASK_WAIT executed=ASK_WAIT shield=False
+   102.7  ENERGY llm: 0.343 s, 1.430 mWh
+   108.9  DECISION step 17: FOLLOW -> FOLLOW shield=False policy=dqn q=[6.63 6.61 6.51 -0.87] | bat=0.877 dock=0.055 expl=0.121 nfront=0.950 angle=0.410 ambig=1.000 lat=0.026 gap=0.022
+   108.9  INFO  mission_node: step 18: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   113.4  DECISION step 18: FOLLOW -> FOLLOW shield=False policy=dqn q=[6.63 6.61 6.51 -0.84] | bat=0.873 dock=0.058 expl=0.124 nfront=1.000 angle=0.344 ambig=1.000 lat=0.026 gap=0.037
+   113.4  INFO  mission_node: step 19: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   117.4  DECISION step 19: ASK_WAIT -> ASK_WAIT shield=False policy=dqn q=[6.59 6.59 6.47 -0.81] | bat=0.867 dock=0.060 expl=0.125 nfront=1.000 angle=0.425 ambig=1.000 lat=0.026 gap=0.050
+   117.4  INFO  mission_node: step 20: policy=ASK_WAIT executed=ASK_WAIT shield=False
+   117.7  ENERGY llm: 0.347 s, 1.445 mWh
+   126.4  DECISION step 20: FOLLOW -> FOLLOW shield=False policy=dqn q=[6.39 6.34 6.31 -0.98] | bat=0.854 dock=0.061 expl=0.135 nfront=0.800 angle=0.187 ambig=1.000 lat=0.026 gap=0.030
+   126.4  INFO  mission_node: step 21: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   134.9  DECISION step 21: FOLLOW -> FOLLOW shield=False policy=dqn q=[6.23 6.21 6.16 -0.93] | bat=0.844 dock=0.068 expl=0.138 nfront=0.800 angle=0.008 ambig=1.000 lat=0.026 gap=0.058
+   134.9  INFO  mission_node: step 22: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   137.6  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.203000 seconds. Ignoring the source.
+   137.6  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   141.4  DECISION step 22: FOLLOW -> FOLLOW shield=False policy=dqn q=[6.21 6.17 6.13 -1.01] | bat=0.835 dock=0.075 expl=0.141 nfront=0.700 angle=0.444 ambig=1.000 lat=0.026 gap=0.080
+   141.4  INFO  mission_node: step 23: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   148.9  DECISION step 23: ASK_WAIT -> ASK_WAIT shield=False policy=dqn q=[6.34 6.36 6.26 -0.86] | bat=0.826 dock=0.076 expl=0.158 nfront=0.950 angle=0.203 ambig=1.000 lat=0.026 gap=0.105
+   148.9  INFO  mission_node: step 24: policy=ASK_WAIT executed=ASK_WAIT shield=False
+   149.1  ENERGY llm: 0.365 s, 1.522 mWh
+   153.1  INFO  object_node: seen 'bookshelf' at (13.00, 2.00)
+   158.4  DECISION step 24: FOLLOW -> FOLLOW shield=False policy=dqn q=[6.30 6.29 6.17 -0.79] | bat=0.811 dock=0.089 expl=0.174 nfront=1.000 angle=0.105 ambig=1.000 lat=0.026 gap=0.032
+   158.4  INFO  mission_node: step 25: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   166.4  DECISION step 25: FOLLOW -> FOLLOW shield=False policy=dqn q=[6.29 6.28 6.17 -0.87] | bat=0.803 dock=0.088 expl=0.175 nfront=0.950 angle=0.306 ambig=1.000 lat=0.026 gap=0.058
+   166.4  INFO  mission_node: step 26: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   170.9  DECISION step 26: ASK_WAIT -> ASK_WAIT shield=False policy=dqn q=[6.23 6.24 6.11 -0.88] | bat=0.795 dock=0.097 expl=0.185 nfront=0.900 angle=0.481 ambig=1.000 lat=0.026 gap=0.073
+   170.9  INFO  mission_node: step 27: policy=ASK_WAIT executed=ASK_WAIT shield=False
+   171.1  ENERGY llm: 0.360 s, 1.499 mWh
+   183.9  DECISION step 27: FOLLOW -> FOLLOW shield=False policy=dqn q=[6.10 6.10 5.97 -0.81] | bat=0.775 dock=0.106 expl=0.210 nfront=0.950 angle=0.018 ambig=1.000 lat=0.026 gap=0.043
+   183.9  INFO  mission_node: step 28: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   186.0  INFO  object_node: seen 'bookshelf' at (17.00, -2.00)
+   189.4  DECISION step 28: ASK_WAIT -> ASK_WAIT shield=False policy=dqn q=[6.11 6.14 5.96 -0.86] | bat=0.766 dock=0.115 expl=0.211 nfront=0.850 angle=0.710 ambig=1.000 lat=0.026 gap=0.062
+   189.4  INFO  mission_node: step 29: policy=ASK_WAIT executed=ASK_WAIT shield=False
+   189.7  ENERGY llm: 0.361 s, 1.503 mWh
+   202.4  DECISION step 29: FOLLOW -> FOLLOW shield=False policy=dqn q=[5.96 5.96 5.82 -0.78] | bat=0.746 dock=0.116 expl=0.219 nfront=0.950 angle=0.045 ambig=1.000 lat=0.026 gap=0.043
+   202.4  INFO  mission_node: step 30: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   205.0  INFO  object_node: seen 'desk' at (17.00, 2.00)
+   205.2  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.204000 seconds. Ignoring the source.
+   205.2  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   206.5  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   206.6  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   206.7  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   206.8  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   206.8  ERROR controller_server: Controller patience exceeded
+   206.8  WARN  controller_server: [follow_path] [ActionServer] Aborting handle.
+   206.9  INFO  mission_node: step 31: policy=ASK_WAIT executed=ASK_WAIT shield=False
+   206.9  DECISION step 30: ASK_WAIT -> ASK_WAIT shield=False policy=dqn q=[6.09 6.11 5.92 -0.76] | bat=0.740 dock=0.125 expl=0.234 nfront=1.000 angle=0.491 ambig=1.000 lat=0.026 gap=0.058
+   207.2  ENERGY llm: 0.413 s, 1.719 mWh
+   218.4  DECISION step 31: ASK_WAIT -> ASK_WAIT shield=False policy=dqn q=[6.07 6.08 5.89 -0.75] | bat=0.723 dock=0.129 expl=0.249 nfront=1.000 angle=0.501 ambig=1.000 lat=0.026 gap=0.038
+   218.4  INFO  mission_node: step 32: policy=ASK_WAIT executed=ASK_WAIT shield=False
+   218.7  ENERGY llm: 0.379 s, 1.578 mWh
+   228.8  INFO  object_node: seen 'lamp' at (18.00, 5.50)
+   230.9  DECISION step 32: ASK_WAIT -> ASK_WAIT shield=False policy=dqn q=[5.98 6.00 5.79 -0.72] | bat=0.705 dock=0.130 expl=0.257 nfront=1.000 angle=0.530 ambig=1.000 lat=0.026 gap=0.042
+   230.9  INFO  mission_node: step 33: policy=ASK_WAIT executed=ASK_WAIT shield=False
+   231.3  ENERGY llm: 0.487 s, 2.030 mWh
+   240.4  DECISION step 33: ASK_WAIT -> ASK_WAIT shield=False policy=dqn q=[5.90 5.95 5.89 -0.91] | bat=0.691 dock=0.141 expl=0.261 nfront=1.000 angle=0.020 ambig=0.667 lat=0.026 gap=0.032
+   240.4  INFO  mission_node: step 34: policy=ASK_WAIT executed=ASK_WAIT shield=False
+   240.8  ENERGY llm: 0.409 s, 1.705 mWh
+   240.8  INFO  object_node: seen 'lamp' at (17.00, 5.50)
+   254.9  DECISION step 34: FOLLOW -> FOLLOW shield=False policy=dqn q=[5.79 5.79 5.60 -0.80] | bat=0.669 dock=0.139 expl=0.284 nfront=1.000 angle=0.314 ambig=1.000 lat=0.026 gap=0.048
+   254.9  INFO  mission_node: step 35: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   258.4  DECISION step 35: ASK_WAIT -> ASK_WAIT shield=False policy=dqn q=[5.75 5.75 5.56 -0.81] | bat=0.665 dock=0.145 expl=0.289 nfront=1.000 angle=0.313 ambig=1.000 lat=0.026 gap=0.060
+   258.4  INFO  mission_node: step 36: policy=ASK_WAIT executed=ASK_WAIT shield=False
+   258.8  ENERGY llm: 0.484 s, 2.016 mWh
+   268.9  DECISION step 36: ASK_WAIT -> ASK_WAIT shield=False policy=dqn q=[5.64 5.67 5.39 -0.77] | bat=0.649 dock=0.157 expl=0.313 nfront=1.000 angle=0.705 ambig=1.000 lat=0.026 gap=0.035
+   268.9  INFO  mission_node: step 37: policy=ASK_WAIT executed=ASK_WAIT shield=False
+   269.2  ENERGY llm: 0.428 s, 1.784 mWh
+   280.9  DECISION step 37: FOLLOW -> FOLLOW shield=False policy=dqn q=[5.10 5.09 4.94 -1.00] | bat=0.630 dock=0.152 expl=0.314 nfront=0.850 angle=0.035 ambig=1.000 lat=0.026 gap=0.040
+   280.9  INFO  mission_node: step 38: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   325.9  DECISION step 38: ASK_WAIT -> ASK_WAIT shield=False policy=dqn q=[4.79 4.82 4.64 -0.71] | bat=0.552 dock=0.106 expl=0.325 nfront=1.000 angle=0.815 ambig=1.000 lat=0.026 gap=0.190
+   325.9  INFO  mission_node: step 39: policy=ASK_WAIT executed=ASK_WAIT shield=False
+   326.1  ENERGY llm: 0.362 s, 1.510 mWh
+   328.8  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   328.9  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   329.0  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   329.0  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   329.1  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   329.1  ERROR controller_server: Controller patience exceeded
+   329.1  WARN  controller_server: [follow_path] [ActionServer] Aborting handle.
+   329.4  DECISION step 39: ASK_WAIT -> ASK_WAIT shield=False policy=dqn q=[4.92 4.95 4.68 -0.65] | bat=0.549 dock=0.108 expl=0.326 nfront=1.000 angle=0.714 ambig=1.000 lat=0.026 gap=0.012
+   329.4  INFO  mission_node: step 40: policy=ASK_WAIT executed=ASK_WAIT shield=False
+   329.6  ENERGY llm: 0.323 s, 1.347 mWh
+   330.2  WARN  mission_node: A* found no path
+   330.4  DECISION step 40: ASK_WAIT -> ASK_WAIT shield=False policy=dqn q=[4.86 4.88 4.62 -0.66] | bat=0.547 dock=0.108 expl=0.326 nfront=0.950 angle=0.714 ambig=1.000 lat=0.026 gap=0.003
+   330.4  INFO  mission_node: step 41: policy=ASK_WAIT executed=ASK_WAIT shield=False
+   330.5  ENERGY llm: 0.132 s, 0.551 mWh
+   330.8  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   330.9  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   331.0  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   331.0  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   331.0  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   331.1  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   331.2  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   331.2  ERROR controller_server: Controller patience exceeded
+   331.2  WARN  controller_server: [follow_path] [ActionServer] Aborting handle.
+   331.4  DECISION step 41: ASK_WAIT -> ASK_WAIT shield=False policy=dqn q=[4.77 4.79 4.54 -0.65] | bat=0.546 dock=0.108 expl=0.326 nfront=0.900 angle=0.714 ambig=1.000 lat=0.026 gap=0.003
+   331.4  INFO  mission_node: step 42: policy=ASK_WAIT executed=ASK_WAIT shield=False
+   331.5  ENERGY llm: 0.157 s, 0.654 mWh
+   331.9  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   332.0  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   332.0  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   332.2  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   332.3  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   332.4  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   332.5  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   332.5  ERROR controller_server: Controller patience exceeded
+   332.5  WARN  controller_server: [follow_path] [ActionServer] Aborting handle.
+   332.9  DECISION step 42: ASK_WAIT -> ASK_WAIT shield=False policy=dqn q=[4.67 4.69 4.46 -0.64] | bat=0.545 dock=0.108 expl=0.326 nfront=0.850 angle=0.714 ambig=1.000 lat=0.026 gap=0.005
+   332.9  INFO  mission_node: step 43: policy=ASK_WAIT executed=ASK_WAIT shield=False
+   333.1  ENERGY llm: 0.342 s, 1.426 mWh
+   333.6  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   333.7  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   333.8  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   333.8  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   333.9  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   333.9  ERROR controller_server: Controller patience exceeded
+   333.9  WARN  controller_server: [follow_path] [ActionServer] Aborting handle.
+   334.4  DECISION step 43: ASK_WAIT -> ASK_WAIT shield=False policy=dqn q=[4.55 4.56 4.36 -0.64] | bat=0.543 dock=0.108 expl=0.326 nfront=0.800 angle=0.714 ambig=1.000 lat=0.026 gap=0.005
+   334.4  INFO  mission_node: step 44: policy=ASK_WAIT executed=ASK_WAIT shield=False
+   334.5  ENERGY llm: 0.167 s, 0.695 mWh
+   335.0  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   335.1  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   335.1  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   335.2  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   335.3  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   335.3  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   335.3  ERROR controller_server: Controller patience exceeded
+   335.3  WARN  controller_server: [follow_path] [ActionServer] Aborting handle.
+   335.4  DECISION step 44: FOLLOW -> FOLLOW shield=False policy=dqn q=[4.47 4.46 4.28 -0.64] | bat=0.542 dock=0.108 expl=0.326 nfront=0.750 angle=0.714 ambig=1.000 lat=0.026 gap=0.003
+   335.4  INFO  mission_node: step 45: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   335.9  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   336.0  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   336.0  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   336.0  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   336.1  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   336.2  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   336.2  ERROR controller_server: Controller patience exceeded
+   336.2  WARN  controller_server: [follow_path] [ActionServer] Aborting handle.
+   336.4  DECISION step 45: ASK_WAIT -> ASK_WAIT shield=False policy=dqn q=[4.10 4.11 4.02 -0.84] | bat=0.541 dock=0.108 expl=0.326 nfront=0.700 angle=0.144 ambig=1.000 lat=0.026 gap=0.007
+   336.4  INFO  mission_node: step 46: policy=ASK_WAIT executed=ASK_WAIT shield=False
+   336.6  ENERGY llm: 0.263 s, 1.098 mWh
+   336.9  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   337.0  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   337.0  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   337.1  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   337.2  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   337.2  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   337.3  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   337.3  ERROR controller_server: Controller patience exceeded
+   337.3  WARN  controller_server: [follow_path] [ActionServer] Aborting handle.
+   337.4  DECISION step 46: ASK_WAIT -> ASK_WAIT shield=False policy=dqn q=[4.02 4.02 3.93 -0.85] | bat=0.539 dock=0.108 expl=0.326 nfront=0.650 angle=0.144 ambig=1.000 lat=0.026 gap=0.003
+   337.4  INFO  mission_node: step 47: policy=ASK_WAIT executed=ASK_WAIT shield=False
+   337.5  ENERGY llm: 0.120 s, 0.499 mWh
+   337.8  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   337.9  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   338.0  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   338.0  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   338.1  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   338.2  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   338.2  ERROR controller_server: Controller patience exceeded
+   338.2  WARN  controller_server: [follow_path] [ActionServer] Aborting handle.
+   338.4  DECISION step 47: FOLLOW -> FOLLOW shield=False policy=dqn q=[3.96 3.93 3.88 -0.86] | bat=0.538 dock=0.108 expl=0.326 nfront=0.600 angle=0.144 ambig=1.000 lat=0.026 gap=0.003
+   338.4  INFO  mission_node: step 48: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   338.7  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   338.8  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   338.9  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   339.0  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   339.0  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   339.1  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   339.1  ERROR controller_server: Controller patience exceeded
+   339.1  WARN  controller_server: [follow_path] [ActionServer] Aborting handle.
+   339.4  DECISION step 48: FOLLOW -> FOLLOW shield=False policy=dqn q=[4.19 4.10 4.07 -0.70] | bat=0.538 dock=0.108 expl=0.326 nfront=0.550 angle=0.637 ambig=1.000 lat=0.026 gap=0.007
+   339.4  INFO  mission_node: step 49: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   339.7  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   339.7  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   339.8  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   339.9  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   339.9  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   340.0  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   340.0  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   340.0  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   340.0  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   340.0  ERROR controller_server: Controller patience exceeded
+   340.0  WARN  controller_server: [follow_path] [ActionServer] Aborting handle.
+   340.4  DECISION step 49: FOLLOW -> FOLLOW shield=False policy=dqn q=[4.11 3.96 3.99 -0.74] | bat=0.537 dock=0.108 expl=0.326 nfront=0.500 angle=0.653 ambig=1.000 lat=0.026 gap=0.010
+   340.4  INFO  mission_node: step 50: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   340.8  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   340.8  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   340.9  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   341.0  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   341.0  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   341.1  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   341.1  ERROR controller_server: Controller patience exceeded
+   341.1  WARN  controller_server: [follow_path] [ActionServer] Aborting handle.
+   341.4  DECISION step 50: FOLLOW -> FOLLOW shield=False policy=dqn q=[3.60 3.49 3.50 -1.01] | bat=0.536 dock=0.108 expl=0.326 nfront=0.450 angle=0.029 ambig=1.000 lat=0.026 gap=0.013
+   341.4  INFO  mission_node: step 51: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   341.6  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   341.7  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   341.8  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   341.9  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   342.0  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   342.0  ERROR controller_server: Controller patience exceeded
+   342.0  WARN  controller_server: [follow_path] [ActionServer] Aborting handle.
+   342.4  DECISION step 51: FOLLOW -> FOLLOW shield=False policy=dqn q=[3.53 3.40 3.40 -1.02] | bat=0.535 dock=0.108 expl=0.326 nfront=0.400 angle=0.031 ambig=1.000 lat=0.026 gap=0.017
+   342.4  INFO  mission_node: step 52: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   342.7  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   342.8  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   342.9  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   343.0  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   343.0  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   343.0  ERROR controller_server: Controller patience exceeded
+   343.0  WARN  controller_server: [follow_path] [ActionServer] Aborting handle.
+   343.4  INFO  mission_node: step 53: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   343.4  DECISION step 52: FOLLOW -> FOLLOW shield=False policy=dqn q=[3.37 3.24 3.23 -0.99] | bat=0.534 dock=0.108 expl=0.326 nfront=0.350 angle=0.011 ambig=1.000 lat=0.026 gap=0.020
+   343.8  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   343.8  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   343.9  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   344.0  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   344.0  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   344.1  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   344.1  ERROR controller_server: Controller patience exceeded
+   344.1  WARN  controller_server: [follow_path] [ActionServer] Aborting handle.
+   344.4  DECISION step 53: FOLLOW -> FOLLOW shield=False policy=dqn q=[3.16 2.94 2.71 -0.88] | bat=0.534 dock=0.108 expl=0.326 nfront=0.200 angle=0.101 ambig=1.000 lat=0.026 gap=0.023
+   344.4  INFO  mission_node: step 54: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   344.8  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   344.9  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   344.9  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   345.1  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   345.2  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   345.3  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   345.3  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   345.3  ERROR controller_server: Controller patience exceeded
+   345.3  WARN  controller_server: [follow_path] [ActionServer] Aborting handle.
+   345.4  DECISION step 54: FOLLOW -> FOLLOW shield=False policy=dqn q=[3.01 2.78 2.33 -0.81] | bat=0.533 dock=0.108 expl=0.326 nfront=0.100 angle=0.095 ambig=1.000 lat=0.023 gap=0.027
+   345.4  INFO  mission_node: step 55: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   345.7  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   345.8  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   345.9  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   346.0  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   346.0  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   346.1  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   346.1  ERROR controller_server: Controller patience exceeded
+   346.1  WARN  controller_server: [follow_path] [ActionServer] Aborting handle.
+   346.4  INFO  mission_node: step 56: policy=ASK_WAIT executed=ASK_WAIT shield=False
+   346.4  DECISION step 55: ASK_WAIT -> ASK_WAIT shield=False policy=dqn q=[3.74 3.96 3.36 -1.48] | bat=0.532 dock=0.108 expl=0.326 nfront=0.050 angle=0.000 ambig=0.000 lat=0.000 gap=0.030
+   346.4  ENERGY llm: 0.000 s, 0.000 mWh
+   346.6  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   346.7  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   346.8  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   346.9  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   347.0  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   347.0  ERROR controller_server: Controller patience exceeded
+   347.0  WARN  controller_server: [follow_path] [ActionServer] Aborting handle.
+   347.4  INFO  mission_node: no frontiers left: returning to dock
+   347.8  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   347.9  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   347.9  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   348.0  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   348.1  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   348.1  ERROR controller_server: Controller patience exceeded
+   348.1  WARN  controller_server: [follow_path] [ActionServer] Aborting handle.
+   348.1  WARN  mission_node: failed to reach the dock, retrying (1)
+   348.6  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   348.7  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   348.8  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   348.9  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   349.0  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   349.0  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   349.1  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   349.2  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   349.2  ERROR controller_server: Controller patience exceeded
+   349.2  WARN  controller_server: [follow_path] [ActionServer] Aborting handle.
+   349.2  WARN  mission_node: failed to reach the dock, retrying (2)
+   349.5  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   349.6  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   349.7  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   349.8  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   349.9  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   349.9  ERROR controller_server: Controller patience exceeded
+   349.9  WARN  controller_server: [follow_path] [ActionServer] Aborting handle.
+   349.9  WARN  mission_node: failed to reach the dock, retrying (3)
+   350.2  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   350.2  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   350.3  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   350.4  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   350.5  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   350.5  ERROR controller_server: Controller patience exceeded
+   350.5  WARN  controller_server: [follow_path] [ActionServer] Aborting handle.
+   350.5  WARN  mission_node: failed to reach the dock, retrying (4)
+   350.9  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   351.0  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   351.1  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   351.1  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   351.2  WARN  controller_server: RegulatedPurePursuitController detected collision ahead!
+   351.2  ERROR controller_server: Controller patience exceeded
+   351.2  WARN  controller_server: [follow_path] [ActionServer] Aborting handle.
+   351.2  ERROR mission_node: failed to reach the dock 5 times: giving up
+   351.2  INFO  mission_node: episode finished: timeout after 56 decisions
+   351.2  OUTCOME timeout
+   351.2  INFO  episode_logger_node: episode 1: timeout after 56 decisions, 21 LLM queries, 0 shield interventions (row added to /tmp/run_c_b1001_medium_r1/gazebo_episodes.csv)
+   392.8  WARN  map_saver: Free threshold unspecified. Setting it to default value: 0.250000
+   392.8  WARN  map_saver: Occupied threshold unspecified. Setting it to default value: 0.650000
+
+=== totals ===
+decisions: 56 | executed: {'FOLLOW': 34, 'ASK_WAIT': 22} | requested: {'FOLLOW': 34, 'ASK_WAIT': 22} | shield interventions: 0
+asks executed: 22 | LLM energy events: 22
+LLM latency s: min 0.000 median 0.360 max 0.502 | energy total 29.784 mWh
+latency input (x 30 s): 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.68 0.00
+battery: 1.5493 of 1.55 Wh at start -> 0.7723 Wh (0.498) at the end, depleted=False
+distance driven (odom): 58.56 m over 394 sim s
+object found at: never | outcome: timeout at 351.2 s
