@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-A = Path("F:/BHAMUNI/Intelligence robotics/experiments/results/sweep_small/_analysis")
+A = Path("./experiments/results/sweep_small/_analysis")
 rows = json.load(open(A / "surgery_500.json", encoding="utf-8"))
 succ = {}
 for r in rows:

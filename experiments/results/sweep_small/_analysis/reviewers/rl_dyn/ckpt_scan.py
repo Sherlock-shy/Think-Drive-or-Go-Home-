@@ -4,11 +4,11 @@ import json, sys
 from pathlib import Path
 import numpy as np, torch
 torch.set_num_threads(1)
-sys.path.insert(0, "F:/BHAMUNI/Intelligence robotics")
+sys.path.insert(0, ".")
 from core.policies.dqn import DQNAgent
 from experiments.harness import episode_seed, make_env
 HERE = Path(__file__).parent
-SW = Path("F:/BHAMUNI/Intelligence robotics/experiments/results/sweep_small")
+SW = Path("./experiments/results/sweep_small")
 rows = json.load(open(HERE / "probe_10k_energy_seed0_final.json"))["branch_rows"]
 states = np.array([r["obs"] for r in rows if r["spare"] > 0.15], np.float32)   # 71 early-return states
 env = make_env("tdgh", 4, "small")

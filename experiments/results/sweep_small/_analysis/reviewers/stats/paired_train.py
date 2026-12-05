@@ -3,7 +3,7 @@ episodes are paired by map. Compare success map by map."""
 import csv, itertools, json
 from pathlib import Path
 import numpy as np
-S = Path("F:/BHAMUNI/Intelligence robotics/experiments/results/sweep_small")
+S = Path("./experiments/results/sweep_small")
 
 def load(name):
     with open(S / name / "episodes.csv", encoding="utf-8") as f:

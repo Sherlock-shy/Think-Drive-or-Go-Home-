@@ -12,7 +12,7 @@ torch.set_num_threads(1)
 from core.policies.dqn import DQNAgent
 from experiments.harness import evaluate_agent, make_env, summarise
 
-S = Path("F:/BHAMUNI/Intelligence robotics/experiments/results/sweep_small")
+S = Path("./experiments/results/sweep_small")
 out, n, ck, runs = Path(sys.argv[1]), int(sys.argv[2]), sys.argv[3], sys.argv[4].split(",")
 res = json.loads(out.read_text()) if out.exists() else {}
 t0 = time.perf_counter()

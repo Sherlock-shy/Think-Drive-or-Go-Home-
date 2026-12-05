@@ -1,6 +1,6 @@
 import csv, hashlib, sys
 from pathlib import Path
-R = Path("F:/BHAMUNI/Intelligence robotics/experiments/results")
+R = Path("./experiments/results")
 S = R / "sweep_small"
 
 def rows(p, n=None):
