@@ -79,3 +79,24 @@ def test_path_length_for_missing_and_empty_paths():
 def test_path_length_rejects_invalid_resolution(resolution):
     with pytest.raises(ValueError):
         path_length([(0, 0), (0, 1)], resolution)
+
+
+def test_random_grids_match_breadth_first_search():
+    # the path must be a shortest one whenever one exists: checked against a plain search
+    from collections import deque
+
+    rng = np.random.default_rng(20)
+    for _ in range(100):
+        data = rng.choice([0, 100, -1], (8, 9), p=[0.7, 0.2, 0.1])
+        data[0, 0] = data[7, 8] = 0
+        queue, distance = deque([(0, 0)]), {(0, 0): 0}
+        while queue:
+            r, c = queue.popleft()
+            for n in [(r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1)]:
+                if 0 <= n[0] < 8 and 0 <= n[1] < 9 and data[n] == 0 and n not in distance:
+                    distance[n] = distance[(r, c)] + 1
+                    queue.append(n)
+
+        path = astar(OccupancyGrid(data, 0.25), (0, 0), (7, 8))
+
+        assert (None if path is None else len(path) - 1) == distance.get((7, 8))

@@ -113,3 +113,16 @@ def test_predict_rejects_invalid_odometry(delta):
 
     with pytest.raises(ValueError):
         pf.predict(delta)
+
+
+def test_motion_is_applied_in_the_particle_frame_and_heading_wraps():
+    from core.particle_filter import GridParticleFilter
+
+    pf = make_filter()
+    pf.particles[:] = [2.5, 2.5, np.pi / 2]
+    GridParticleFilter.predict(pf, 1.0, 0.25, 0.0, translation_std=0.0, turn_std=0.0)
+    np.testing.assert_allclose(pf.particles[0], [2.25, 3.5, np.pi / 2])
+
+    pf.particles[:] = [2.5, 2.5, np.pi - 0.01]
+    GridParticleFilter.predict(pf, 0.0, 0.0, 0.05, translation_std=0.0, turn_std=0.0)
+    np.testing.assert_allclose(pf.particles[0, 2], -np.pi + 0.04)
