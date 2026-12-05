@@ -109,3 +109,10 @@ The table is the "Position bias" table of `summary.md` (`position_bias` in
   intervals suggest; keep that in mind when comparing them with live
   latencies.
 * The energy is an assumed power times the latency, not a measurement.
+* Every rate in this file counts each distinct question once, however often
+  the robot met it. Questions the robot meets often therefore weigh no more
+  than rare ones, and the rates for the questions a trained controller asks
+  can differ from the ones here.
+* Training and the sim2d results do not replay this file (see the top of this
+  page). Only the `recorded` backend of the ROS `llm_node` does, and a
+  question that is not in the file gets the planner's order there.

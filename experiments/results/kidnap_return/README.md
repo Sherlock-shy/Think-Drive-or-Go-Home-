@@ -17,7 +17,11 @@ Every arm runs on the same kidnaps, starting particles and noise, so the runs ar
 
 - **none:** the team's `ParticleFilter` with no random particles (plain MCL).
 - **fixed:** the team's `ParticleFilter`, replacing 5 % of the particles with random ones after every update.
-- **augmented:** `AugmentedParticleFilter` (`core/augmented_mcl.py`), which is Augmented MCL as in Thrun, Burgard and Fox, *Probabilistic Robotics*, Table 8.3. This is the filter's default.
+- **augmented:** `AugmentedParticleFilter` (`core/augmented_mcl.py`), which is Augmented MCL after Thrun, Burgard and Fox, *Probabilistic Robotics*, Table 8.3. This is the filter's default. It differs from the table in four ways, which the module docstring explains:
+  - the average likelihood uses each particle's per-beam geometric mean, not the raw product over the beams;
+  - an injection share under 5 % counts as 0, so nothing is injected while the robot is localised (`summary.md`: 28 particles a run before the kidnap, against 2202 for fixed), and the share is capped at 50 %;
+  - both averages start at the first scan's value instead of 0;
+  - a fixed number of particles, ceil(share x N), is replaced after resampling, instead of a random number.
 - **augmented_excl:** our variant of Augmented MCL (`exclude_injected=True`). The particles injected after a scan are left out of the next scan's average likelihood. Compared with Table 8.3:
   - injection stops sooner once the robot has recovered;
   - about half as many particles are injected;
@@ -57,6 +61,9 @@ python -m experiments.kidnap_return --plots
   - Median intervals resample whole buildings.
   - Paired tests take each building's mean difference over its repeats, then apply an exact sign test over buildings.
 - **Holm's adjustment** covers every paired test that has paired runs. A comparison that has none is listed with "-" and is left out of the family. An example is the extra energy compared with plain MCL, which never docks after a kidnap.
+- **What fixed stands for:** the fixed arm is the team's filter at its one setting, 5 %. Other fixed shares were not run, and after a kidnap the augmented arm injects about 3.7 times as many particles as the fixed arm (29707 against 8088 a run). So the result is that Augmented MCL beats fixed 5 % injection, not every fixed share.
+- **Order of the runs:** the first run on these 100 buildings (commit `fa209cd`) had the variant, now `augmented_excl`, as its augmented arm. Table 8.3 then became the default and both arms were run. `augmented_excl` against fixed is not one of the paired tests: the variant docked in 256 of 500 runs against 208, and was better in 45 buildings and worse in 31 (sign test p = 0.135 before any adjustment, from that first run's `config.json`).
+- **The reset arm is not an upper bound.** It docks less often than either augmented arm (96 of 500), because one global reset spreads the particles over the whole map and then injects almost nothing.
 - **Kidnapped runs:** a kidnapped run that ended before the kidnap came is counted separately. Every other kidnapped figure is over the runs the kidnap actually happened to.
 - **Lost track without a kidnap:** a run that was never kidnapped but whose position error went above 1 m at some scan, whatever its outcome. Random particles can make a filter that is still localised lose track. When a stretch of scans fits the map worse than usual, Augmented MCL starts injecting, and a random particle can then outscore the true pose.
 - **Particles injected per run without a kidnap:** this is a mean.

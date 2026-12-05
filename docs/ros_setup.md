@@ -45,7 +45,7 @@ docker compose exec ros bash
 ```bash
 ros2 launch tdgh_ros bringup.launch.py tdgh:=false                   # sim + SLAM + Nav2 only
 ros2 launch tdgh_ros bringup.launch.py gui:=false                    # no Gazebo GUI (much faster)
-ros2 launch tdgh_ros bringup.launch.py world:=turtlebot3_world x_pose:=-2.0 y_pose:=-0.5
+ros2 launch tdgh_ros bringup.launch.py world:=turtlebot3_world x_pose:=-2.0 y_pose:=-0.5 tdgh:=false   # our object list is for turtlebot3_house only
 ros2 launch tdgh_ros bringup.launch.py policy:=dqn checkpoint:=/ws/repo/experiments/results/<run>/final.pt
 ros2 launch tdgh_ros bringup.launch.py llm_backend:=live use_custom_planner:=true
 HEADLESS=1 docker compose run --rm ros ros2 launch tdgh_ros bringup.launch.py gui:=false rviz:=false
