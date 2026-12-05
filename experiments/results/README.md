@@ -231,20 +231,19 @@ So every final table can be re-scored without training again. The development ta
   Each prints its `selection.txt`, convergence included.
 - Two things need every checkpoint from episode 10,500 on, which is not in git: re-making those shared-valid scores, and re-running the `real_llm_small` selection (its `eval_valid300.json` is not in git).
 
-**In Gazebo:** `ros2_ws/src/tdgh_ros/launch/tdgh_nodes.launch.py` loads a network with `policy:=dqn checkpoint:=<path>`. One network per battery size is suggested below. Each is the full-input network with the highest shared-valid success, with ties going to the lowest seed:
+**In Gazebo:** `ros2_ws/src/tdgh_ros/launch/tdgh_nodes.launch.py` loads a network with `policy:=dqn checkpoint:=<path>`. With the stand-in LLM, our Gazebo runs use the networks below, one per battery size. Each is the full-input network with the highest shared-valid success, with ties going to the later checkpoint, then to the lower seed:
 
 | Battery | Checkpoint | Shared-valid success |
 |---|---|---|
 | small | `experiments/results/sweep_small/huber10_seed3/checkpoints/episode_011000.pt` | 0.723 |
-| medium | `experiments/results/final_recipe/medium_full_seed0/checkpoints/episode_014000.pt` | 0.897 |
-| large | `experiments/results/final_recipe/large_full_seed0/checkpoints/episode_014500.pt` | 1.000 |
+| medium | `experiments/results/final_recipe/medium_full_seed4/checkpoints/episode_017500.pt` | 0.897 |
+| large | `experiments/results/final_recipe/large_full_seed1/checkpoints/episode_019500.pt` | 1.000 |
 
-These networks know only sim2d's battery and inputs, and Gazebo differs from both:
-- **Battery:** `ros2_ws/src/tdgh_ros/config/tdgh.yaml` uses placeholder battery numbers that match none of the three sizes: 20 Wh capacity, 0.5 Wh/m, 5 W idle and a 1.0 Wh shield margin. An LLM answer costs the energy `llm_node` reports for it (live: measured latency x 15 W), or `llm_call_wh` (0.0032 Wh) with the stub. The sim uses:
-  - a capacity of 1.1, 1.55 or 2.4 Wh;
-  - 0.01 Wh/m driving and 4 W idle;
-  - 0.05 Wh per call with the placeholder LLM;
-  - a 0.15 Wh shield margin.
+With the live llama3.2:3b on the small battery, they use `experiments/results/real_llm_small/small_real_seed2/checkpoints/episode_012500.pt`, with `llm_latency_base_s: 0.49` and `llm_latency_per_frontier_s: 0.095` in `tdgh.yaml`.
+
+These networks know only sim2d's battery and inputs:
+- **Battery:** `ros2_ws/src/tdgh_ros/config/tdgh.yaml` has sim2d's small battery: a capacity of 1.1 Wh, 0.01 Wh/m driving, 4 W idle and a 0.15 Wh shield margin. For the other two sizes, set `capacity_wh` to 1.55 or 2.4.
+- **LLM calls:** a call costs 0.05 Wh in the sim (placeholder LLM). In Gazebo, an answer costs the energy that `llm_node` reports for it (live: measured latency x 15 W), or `llm_call_wh` (0.0032 Wh) with the stub.
 - **Clue score:** `mission_node` computes it as sim2d does (`core.features.score_ambiguity` of the frontiers shown to the LLM, from the objects seen near each one).
 
 ## Not in git
