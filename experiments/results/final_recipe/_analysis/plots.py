@@ -187,24 +187,29 @@ def curve(run_dir):
     return np.array(pts)
 
 
-fig, ax = plt.subplots(figsize=(6.4, 2.9))
-for name, dirs, c, end_note in [
-        ("DQN, ours (huber delta 10, 8 seeds)", [ROOT / f"sweep_small/huber10_seed{s}" for s in range(8)], S1, ""),
-        ("DQN, old loss (delta 1, 3 seeds)", [ROOT / f"sweep_small/10k_energy_seed{s}" for s in range(3)], S2, "")]:
-    curves = [curve(d) for d in dirs]
-    n = min(len(cv) for cv in curves)
-    x = curves[0][:n, 0]
-    ys = np.array([cv[:n, 1] for cv in curves])
-    ax.fill_between(x, ys.min(axis=0), ys.max(axis=0), color=c, alpha=0.12, linewidth=0)
-    ax.plot(x, ys.mean(axis=0), color=c, linewidth=2, label=name)
-    ax.text(x[-1] + 250, ys.mean(axis=0)[-1], f"{ys.mean(axis=0)[-1]:.2f}", va="center", color=TEXT2, fontsize=7.5)
-ax.set_xlabel("Training episodes")
-ax.set_ylabel("Validation success")
-ax.set_ylim(0.3, 0.8)
-ax.set_title("Small battery: validation success during training (line: mean, band: min to max over seeds)", loc="left")
-ax.legend(loc="lower right")
-hgrid(ax, "y")
-save(fig, "fig4_learning_small")
+FIG4_RUNS = ([ROOT / f"sweep_small/huber10_seed{s}" for s in range(8)]
+             + [ROOT / f"sweep_small/10k_energy_seed{s}" for s in range(3)])
+if all((d / "evals.csv").exists() for d in FIG4_RUNS):
+    fig, ax = plt.subplots(figsize=(6.4, 2.9))
+    for name, dirs, c, end_note in [
+            ("DQN, ours (huber delta 10, 8 seeds)", [ROOT / f"sweep_small/huber10_seed{s}" for s in range(8)], S1, ""),
+            ("DQN, old loss (delta 1, 3 seeds)", [ROOT / f"sweep_small/10k_energy_seed{s}" for s in range(3)], S2, "")]:
+        curves = [curve(d) for d in dirs]
+        n = min(len(cv) for cv in curves)
+        x = curves[0][:n, 0]
+        ys = np.array([cv[:n, 1] for cv in curves])
+        ax.fill_between(x, ys.min(axis=0), ys.max(axis=0), color=c, alpha=0.12, linewidth=0)
+        ax.plot(x, ys.mean(axis=0), color=c, linewidth=2, label=name)
+        ax.text(x[-1] + 250, ys.mean(axis=0)[-1], f"{ys.mean(axis=0)[-1]:.2f}", va="center", color=TEXT2, fontsize=7.5)
+    ax.set_xlabel("Training episodes")
+    ax.set_ylabel("Validation success")
+    ax.set_ylim(0.3, 0.8)
+    ax.set_title("Small battery: validation success during training (line: mean, band: min to max over seeds)", loc="left")
+    ax.legend(loc="lower right")
+    hgrid(ax, "y")
+    save(fig, "fig4_learning_small")
+else:  # these training logs are not in git: without them, still draw figures 5 to 7
+    print("figure 4 skipped: it needs evals.csv of sweep_small/huber10_seed0-7 and 10k_energy_seed0-2 (retrain them)")
 
 
 # Figure 5: the value probes, old loss against new loss: predicted start value vs return actually achieved
