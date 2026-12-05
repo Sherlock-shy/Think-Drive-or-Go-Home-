@@ -177,7 +177,7 @@ python $FR/mc_check.py > $FR/mc_check.txt                                       
 python $FR/plots.py                                                               # figures 1-7 in figures/
 ```
 
-`plots.py` writes figures 1-3 first. Figure 4 reads the `evals.csv` of `sweep_small/huber10_seed0-7` and `10k_energy_seed0-2`, so without those runs it stops there, before figures 5-7.
+`plots.py` writes figures 1-3 first. Figure 4 reads the `evals.csv` of `sweep_small/huber10_seed0-7` and `10k_energy_seed0-2`, so without those runs it skips figure 4, says so, and goes on to figures 5-7.
 
 `handtuned_29nov/` re-scores Kun's tuned HandTunedRule from PR #31 (margin 0.15, threshold 0.75) on test maps 1000-3999.
 - `scripts/run_jobs.py <checkout> <out.jsonl> <jobset> [workers]` runs on any checkout, and sets the rule's margin and threshold itself.
