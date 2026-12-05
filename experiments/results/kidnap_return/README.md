@@ -9,7 +9,7 @@ These are the results of the kidnapped-robot test in `experiments/kidnap_return.
 | `config.json` | the run's settings, versions, platform and git commit, and the paired tests |
 | `outcomes.png`, `relocalised.png`, `error.png`, `extra_energy.png` | the figures |
 
-`trials.csv` has one row per building, repeat, method and condition (about 1 MB). It stays out of git, like the per-episode files of the other results; the command below makes it again.
+`trials.csv` has one row per building, repeat, method and condition (about 1 MB). It is the raw data behind every count, interval and test in this folder, so they can be checked without the long run; the command below makes it again.
 
 ## Arms
 
