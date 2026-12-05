@@ -1,0 +1,40 @@
+
+== medium battery, measured LLM numbers, test maps 7000-9999
+policy                     success [95%]           unsafe  home-empty  calls   Wh
+DQN, 5 networks            0.863 [0.853, 0.872]   0.020   0.118       4.65   0.741
+NeverAsk                   0.872 [0.860, 0.884]   0.128   0.000       0.00   0.737
+NeverAsk+home              0.871 [0.859, 0.883]   0.011   0.118       0.00   0.757
+AskWhenClear               0.891 [0.879, 0.902]   0.109   0.000       1.04   0.707
+AskWhenClear+home          0.891 [0.879, 0.902]   0.009   0.101       1.04   0.724
+AskWhenClear+ideal         0.915 [0.905, 0.925]   0.085   0.000       0.90   0.659
+AlwaysAskWait              0.849 [0.835, 0.861]   0.151   0.000      10.64   0.752
+PeriodicAsk3               0.856 [0.844, 0.869]   0.144   0.000       4.29   0.753
+ConfidenceThreshold0.5     0.821 [0.808, 0.835]   0.179   0.000      10.15   0.778
+HandTunedRule              0.795 [0.781, 0.810]   0.004   0.201       8.24   0.787
+AlwaysAskDrive             0.849 [0.835, 0.861]   0.151   0.000      10.64   0.752
+per network: 0.861 0.858 0.868 0.861 0.865  worst unsafe 0.030
+DQN minus NeverAsk           -0.9 [-2.3, +0.3] points (most cautious [-2.5, +0.7])
+DQN minus AskWhenClear       -2.8 [-4.0, -1.7] points (most cautious [-4.3, -1.3])
+DQN minus AskWhenClear+home  -2.8 [-4.0, -1.7] points (most cautious [-4.3, -1.3])
+DQN minus AlwaysAskWait      +1.4 [+0.1, +2.8] points (most cautious [-0.3, +3.1])
+AskWhenClear minus NeverAsk   +1.9 [+0.8, +2.8] points
+
+== large battery, measured LLM numbers, test maps 7000-9999
+policy                     success [95%]           unsafe  home-empty  calls   Wh
+DQN, 5 networks            0.997 [0.996, 0.998]   0.002   0.000       8.12   0.803
+NeverAsk                   0.999 [0.998, 1.000]   0.001   0.000       0.00   0.787
+NeverAsk+home              0.999 [0.998, 1.000]   0.000   0.001       0.00   0.787
+AskWhenClear               0.999 [0.997, 1.000]   0.001   0.000       1.13   0.749
+AskWhenClear+home          0.999 [0.997, 1.000]   0.000   0.001       1.13   0.749
+AskWhenClear+ideal         0.999 [0.998, 1.000]   0.001   0.000       0.95   0.691
+AlwaysAskWait              0.995 [0.993, 0.998]   0.005   0.000      11.12   0.818
+PeriodicAsk3               0.998 [0.996, 0.999]   0.002   0.000       4.45   0.812
+ConfidenceThreshold0.5     0.995 [0.992, 0.997]   0.005   0.000      10.55   0.854
+HandTunedRule              0.991 [0.987, 0.994]   0.000   0.009       8.59   0.843
+AlwaysAskDrive             0.995 [0.993, 0.998]   0.005   0.000      11.12   0.818
+per network: 0.997 0.997 0.996 0.997 0.999  worst unsafe 0.004
+DQN minus NeverAsk           -0.2 [-0.4, -0.0] points (most cautious [-0.4, +0.0])
+DQN minus AskWhenClear       -0.2 [-0.3, +0.0] points (most cautious [-0.4, +0.1])
+DQN minus AskWhenClear+home  -0.2 [-0.3, +0.0] points (most cautious [-0.4, +0.1])
+DQN minus AlwaysAskWait      +0.2 [-0.0, +0.4] points (most cautious [-0.1, +0.5])
+AskWhenClear minus NeverAsk   -0.0 [-0.1, +0.0] points

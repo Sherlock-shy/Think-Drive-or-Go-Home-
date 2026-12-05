@@ -1,0 +1,362 @@
+[
+ {
+  "label": "medium|real_seed0@sel",
+  "ckpt": "experiments\\results\\real_llm_ml\\medium_real_seed0\\checkpoints\\episode_020000.pt",
+  "battery": "medium",
+  "sim": {
+   "llm_latency_base_s": 0.49,
+   "llm_latency_per_frontier_s": 0.095,
+   "llm_latency_jitter": 0.193,
+   "llm_call_wh": 0.003206,
+   "acc_clear": 0.506
+  }
+ },
+ {
+  "label": "medium|real_seed1@sel",
+  "ckpt": "experiments\\results\\real_llm_ml\\medium_real_seed1\\checkpoints\\episode_010500.pt",
+  "battery": "medium",
+  "sim": {
+   "llm_latency_base_s": 0.49,
+   "llm_latency_per_frontier_s": 0.095,
+   "llm_latency_jitter": 0.193,
+   "llm_call_wh": 0.003206,
+   "acc_clear": 0.506
+  }
+ },
+ {
+  "label": "medium|real_seed2@sel",
+  "ckpt": "experiments\\results\\real_llm_ml\\medium_real_seed2\\checkpoints\\episode_019500.pt",
+  "battery": "medium",
+  "sim": {
+   "llm_latency_base_s": 0.49,
+   "llm_latency_per_frontier_s": 0.095,
+   "llm_latency_jitter": 0.193,
+   "llm_call_wh": 0.003206,
+   "acc_clear": 0.506
+  }
+ },
+ {
+  "label": "medium|real_seed3@sel",
+  "ckpt": "experiments\\results\\real_llm_ml\\medium_real_seed3\\checkpoints\\episode_018500.pt",
+  "battery": "medium",
+  "sim": {
+   "llm_latency_base_s": 0.49,
+   "llm_latency_per_frontier_s": 0.095,
+   "llm_latency_jitter": 0.193,
+   "llm_call_wh": 0.003206,
+   "acc_clear": 0.506
+  }
+ },
+ {
+  "label": "medium|real_seed4@sel",
+  "ckpt": "experiments\\results\\real_llm_ml\\medium_real_seed4\\checkpoints\\episode_019000.pt",
+  "battery": "medium",
+  "sim": {
+   "llm_latency_base_s": 0.49,
+   "llm_latency_per_frontier_s": 0.095,
+   "llm_latency_jitter": 0.193,
+   "llm_call_wh": 0.003206,
+   "acc_clear": 0.506
+  }
+ },
+ {
+  "label": "medium|NeverAsk",
+  "ckpt": "NeverAsk",
+  "battery": "medium",
+  "sim": {
+   "llm_latency_base_s": 0.49,
+   "llm_latency_per_frontier_s": 0.095,
+   "llm_latency_jitter": 0.193,
+   "llm_call_wh": 0.003206,
+   "acc_clear": 0.506
+  }
+ },
+ {
+  "label": "medium|NeverAsk+home",
+  "ckpt": "NeverAsk+home0m",
+  "battery": "medium",
+  "sim": {
+   "llm_latency_base_s": 0.49,
+   "llm_latency_per_frontier_s": 0.095,
+   "llm_latency_jitter": 0.193,
+   "llm_call_wh": 0.003206,
+   "acc_clear": 0.506
+  }
+ },
+ {
+  "label": "medium|AskWhenClear",
+  "ckpt": "AskWhenClear",
+  "battery": "medium",
+  "sim": {
+   "llm_latency_base_s": 0.49,
+   "llm_latency_per_frontier_s": 0.095,
+   "llm_latency_jitter": 0.193,
+   "llm_call_wh": 0.003206,
+   "acc_clear": 0.506
+  }
+ },
+ {
+  "label": "medium|AskWhenClear+home",
+  "ckpt": "AskWhenClear+home0m",
+  "battery": "medium",
+  "sim": {
+   "llm_latency_base_s": 0.49,
+   "llm_latency_per_frontier_s": 0.095,
+   "llm_latency_jitter": 0.193,
+   "llm_call_wh": 0.003206,
+   "acc_clear": 0.506
+  }
+ },
+ {
+  "label": "medium|AskWhenClear+ideal",
+  "ckpt": "AskWhenClear+ideal",
+  "battery": "medium",
+  "sim": {
+   "llm_latency_base_s": 0.49,
+   "llm_latency_per_frontier_s": 0.095,
+   "llm_latency_jitter": 0.193,
+   "llm_call_wh": 0.003206,
+   "acc_clear": 0.506
+  }
+ },
+ {
+  "label": "medium|AlwaysAskWait",
+  "ckpt": "baseline:AlwaysAskWait",
+  "battery": "medium",
+  "sim": {
+   "llm_latency_base_s": 0.49,
+   "llm_latency_per_frontier_s": 0.095,
+   "llm_latency_jitter": 0.193,
+   "llm_call_wh": 0.003206,
+   "acc_clear": 0.506
+  }
+ },
+ {
+  "label": "medium|PeriodicAsk3",
+  "ckpt": "baseline:PeriodicAsk3",
+  "battery": "medium",
+  "sim": {
+   "llm_latency_base_s": 0.49,
+   "llm_latency_per_frontier_s": 0.095,
+   "llm_latency_jitter": 0.193,
+   "llm_call_wh": 0.003206,
+   "acc_clear": 0.506
+  }
+ },
+ {
+  "label": "medium|ConfidenceThreshold0.5",
+  "ckpt": "baseline:ConfidenceThreshold0.5",
+  "battery": "medium",
+  "sim": {
+   "llm_latency_base_s": 0.49,
+   "llm_latency_per_frontier_s": 0.095,
+   "llm_latency_jitter": 0.193,
+   "llm_call_wh": 0.003206,
+   "acc_clear": 0.506
+  }
+ },
+ {
+  "label": "medium|HandTunedRule",
+  "ckpt": "baseline:HandTunedRule",
+  "battery": "medium",
+  "sim": {
+   "llm_latency_base_s": 0.49,
+   "llm_latency_per_frontier_s": 0.095,
+   "llm_latency_jitter": 0.193,
+   "llm_call_wh": 0.003206,
+   "acc_clear": 0.506
+  }
+ },
+ {
+  "label": "medium|AlwaysAskDrive",
+  "ckpt": "baseline:AlwaysAskDrive",
+  "battery": "medium",
+  "sim": {
+   "llm_latency_base_s": 0.49,
+   "llm_latency_per_frontier_s": 0.095,
+   "llm_latency_jitter": 0.193,
+   "llm_call_wh": 0.003206,
+   "acc_clear": 0.506
+  }
+ },
+ {
+  "label": "large|real_seed0@sel",
+  "ckpt": "experiments\\results\\real_llm_ml\\large_real_seed0\\checkpoints\\episode_017500.pt",
+  "battery": "large",
+  "sim": {
+   "llm_latency_base_s": 0.49,
+   "llm_latency_per_frontier_s": 0.095,
+   "llm_latency_jitter": 0.193,
+   "llm_call_wh": 0.003206,
+   "acc_clear": 0.506
+  }
+ },
+ {
+  "label": "large|real_seed1@sel",
+  "ckpt": "experiments\\results\\real_llm_ml\\large_real_seed1\\checkpoints\\episode_018500.pt",
+  "battery": "large",
+  "sim": {
+   "llm_latency_base_s": 0.49,
+   "llm_latency_per_frontier_s": 0.095,
+   "llm_latency_jitter": 0.193,
+   "llm_call_wh": 0.003206,
+   "acc_clear": 0.506
+  }
+ },
+ {
+  "label": "large|real_seed2@sel",
+  "ckpt": "experiments\\results\\real_llm_ml\\large_real_seed2\\checkpoints\\episode_018500.pt",
+  "battery": "large",
+  "sim": {
+   "llm_latency_base_s": 0.49,
+   "llm_latency_per_frontier_s": 0.095,
+   "llm_latency_jitter": 0.193,
+   "llm_call_wh": 0.003206,
+   "acc_clear": 0.506
+  }
+ },
+ {
+  "label": "large|real_seed3@sel",
+  "ckpt": "experiments\\results\\real_llm_ml\\large_real_seed3\\checkpoints\\episode_020000.pt",
+  "battery": "large",
+  "sim": {
+   "llm_latency_base_s": 0.49,
+   "llm_latency_per_frontier_s": 0.095,
+   "llm_latency_jitter": 0.193,
+   "llm_call_wh": 0.003206,
+   "acc_clear": 0.506
+  }
+ },
+ {
+  "label": "large|real_seed4@sel",
+  "ckpt": "experiments\\results\\real_llm_ml\\large_real_seed4\\checkpoints\\episode_020000.pt",
+  "battery": "large",
+  "sim": {
+   "llm_latency_base_s": 0.49,
+   "llm_latency_per_frontier_s": 0.095,
+   "llm_latency_jitter": 0.193,
+   "llm_call_wh": 0.003206,
+   "acc_clear": 0.506
+  }
+ },
+ {
+  "label": "large|NeverAsk",
+  "ckpt": "NeverAsk",
+  "battery": "large",
+  "sim": {
+   "llm_latency_base_s": 0.49,
+   "llm_latency_per_frontier_s": 0.095,
+   "llm_latency_jitter": 0.193,
+   "llm_call_wh": 0.003206,
+   "acc_clear": 0.506
+  }
+ },
+ {
+  "label": "large|NeverAsk+home",
+  "ckpt": "NeverAsk+home0m",
+  "battery": "large",
+  "sim": {
+   "llm_latency_base_s": 0.49,
+   "llm_latency_per_frontier_s": 0.095,
+   "llm_latency_jitter": 0.193,
+   "llm_call_wh": 0.003206,
+   "acc_clear": 0.506
+  }
+ },
+ {
+  "label": "large|AskWhenClear",
+  "ckpt": "AskWhenClear",
+  "battery": "large",
+  "sim": {
+   "llm_latency_base_s": 0.49,
+   "llm_latency_per_frontier_s": 0.095,
+   "llm_latency_jitter": 0.193,
+   "llm_call_wh": 0.003206,
+   "acc_clear": 0.506
+  }
+ },
+ {
+  "label": "large|AskWhenClear+home",
+  "ckpt": "AskWhenClear+home0m",
+  "battery": "large",
+  "sim": {
+   "llm_latency_base_s": 0.49,
+   "llm_latency_per_frontier_s": 0.095,
+   "llm_latency_jitter": 0.193,
+   "llm_call_wh": 0.003206,
+   "acc_clear": 0.506
+  }
+ },
+ {
+  "label": "large|AskWhenClear+ideal",
+  "ckpt": "AskWhenClear+ideal",
+  "battery": "large",
+  "sim": {
+   "llm_latency_base_s": 0.49,
+   "llm_latency_per_frontier_s": 0.095,
+   "llm_latency_jitter": 0.193,
+   "llm_call_wh": 0.003206,
+   "acc_clear": 0.506
+  }
+ },
+ {
+  "label": "large|AlwaysAskWait",
+  "ckpt": "baseline:AlwaysAskWait",
+  "battery": "large",
+  "sim": {
+   "llm_latency_base_s": 0.49,
+   "llm_latency_per_frontier_s": 0.095,
+   "llm_latency_jitter": 0.193,
+   "llm_call_wh": 0.003206,
+   "acc_clear": 0.506
+  }
+ },
+ {
+  "label": "large|PeriodicAsk3",
+  "ckpt": "baseline:PeriodicAsk3",
+  "battery": "large",
+  "sim": {
+   "llm_latency_base_s": 0.49,
+   "llm_latency_per_frontier_s": 0.095,
+   "llm_latency_jitter": 0.193,
+   "llm_call_wh": 0.003206,
+   "acc_clear": 0.506
+  }
+ },
+ {
+  "label": "large|ConfidenceThreshold0.5",
+  "ckpt": "baseline:ConfidenceThreshold0.5",
+  "battery": "large",
+  "sim": {
+   "llm_latency_base_s": 0.49,
+   "llm_latency_per_frontier_s": 0.095,
+   "llm_latency_jitter": 0.193,
+   "llm_call_wh": 0.003206,
+   "acc_clear": 0.506
+  }
+ },
+ {
+  "label": "large|HandTunedRule",
+  "ckpt": "baseline:HandTunedRule",
+  "battery": "large",
+  "sim": {
+   "llm_latency_base_s": 0.49,
+   "llm_latency_per_frontier_s": 0.095,
+   "llm_latency_jitter": 0.193,
+   "llm_call_wh": 0.003206,
+   "acc_clear": 0.506
+  }
+ },
+ {
+  "label": "large|AlwaysAskDrive",
+  "ckpt": "baseline:AlwaysAskDrive",
+  "battery": "large",
+  "sim": {
+   "llm_latency_base_s": 0.49,
+   "llm_latency_per_frontier_s": 0.095,
+   "llm_latency_jitter": 0.193,
+   "llm_call_wh": 0.003206,
+   "acc_clear": 0.506
+  }
+ }
+]

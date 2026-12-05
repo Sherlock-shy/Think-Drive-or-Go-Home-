@@ -1,0 +1,104 @@
+{
+ "runs": {
+  "medium_real_seed0": {
+   "episode": 20000,
+   "valid_success": 0.8933333333333333,
+   "ckpt": "experiments\\results\\real_llm_ml\\medium_real_seed0\\checkpoints\\episode_020000.pt"
+  },
+  "medium_real_seed1": {
+   "episode": 10500,
+   "valid_success": 0.89,
+   "ckpt": "experiments\\results\\real_llm_ml\\medium_real_seed1\\checkpoints\\episode_010500.pt"
+  },
+  "medium_real_seed2": {
+   "episode": 19500,
+   "valid_success": 0.89,
+   "ckpt": "experiments\\results\\real_llm_ml\\medium_real_seed2\\checkpoints\\episode_019500.pt"
+  },
+  "medium_real_seed3": {
+   "episode": 18500,
+   "valid_success": 0.8966666666666666,
+   "ckpt": "experiments\\results\\real_llm_ml\\medium_real_seed3\\checkpoints\\episode_018500.pt"
+  },
+  "medium_real_seed4": {
+   "episode": 19000,
+   "valid_success": 0.8933333333333333,
+   "ckpt": "experiments\\results\\real_llm_ml\\medium_real_seed4\\checkpoints\\episode_019000.pt"
+  },
+  "large_real_seed0": {
+   "episode": 17500,
+   "valid_success": 1.0,
+   "ckpt": "experiments\\results\\real_llm_ml\\large_real_seed0\\checkpoints\\episode_017500.pt"
+  },
+  "large_real_seed1": {
+   "episode": 18500,
+   "valid_success": 1.0,
+   "ckpt": "experiments\\results\\real_llm_ml\\large_real_seed1\\checkpoints\\episode_018500.pt"
+  },
+  "large_real_seed2": {
+   "episode": 18500,
+   "valid_success": 1.0,
+   "ckpt": "experiments\\results\\real_llm_ml\\large_real_seed2\\checkpoints\\episode_018500.pt"
+  },
+  "large_real_seed3": {
+   "episode": 20000,
+   "valid_success": 1.0,
+   "ckpt": "experiments\\results\\real_llm_ml\\large_real_seed3\\checkpoints\\episode_020000.pt"
+  },
+  "large_real_seed4": {
+   "episode": 20000,
+   "valid_success": 1.0,
+   "ckpt": "experiments\\results\\real_llm_ml\\large_real_seed4\\checkpoints\\episode_020000.pt"
+  }
+ },
+ "buffers": {
+  "medium:NeverAsk": {
+   "buffer_m": "0",
+   "valid_success": 0.8466666666666667,
+   "plain_valid_success": 0.8533333333333334
+  },
+  "medium:AskWhenClear": {
+   "buffer_m": "0",
+   "valid_success": 0.8733333333333333,
+   "plain_valid_success": 0.8766666666666667
+  },
+  "large:NeverAsk": {
+   "buffer_m": "0",
+   "valid_success": 1.0,
+   "plain_valid_success": 1.0
+  },
+  "large:AskWhenClear": {
+   "buffer_m": "0",
+   "valid_success": 1.0,
+   "plain_valid_success": 1.0
+  }
+ },
+ "gazebo": {
+  "medium": {
+   "ckpt": "real_llm_ml/medium_real_seed3/checkpoints/episode_018500.pt",
+   "valid_success": 0.8966666666666666,
+   "episode": 18500,
+   "seed": 3
+  },
+  "large": {
+   "ckpt": "real_llm_ml/large_real_seed3/checkpoints/episode_020000.pt",
+   "valid_success": 1.0,
+   "episode": 20000,
+   "seed": 3
+  }
+ },
+ "convergence": {
+  "medium": {
+   "last_2k": 0.8606666666666667,
+   "previous_2k": 0.8356666666666667,
+   "change": 0.025000000000000022,
+   "converged": false
+  },
+  "large": {
+   "last_2k": 0.997,
+   "previous_2k": 0.998,
+   "change": -0.0010000000000000009,
+   "converged": true
+  }
+ }
+}
