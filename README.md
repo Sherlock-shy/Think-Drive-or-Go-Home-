@@ -206,3 +206,13 @@ The battery in `tdgh.yaml` is sim2d's small battery, the one this network was tr
 More detail:
 - [docs/ros_setup.md](docs/ros_setup.md): setup, the live LLM from inside the container, and a smoke test.
 - [docs/ros_interfaces.md](docs/ros_interfaces.md): topics, services, actions and who owns which node.
+
+## Known limitations
+
+- **Object recognition is simulated.** The Gazebo robot is a TurtleBot3 waffle, but our system uses only its 2D laser and wheel odometry: no node reads its camera, and there is no object recogniser. `object_node` stands in for a detector: it holds a hand-made list of 24 object positions (`tdgh.yaml`) and reports an object only once the robot's own SLAM map shows free floor next to it with no mapped obstacle in between. Recognition is perfect, and a wall the map does not show yet does not block the line.
+- **Localisation in Gazebo.** The robot navigates on slam_toolbox's pose. `localization_node` runs the team's particle filter (a fixed 5 % of random particles) alongside it and publishes `/tdgh/pf_pose`, which no node uses. Augmented MCL and the kidnapped-robot test are evaluated in sim2d only.
+- **LLM costs.** The latency was measured on a laptop (Apple M2), not on the robot's computer, and the energy per call is an assumed 15 W times that latency.
+- **The simulated LLM.** sim2d's LLM follows a clear cue with one accuracy wherever the cue stands. The real model prefers the farthest frontier it is shown (`data/llm_cache/README.md`, "Position bias").
+- **Asking while driving.** With the measured latency (under 1 s) the robot covers less than one 0.5 m cell while it waits, so in sim2d asking while driving does what asking and waiting does. In Gazebo the two differ.
+- **Failed LLM calls.** A live call that fails or times out falls back to the planner's order. The ranker counts it, but neither the ROS log nor the episode CSV shows it.
+- **Platforms.** Results are exact on the machine that made them. On another platform the simulated range sensor breaks floating-point ties differently, so a few maps end differently and success rates move slightly (`experiments/results/README.md`, "Platforms").
