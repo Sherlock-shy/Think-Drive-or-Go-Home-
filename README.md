@@ -7,12 +7,12 @@ Intelligent Robotics group project (Group 20), University of Birmingham, 2026.
 ## What is in this repository
 
 - **A 2D simulator** (`sim2d/`). The DQN controller is trained here, and every controller is compared over thousands of seeded episodes.
-- **The controllers** (`core/policies/`): the DQN, and six rule-based baselines: never ask, always ask and wait, always ask while driving, ask every few decisions, ask when the clues are unclear, and a hand-tuned rule.
+- **The controllers** (`core/policies/`): the DQN, and six rule-based baselines: never ask, always ask and wait, always ask while driving, ask every few decisions, ask when the clues are unclear, and a hand-tuned rule. The results also use a clue rule that lives in the scoring script (`AskWhenClear` in `experiments/results/sweep_small/_analysis/eval_ckpts.py`): ask and wait when the clues favour one frontier clearly, follow the planner otherwise, and go home a set distance before the shield would step in. It is the strongest baseline on the small battery.
 - **The LLM component** (`core/llm/`):
   - a fixed, versioned prompt, built only from the objects the robot has seen near each frontier;
   - a live ranker that asks a local Ollama server;
   - llama3.2:3b's recorded answers to the 10,645 questions the robot met in sim2d (`data/llm_cache/`).
-- **Localisation** (`core/particle_filter.py`, `core/augmented_mcl.py`): Monte Carlo localisation, with Augmented MCL (Thrun, Burgard and Fox, *Probabilistic Robotics*, Table 8.3) to recover from a kidnap.
+- **Localisation** (`core/particle_filter.py`, `core/augmented_mcl.py`): Monte Carlo localisation, with Augmented MCL (after Thrun, Burgard and Fox, *Probabilistic Robotics*, Table 8.3; the module docstring lists our four changes) to recover from a kidnap. Augmented MCL is tested in sim2d only (`experiments/kidnap_return.py`); in Gazebo, `localization_node` runs the particle filter with a fixed 5 % of random particles.
 - **A ROS 2 Jazzy and Gazebo Harmonic stack** (`ros2_ws/`): TurtleBot3, slam_toolbox, Nav2 and our nodes, for end-to-end runs with the live LLM.
 
 The same `core/` code runs in the simulator and inside the ROS 2 nodes. It never imports `rclpy`, and `tests/test_core_no_ros.py` checks that.
@@ -104,7 +104,7 @@ Think-Drive-or-Go-Home-/
 
 ## Setup
 
-Use Python 3.12. `pyproject.toml` allows 3.10 or later, but one analysis script needs 3.12. Every result was made with numpy 1.26.4, torch 2.5.1 (CPU), gymnasium 1.4.0 and pytest 7.4.4, and the figures with matplotlib 3.10.9.
+Use Python 3.12. `pyproject.toml` allows 3.10 or later, but one analysis script (`experiments/results/sweep_small/_analysis/dev_crossed.py`) needs 3.12. The DQN results were made with numpy 1.26.4, torch 2.5.1 (CPU), gymnasium 1.4.0 and pytest 7.4.4, and the figures with matplotlib 3.10.9. The LLM recording, the live-against-recorded run and the kidnap test used numpy 2.5.4, as their own files say; they give the same results with 1.26.4. The rule-based baseline evaluation used Python 3.11.9 and numpy 2.4.6 (the `manifest.json` in its zips). The commands below install the newest versions, and the tests pass with those too; to match ours exactly, run `pip install "numpy==1.26.4" "torch==2.5.1" "gymnasium==1.4.0" "pytest==7.4.4"` after them.
 
 ```bash
 python3.12 -m venv .venv
@@ -159,7 +159,8 @@ Run from the repo root. Figures (`--plots`) need matplotlib.
 ```bash
 # Tables for the recorded llama3.2:3b answers (latency, energy, position bias, coverage); no Ollama needed
 python -m experiments.record_llm analyse --cache data/llm_cache/llama3.2-3b.jsonl
-# Ask a sample of the recorded questions again, live, and compare (needs Ollama with llama3.2:3b)
+# Ask a sample of the recorded questions again, live, and compare (needs Ollama with llama3.2:3b).
+# It writes to experiments/results/llm_agreement/, over our committed run: add --out <folder> to keep that.
 python -m experiments.llm_agreement --cache data/llm_cache/llama3.2-3b.jsonl --n 300
 # Kidnapped on the way home: plain MCL, fixed injection, Augmented MCL and an informed reset
 python -m experiments.kidnap_return --plots
@@ -188,12 +189,30 @@ Launch arguments:
 
 ```bash
 ros2 launch tdgh_ros bringup.launch.py x_pose:=6.3 y_pose:=1.0 gui:=false policy:=always_ask_wait llm_backend:=live run_label:=wait_1
-ros2 launch tdgh_ros bringup.launch.py x_pose:=6.3 y_pose:=1.0 gui:=false policy:=dqn llm_backend:=live run_label:=dqn_1 \
+```
+
+The DQN used in Gazebo with the live LLM is `real_llm_small/small_real_seed2/checkpoints/episode_012500.pt`, trained with the measured LLM numbers. To run it:
+
+1. In `mission_node`'s section of `ros2_ws/src/tdgh_ros/config/tdgh.yaml`, set `llm_latency_base_s: 0.49` and `llm_latency_per_frontier_s: 0.095`. The committed values (6.0 and 1.0) are for the final-recipe networks, and launch arguments cannot override a node's section. Without this edit the run still starts, with no warning, but the network is given an expected latency it was not trained on and chooses differently.
+2. Launch it, with a `run_label` that names the network, because the episode log does not record the checkpoint or these two values:
+
+```bash
+ros2 launch tdgh_ros bringup.launch.py x_pose:=6.3 y_pose:=1.0 gui:=false policy:=dqn llm_backend:=live run_label:=dqn_real_seed2_1 \
   checkpoint:=/ws/repo/experiments/results/real_llm_small/small_real_seed2/checkpoints/episode_012500.pt
 ```
 
-The DQN used in Gazebo is `real_llm_small/small_real_seed2/checkpoints/episode_012500.pt`, trained with the measured LLM numbers. For it, set `llm_latency_base_s: 0.49` and `llm_latency_per_frontier_s: 0.095` in `mission_node`'s section of `ros2_ws/src/tdgh_ros/config/tdgh.yaml`. The committed values (6.0 and 1.0) are for the final-recipe networks, and launch arguments cannot override a node's section. The battery in `tdgh.yaml` is sim2d's small battery, the one this network was trained on: 1.1 Wh, 0.01 Wh/m driving, 4 W idle and a 0.15 Wh shield margin.
+The battery in `tdgh.yaml` is sim2d's small battery, the one this network was trained on: 1.1 Wh, 0.01 Wh/m driving, 4 W idle and a 0.15 Wh shield margin.
 
 More detail:
 - [docs/ros_setup.md](docs/ros_setup.md): setup, the live LLM from inside the container, and a smoke test.
 - [docs/ros_interfaces.md](docs/ros_interfaces.md): topics, services, actions and who owns which node.
+
+## Known limitations
+
+- **Object recognition is simulated.** The Gazebo robot is a TurtleBot3 waffle, but our system uses only its 2D laser and wheel odometry: no node reads its camera, and there is no object recogniser. `object_node` stands in for a detector: it holds a hand-made list of 24 object positions (`tdgh.yaml`) and reports an object only once the robot's own SLAM map shows free floor next to it with no mapped obstacle in between. Recognition is perfect, and a wall the map does not show yet does not block the line.
+- **Localisation in Gazebo.** The robot navigates on slam_toolbox's pose. `localization_node` runs the team's particle filter (a fixed 5 % of random particles) alongside it and publishes `/tdgh/pf_pose`, which no node uses. Augmented MCL and the kidnapped-robot test are evaluated in sim2d only.
+- **LLM costs.** The latency was measured on a laptop (Apple M2), not on the robot's computer, and the energy per call is an assumed 15 W times that latency.
+- **The simulated LLM.** sim2d's LLM follows a clear cue with one accuracy wherever the cue stands. The real model prefers the farthest frontier it is shown (`data/llm_cache/README.md`, "Position bias").
+- **Asking while driving.** With the measured latency (under 1 s) the robot covers less than one 0.5 m cell while it waits, so in sim2d asking while driving does what asking and waiting does. In Gazebo the two differ.
+- **Failed LLM calls.** A live call that fails or times out falls back to the planner's order. The ranker counts it, but neither the ROS log nor the episode CSV shows it.
+- **Platforms.** Results are exact on the machine that made them. On another platform the simulated range sensor breaks floating-point ties differently, so a few maps end differently and success rates move slightly (`experiments/results/README.md`, "Platforms").

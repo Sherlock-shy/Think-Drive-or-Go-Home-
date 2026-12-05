@@ -407,7 +407,7 @@ def test_refused_connection_is_an_error():
 
 # ------------------------------------------------------------------ real Ollama (optional)
 
-LIVE_MODELS = ("llama3.2:1b", "llama3.2:3b", "qwen2.5:3b")
+LIVE_MODELS = ("llama3.2:3b", "llama3.2:1b", "qwen2.5:3b")  # the project's model first
 
 
 @pytest.fixture(scope="module")

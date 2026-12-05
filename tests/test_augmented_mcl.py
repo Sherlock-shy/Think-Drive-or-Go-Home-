@@ -381,3 +381,9 @@ def test_losing_every_particle_without_injection_raises():
     pf.particles[:] = [-10.0, -10.0, 0.0]
     with pytest.raises(ValueError, match="all hypotheses lost"):
         pf.update(simulate_scan(demo_grid(), START, np.random.default_rng(0)), ANGLES)
+
+
+def test_the_default_settings_are_the_documented_ones():
+    # the kidnap results were made with these; every other rule test passes its own values
+    cfg = InjectionConfig()
+    assert (cfg.alpha_slow, cfg.alpha_fast, cfg.min_probability, cfg.max_fraction) == (0.001, 0.1, 0.05, 0.5)

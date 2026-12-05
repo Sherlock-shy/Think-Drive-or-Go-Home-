@@ -15,10 +15,12 @@ import numpy as np
 import pytest
 
 from core.grid import FREE, OCCUPIED, UNKNOWN, OccupancyGrid
-from core.llm.prompt import build_prompt
+from core.features import ROOM_CUES
+from core.llm.base import FrontierRanker, LLMAnswer
+from core.llm.prompt import NOTHING_SEEN, build_prompt
 from core.semantic_map import (MapObject, SemanticMap, _slab_times, label_frontiers, parse_objects,
                                world_to_map)
-from core.types import Frontier
+from core.types import ACTION_SETS, Action, Frontier
 from sim2d.config import Sim2DConfig
 from sim2d.env import TDGHEnv
 
@@ -612,3 +614,46 @@ def test_matches_sim2d_labels_and_found_flag_on_real_episodes():
                 break
     # not a vacuous check: many labelled decision points, and at least one target found
     assert checked >= 30 and labelled >= 10 and found >= 1
+
+
+class _PromptSpy(FrontierRanker):
+    """Stands in for the LLM in sim2d and checks, at every call, what the robot is about to send."""
+
+    def __init__(self):
+        self.env, self.calls, self.names, self.calls_with_unseen_objects = None, 0, 0, 0
+
+    def rank(self, frontiers, target_object, map_key=""):
+        env, plan = self.env, self.env.plan
+        cues = {name for names in ROOM_CUES.values() for name in names}
+        seen = {name for name, cell in plan.objects if env.known.data[cell] != UNKNOWN}
+        assert env.known.data[plan.target_cell] == UNKNOWN  # asked only while the target is unseen
+        prompt = build_prompt(frontiers, target_object)
+        for line in prompt.splitlines():
+            head, _, body = line.partition(": ")
+            if not head.isdigit():
+                continue
+            for name in ([] if body == NOTHING_SEEN else body.split(", ")):
+                self.names += 1
+                assert name in cues and name in seen and name != target_object, (name, seen)
+        self.calls += 1
+        self.calls_with_unseen_objects += bool({name for name, _ in plan.objects} - seen)
+        return LLMAnswer(list(range(len(frontiers)))[::-1], 1.0, 0.003)
+
+
+def test_sim2d_sends_the_ranker_only_objects_the_robot_has_seen_and_never_the_target():
+    spy = _PromptSpy()
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        env = TDGHEnv(Sim2DConfig(), n_actions=4, ranker=spy)
+        spy.env = env
+        rng = np.random.default_rng(0)
+        asks = [i for i, a in enumerate(ACTION_SETS[4]) if a in (Action.ASK_WAIT, Action.ASK_DRIVE)]
+        follow = [i for i, a in enumerate(ACTION_SETS[4]) if a is Action.FOLLOW_PLANNER]
+        for seed in range(40):
+            env.reset(seed=seed)
+            done = False
+            while not done:
+                _, _, terminated, truncated, _ = env.step(int(rng.choice(asks * 3 + follow)))
+                done = terminated or truncated
+    # not a vacuous check: many questions, many names, and objects were still unseen when they were asked
+    assert spy.calls > 100 and spy.names > 100 and spy.calls_with_unseen_objects > 30
