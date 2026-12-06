@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-A = Path("F:/BHAMUNI/Intelligence robotics/experiments/results/sweep_small/_analysis")
+A = Path("./experiments/results/sweep_small/_analysis")
 T = {r["run"]: r for r in json.load(open(A / "eval_sweep_300_round2.json"))}
 B = json.load(open(A / "baselines_test300.json"))["results"]
 REW = {"base": dict(success=10, home=-1, shield=-5, dead=-10, e=0.0),

@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-S = Path("F:/BHAMUNI/Intelligence robotics/experiments/results/sweep_small")
+S = Path("./experiments/results/sweep_small")
 cfgs = ("base", "energy", "home4", "shield2")
 late_sd, resid_sd, slopes, best_ep, diffs1 = {}, {}, {}, {}, {}
 for c in cfgs:

@@ -1,0 +1,179 @@
+=== timeline (sim s since the first message) ===
+     5.2  INFO  episode_logger_node: logging every episode to /tmp/run_a_b1008_small_r1/gazebo_episodes.csv
+     5.2  INFO  llm_node: LLM backend: stub
+     5.2  WARN  planner_node: compute_path: no map->base_footprint TF yet
+     5.2  INFO  object_node: looking for 'mug' among 26 cue objects
+     5.4  INFO  mission_node: waiting for: frontiers, battery, robot pose
+     6.1  WARN  planner_node: compute_path: no map->base_footprint TF yet
+     7.1  WARN  planner_node: compute_path: no map->base_footprint TF yet
+     8.1  INFO  mission_node: all inputs ready, starting episode
+     8.6  WARN  mission_node: energy to dock unknown, waiting
+     9.1  DECISION step 0: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.996 dock=0.000 expl=0.010 nfront=0.300 angle=0.582 ambig=1.000 lat=0.300 gap=1.000
+     9.1  INFO  mission_node: step 1: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+     9.2  WARN  controller_server: No controller was specified in action call. Server will use only plugin loaded FollowPath . This warning will appear once.
+     9.2  WARN  controller_server: No goal checker was specified in parameter 'current_goal_checker'. Server will use only plugin loaded goal_checker . This warning will appear once.
+     9.2  WARN  controller_server: No progress checker was specified in parameter 'current_progress_checker'. Server will use only plugin loaded progress_checker . This warning will appear once.
+    13.6  DECISION step 1: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.991 dock=0.002 expl=0.025 nfront=0.550 angle=0.254 ambig=1.000 lat=0.300 gap=1.000
+    13.6  INFO  mission_node: step 2: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    19.2  DECISION step 2: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.983 dock=0.006 expl=0.027 nfront=0.400 angle=0.538 ambig=1.000 lat=0.300 gap=1.000
+    19.2  INFO  mission_node: step 3: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    23.7  DECISION step 3: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.974 dock=0.017 expl=0.034 nfront=0.400 angle=0.181 ambig=1.000 lat=0.300 gap=1.000
+    23.7  INFO  mission_node: step 4: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    28.2  DECISION step 4: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.965 dock=0.026 expl=0.042 nfront=0.400 angle=0.246 ambig=1.000 lat=0.300 gap=1.000
+    28.2  INFO  mission_node: step 5: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    31.7  INFO  mission_node: step 6: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    31.7  DECISION step 5: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.960 dock=0.031 expl=0.046 nfront=0.450 angle=0.335 ambig=1.000 lat=0.300 gap=1.000
+    34.2  DECISION step 6: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.955 dock=0.033 expl=0.049 nfront=0.350 angle=0.372 ambig=1.000 lat=0.300 gap=1.000
+    34.2  INFO  mission_node: step 7: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    37.7  DECISION step 7: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.948 dock=0.033 expl=0.052 nfront=0.350 angle=0.523 ambig=1.000 lat=0.300 gap=1.000
+    37.7  INFO  mission_node: step 8: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    44.7  DECISION step 8: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.938 dock=0.039 expl=0.064 nfront=0.450 angle=0.243 ambig=1.000 lat=0.300 gap=1.000
+    44.7  INFO  mission_node: step 9: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    48.2  DECISION step 9: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.929 dock=0.049 expl=0.068 nfront=0.500 angle=0.049 ambig=1.000 lat=0.300 gap=1.000
+    48.2  INFO  mission_node: step 10: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    51.2  DECISION step 10: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.923 dock=0.055 expl=0.077 nfront=0.450 angle=0.535 ambig=1.000 lat=0.300 gap=1.000
+    51.2  INFO  mission_node: step 11: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    54.7  DECISION step 11: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.917 dock=0.057 expl=0.084 nfront=0.550 angle=0.273 ambig=1.000 lat=0.300 gap=1.000
+    54.7  INFO  mission_node: step 12: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    57.7  DECISION step 12: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.912 dock=0.056 expl=0.087 nfront=0.450 angle=0.638 ambig=1.000 lat=0.300 gap=1.000
+    57.7  INFO  mission_node: step 13: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    61.2  DECISION step 13: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.904 dock=0.061 expl=0.089 nfront=0.450 angle=0.558 ambig=1.000 lat=0.300 gap=1.000
+    61.2  INFO  mission_node: step 14: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    62.8  INFO  object_node: seen 'toilet' at (5.00, 2.00)
+    66.2  DECISION step 14: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.896 dock=0.071 expl=0.104 nfront=0.700 angle=0.589 ambig=1.000 lat=0.300 gap=1.000
+    66.2  INFO  mission_node: step 15: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    70.2  DECISION step 15: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.890 dock=0.076 expl=0.110 nfront=0.700 angle=0.228 ambig=1.000 lat=0.300 gap=1.000
+    70.2  INFO  mission_node: step 16: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    73.2  DECISION step 16: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.885 dock=0.082 expl=0.112 nfront=0.700 angle=0.711 ambig=1.000 lat=0.300 gap=1.000
+    73.2  INFO  mission_node: step 17: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    77.0  INFO  object_node: seen 'toilet' at (8.50, 2.00)
+    78.2  DECISION step 17: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.877 dock=0.080 expl=0.120 nfront=0.800 angle=0.265 ambig=1.000 lat=0.300 gap=1.000
+    78.2  INFO  mission_node: step 18: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    81.7  DECISION step 18: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.868 dock=0.085 expl=0.125 nfront=0.750 angle=0.473 ambig=1.000 lat=0.300 gap=1.000
+    81.7  INFO  mission_node: step 19: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    85.2  DECISION step 19: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.861 dock=0.090 expl=0.131 nfront=0.750 angle=0.314 ambig=1.000 lat=0.300 gap=1.000
+    85.2  INFO  mission_node: step 20: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    93.7  DECISION step 20: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.848 dock=0.095 expl=0.140 nfront=0.900 angle=0.269 ambig=1.000 lat=0.300 gap=1.000
+    93.7  INFO  mission_node: step 21: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    97.2  DECISION step 21: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.842 dock=0.101 expl=0.144 nfront=0.800 angle=0.300 ambig=1.000 lat=0.300 gap=1.000
+    97.2  INFO  mission_node: step 22: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   101.2  DECISION step 22: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.837 dock=0.102 expl=0.145 nfront=0.750 angle=0.178 ambig=1.000 lat=0.300 gap=1.000
+   101.2  INFO  mission_node: step 23: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   107.7  DECISION step 23: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.826 dock=0.114 expl=0.157 nfront=1.000 angle=0.342 ambig=1.000 lat=0.300 gap=1.000
+   107.7  INFO  mission_node: step 24: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   112.2  DECISION step 24: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.819 dock=0.118 expl=0.159 nfront=0.850 angle=0.339 ambig=1.000 lat=0.300 gap=1.000
+   112.2  INFO  mission_node: step 25: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   118.7  DECISION step 25: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.806 dock=0.118 expl=0.173 nfront=1.000 angle=0.568 ambig=1.000 lat=0.300 gap=1.000
+   118.7  INFO  mission_node: step 26: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   123.2  DECISION step 26: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.802 dock=0.118 expl=0.177 nfront=1.000 angle=0.239 ambig=1.000 lat=0.300 gap=1.000
+   123.2  INFO  mission_node: step 27: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   128.2  DECISION step 27: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.794 dock=0.124 expl=0.180 nfront=1.000 angle=0.376 ambig=1.000 lat=0.300 gap=1.000
+   128.2  INFO  mission_node: step 28: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   132.7  DECISION step 28: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.788 dock=0.126 expl=0.181 nfront=1.000 angle=0.325 ambig=1.000 lat=0.300 gap=1.000
+   132.7  INFO  mission_node: step 29: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   135.7  DECISION step 29: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.780 dock=0.135 expl=0.185 nfront=1.000 angle=0.792 ambig=1.000 lat=0.300 gap=1.000
+   135.7  INFO  mission_node: step 30: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   139.2  DECISION step 30: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.775 dock=0.140 expl=0.197 nfront=1.000 angle=0.373 ambig=1.000 lat=0.300 gap=1.000
+   139.2  INFO  mission_node: step 31: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   143.2  DECISION step 31: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.768 dock=0.146 expl=0.207 nfront=1.000 angle=0.897 ambig=1.000 lat=0.300 gap=1.000
+   143.2  INFO  mission_node: step 32: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   143.5  INFO  object_node: seen 'lamp' at (15.00, -2.00)
+   147.2  DECISION step 32: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.760 dock=0.147 expl=0.219 nfront=1.000 angle=0.101 ambig=1.000 lat=0.300 gap=1.000
+   147.2  INFO  mission_node: step 33: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   151.2  DECISION step 33: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.751 dock=0.150 expl=0.220 nfront=1.000 angle=0.867 ambig=1.000 lat=0.300 gap=1.000
+   151.2  INFO  mission_node: step 34: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   155.1  INFO  object_node: seen 'wardrobe' at (16.50, 2.00)
+   157.2  DECISION step 34: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.742 dock=0.159 expl=0.223 nfront=1.000 angle=0.052 ambig=1.000 lat=0.300 gap=1.000
+   157.2  INFO  mission_node: step 35: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   159.7  DECISION step 35: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.737 dock=0.162 expl=0.223 nfront=1.000 angle=0.043 ambig=1.000 lat=0.300 gap=1.000
+   159.7  INFO  mission_node: step 36: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   160.1  WARN  mission_node: A* found no path
+   160.2  DECISION step 36: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.736 dock=0.165 expl=0.226 nfront=1.000 angle=0.105 ambig=1.000 lat=0.300 gap=1.000
+   160.2  INFO  mission_node: step 37: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   167.7  DECISION step 37: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.720 dock=0.182 expl=0.234 nfront=1.000 angle=0.283 ambig=1.000 lat=0.300 gap=1.000
+   167.7  INFO  mission_node: step 38: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   172.7  DECISION step 38: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.713 dock=0.182 expl=0.235 nfront=1.000 angle=0.696 ambig=1.000 lat=0.300 gap=1.000
+   172.7  INFO  mission_node: step 39: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   180.2  DECISION step 39: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.700 dock=0.193 expl=0.238 nfront=1.000 angle=0.010 ambig=1.000 lat=0.300 gap=1.000
+   180.2  INFO  mission_node: step 40: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   184.2  DECISION step 40: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.691 dock=0.202 expl=0.247 nfront=1.000 angle=0.769 ambig=1.000 lat=0.300 gap=1.000
+   184.2  INFO  mission_node: step 41: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   193.2  DECISION step 41: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.677 dock=0.195 expl=0.254 nfront=1.000 angle=0.005 ambig=1.000 lat=0.300 gap=1.000
+   193.2  INFO  mission_node: step 42: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   199.6  DECISION step 42: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.667 dock=0.186 expl=0.255 nfront=1.000 angle=0.011 ambig=1.000 lat=0.300 gap=1.000
+   199.7  INFO  mission_node: step 43: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   205.6  DECISION step 43: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.657 dock=0.177 expl=0.257 nfront=1.000 angle=0.004 ambig=1.000 lat=0.300 gap=1.000
+   205.6  INFO  mission_node: step 44: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   214.2  DECISION step 44: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.640 dock=0.181 expl=0.273 nfront=1.000 angle=0.178 ambig=1.000 lat=0.300 gap=1.000
+   214.2  INFO  mission_node: step 45: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   218.7  DECISION step 45: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.632 dock=0.188 expl=0.277 nfront=1.000 angle=0.016 ambig=1.000 lat=0.300 gap=1.000
+   218.7  INFO  mission_node: step 46: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   228.2  DECISION step 46: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.613 dock=0.208 expl=0.282 nfront=1.000 angle=0.658 ambig=1.000 lat=0.300 gap=1.000
+   228.2  INFO  mission_node: step 47: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   232.7  DECISION step 47: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.604 dock=0.216 expl=0.286 nfront=1.000 angle=0.052 ambig=1.000 lat=0.300 gap=1.000
+   232.7  INFO  mission_node: step 48: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   237.2  DECISION step 48: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.593 dock=0.228 expl=0.299 nfront=1.000 angle=0.155 ambig=1.000 lat=0.300 gap=1.000
+   237.2  INFO  mission_node: step 49: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   241.2  DECISION step 49: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.587 dock=0.229 expl=0.300 nfront=1.000 angle=0.020 ambig=1.000 lat=0.300 gap=1.000
+   241.2  INFO  mission_node: step 50: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   244.7  DECISION step 50: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.580 dock=0.232 expl=0.303 nfront=1.000 angle=0.005 ambig=1.000 lat=0.300 gap=1.000
+   244.7  INFO  mission_node: step 51: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   247.4  INFO  object_node: seen 'bed' at (16.50, 6.00)
+   248.2  DECISION step 51: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.574 dock=0.238 expl=0.313 nfront=1.000 angle=0.297 ambig=1.000 lat=0.300 gap=1.000
+   248.2  INFO  mission_node: step 52: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   252.7  DECISION step 52: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.566 dock=0.234 expl=0.317 nfront=1.000 angle=0.184 ambig=1.000 lat=0.300 gap=1.000
+   252.7  INFO  mission_node: step 53: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   257.7  DECISION step 53: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.558 dock=0.229 expl=0.319 nfront=1.000 angle=0.010 ambig=1.000 lat=0.300 gap=1.000
+   257.7  INFO  mission_node: step 54: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   261.7  DECISION step 54: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.551 dock=0.225 expl=0.325 nfront=1.000 angle=0.652 ambig=1.000 lat=0.300 gap=1.000
+   261.7  INFO  mission_node: step 55: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   268.2  DECISION step 55: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.538 dock=0.219 expl=0.338 nfront=1.000 angle=0.416 ambig=1.000 lat=0.300 gap=1.000
+   268.2  INFO  mission_node: step 56: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   274.7  INFO  mission_node: step 57: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   274.7  DECISION step 56: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.528 dock=0.210 expl=0.339 nfront=1.000 angle=0.254 ambig=1.000 lat=0.300 gap=1.000
+   279.7  DECISION step 57: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.521 dock=0.204 expl=0.342 nfront=1.000 angle=0.199 ambig=1.000 lat=0.300 gap=1.000
+   279.7  INFO  mission_node: step 58: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   283.2  DECISION step 58: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.514 dock=0.196 expl=0.344 nfront=1.000 angle=0.102 ambig=1.000 lat=0.300 gap=1.000
+   283.2  INFO  mission_node: step 59: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   312.2  DECISION step 59: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.446 dock=0.151 expl=0.345 nfront=0.800 angle=0.336 ambig=1.000 lat=0.300 gap=1.000
+   312.2  INFO  mission_node: step 60: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   317.7  DECISION step 60: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.434 dock=0.160 expl=0.369 nfront=1.000 angle=0.226 ambig=1.000 lat=0.300 gap=1.000
+   317.7  INFO  mission_node: step 61: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   322.7  DECISION step 61: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.428 dock=0.164 expl=0.372 nfront=1.000 angle=0.475 ambig=1.000 lat=0.300 gap=1.000
+   322.7  INFO  mission_node: step 62: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   327.7  DECISION step 62: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.420 dock=0.165 expl=0.374 nfront=1.000 angle=0.706 ambig=1.000 lat=0.300 gap=1.000
+   327.7  INFO  mission_node: step 63: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   335.7  DECISION step 63: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.409 dock=0.168 expl=0.387 nfront=1.000 angle=0.351 ambig=1.000 lat=0.300 gap=1.000
+   335.7  INFO  mission_node: step 64: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   336.2  INFO  object_node: seen 'desk' at (15.50, -4.00)
+   348.0  ERROR controller_server: Failed to make progress
+   348.0  WARN  controller_server: [follow_path] [ActionServer] Aborting handle.
+   348.2  DECISION step 64: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.395 dock=0.173 expl=0.397 nfront=1.000 angle=0.036 ambig=1.000 lat=0.300 gap=1.000
+   348.2  INFO  mission_node: step 65: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   351.2  DECISION step 65: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.389 dock=0.175 expl=0.408 nfront=1.000 angle=0.432 ambig=1.000 lat=0.300 gap=1.000
+   351.2  INFO  mission_node: step 66: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   355.2  INFO  object_node: seen 'bookshelf' at (16.50, -6.00)
+   358.7  DECISION step 66: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.376 dock=0.186 expl=0.428 nfront=1.000 angle=0.132 ambig=1.000 lat=0.300 gap=1.000
+   358.7  INFO  mission_node: step 67: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   366.2  DECISION step 67: FOLLOW -> FOLLOW shield=False policy=rule q=[] | bat=0.362 dock=0.201 expl=0.428 nfront=1.000 angle=0.024 ambig=1.000 lat=0.300 gap=1.000
+   366.2  INFO  mission_node: step 68: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   400.8  INFO  object_node: seen 'bed' at (12.00, -2.00)
+   404.1  INFO  object_node: seen 'bed' at (13.00, -3.50)
+   409.1  INFO  object_node: seen 'lamp' at (12.00, -4.00)
+   410.2  DECISION step 68: FOLLOW -> RETURN_DOCK shield=True policy=rule q=[] | bat=0.254 dock=0.146 expl=0.452 nfront=0.850 angle=0.118 ambig=1.000 lat=0.300 gap=1.000
+   410.2  INFO  mission_node: step 69: policy=FOLLOW_PLANNER executed=RETURN_DOCK shield=True
+   444.2  INFO  object_node: seen 'bathtub' at (6.00, -2.00)
+   444.2  INFO  object_node: seen 'sink' at (5.50, -3.50)
+   468.5  INFO  mission_node: episode finished: shield after 69 decisions
+   468.5  OUTCOME shield
+   468.5  INFO  episode_logger_node: episode 1: shield after 69 decisions, 0 LLM queries, 1 shield interventions (row added to /tmp/run_a_b1008_small_r1/gazebo_episodes.csv)
+   480.6  WARN  map_saver: Free threshold unspecified. Setting it to default value: 0.250000
+   480.6  WARN  map_saver: Occupied threshold unspecified. Setting it to default value: 0.650000
+
+=== totals ===
+decisions: 69 | executed: {'FOLLOW': 68, 'RETURN_DOCK': 1} | requested: {'FOLLOW': 69} | shield interventions: 1
+asks executed: 0 | LLM energy events: 0
+latency input (x 30 s): 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00
+battery: 1.0995 of 1.10 Wh at start -> 0.1002 Wh (0.091) at the end, depleted=False
+distance driven (odom): 86.32 m over 482 sim s
+object found at: never | outcome: shield at 468.5 s

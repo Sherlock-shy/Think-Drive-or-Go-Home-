@@ -3,7 +3,7 @@ import csv, json, sys
 from pathlib import Path
 import numpy as np
 
-ROOT = Path("F:/BHAMUNI/Intelligence robotics/experiments/results")
+ROOT = Path("./experiments/results")
 runs = sorted((ROOT / "sweep_small").glob("[0-9]*k_*_seed*")) + [ROOT / "dqn_tdgh_4a_small_seed0_20261126-155142"]
 CAP = 1.1
 out = {}

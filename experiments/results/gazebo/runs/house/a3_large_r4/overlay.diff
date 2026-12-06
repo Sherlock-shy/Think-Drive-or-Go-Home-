@@ -1,0 +1,12 @@
+diff -ru <scratch>/ovl_a1/tdgh_ros/config/tdgh.yaml <scratch>/ovl_a3_large_r4/tdgh_ros/config/tdgh.yaml
+--- <scratch>/ovl_a1/tdgh_ros/config/tdgh.yaml	2026-12-04 08:43:10.590414000 +0000
++++ <scratch>/ovl_a3_large_r4/tdgh_ros/config/tdgh.yaml	2026-12-05 11:12:09.677504700 +0000
+@@ -67,7 +67,7 @@
+ battery_node:
+   ros__parameters:
+     # PLACEHOLDER numbers until Jiayi's model is calibrated
+-    capacity_wh: 1.1
++    capacity_wh: 2.4
+     drive_wh_per_m: 0.01
+     idle_w: 4.0
+     # An LLM answer costs the energy llm_node reports for it (live: measured latency x 15 W).

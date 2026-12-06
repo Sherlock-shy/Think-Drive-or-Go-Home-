@@ -1,0 +1,394 @@
+[INFO] [launch]: All log files can be found below /root/.ros/log/2026-12-05-16-40-36-632278-64c3be270864-413196
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [frontier_node-1]: process started with pid [413199]
+[INFO] [object_node-2]: process started with pid [413200]
+[INFO] [planner_node-3]: process started with pid [413201]
+[INFO] [localization_node-4]: process started with pid [413202]
+[INFO] [battery_node-5]: process started with pid [413203]
+[INFO] [llm_node-6]: process started with pid [413204]
+[INFO] [policy_node-7]: process started with pid [413205]
+[INFO] [mission_node-8]: process started with pid [413206]
+[INFO] [episode_logger_node-9]: process started with pid [413207]
+[episode_logger_node-9] [INFO] [1796488838.224666387] [episode_logger_node]: logging every episode to /tmp/run_c_b1002_large_r1/gazebo_episodes.csv
+[object_node-2] [INFO] [1796488838.450129805] [object_node]: looking for 'detergent' among 28 cue objects
+[object_node-2] [INFO] [1796488838.453862690] [object_node]: seen 'tv' at (-0.50, 2.00)
+[planner_node-3] [WARN] [1796488838.531071091] [planner_node]: compute_path: no map->base_footprint TF yet
+[llm_node-6] [INFO] [1796488838.583785470] [llm_node]: LLM backend: live
+[mission_node-8] [INFO] [1796488838.924906011] [mission_node]: waiting for: frontiers, battery, robot pose, policy_node, llm_node
+[planner_node-3] [WARN] [1796488839.636474239] [planner_node]: compute_path: no map->base_footprint TF yet
+[planner_node-3] [WARN] [1796488840.811104491] [planner_node]: compute_path: no map->base_footprint TF yet
+[policy_node-7] [INFO] [1796488841.068946995] [policy_node]: loaded DQN (4 actions) from /ws/repo/experiments/results/real_llm_ml/large_real_seed3/checkpoints/episode_020000.pt
+[mission_node-8] [INFO] [1796488841.956629882] [mission_node]: all inputs ready, starting episode
+[mission_node-8] [WARN] [1796488842.527505844] [mission_node]: energy to dock unknown, waiting
+[mission_node-8] [INFO] [1796488843.045868344] [mission_node]: step 1: policy=ASK_WAIT executed=ASK_WAIT shield=False
+[mission_node-8] [INFO] [1796488849.656672597] [mission_node]: step 2: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796488856.078949455] [mission_node]: step 3: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796488861.043060567] [mission_node]: step 4: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796488865.226317141] [mission_node]: step 5: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796488865.845439917] [mission_node]: LLM disagrees with the planner: re-targeting
+[object_node-2] [INFO] [1796488870.825744260] [object_node]: seen 'bed' at (0.50, -2.00)
+[mission_node-8] [INFO] [1796488872.588146314] [mission_node]: step 6: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+[mission_node-8] [INFO] [1796488878.189529859] [mission_node]: step 7: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796488878.624284333] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [INFO] [1796488886.756760174] [mission_node]: step 8: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796488887.320632002] [mission_node]: LLM disagrees with the planner: re-targeting
+[object_node-2] [INFO] [1796488892.824376698] [object_node]: seen 'lamp' at (0.50, -5.00)
+[mission_node-8] [INFO] [1796488893.106300728] [mission_node]: step 9: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796488893.602299925] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [INFO] [1796488902.172356040] [mission_node]: step 10: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796488902.701997549] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [INFO] [1796488911.752533143] [mission_node]: step 11: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796488912.141306264] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [INFO] [1796488931.567917010] [mission_node]: step 12: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796488932.165727216] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [INFO] [1796488941.211504986] [mission_node]: step 13: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796488941.785234072] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [INFO] [1796488952.400307059] [mission_node]: step 14: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796488953.003579175] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [INFO] [1796488958.865074584] [mission_node]: step 15: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796488959.499074528] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [INFO] [1796488964.197847369] [mission_node]: step 16: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796488968.195224766] [mission_node]: step 17: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796488968.686644395] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [INFO] [1796488975.920092346] [mission_node]: step 18: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796488976.613188734] [mission_node]: LLM disagrees with the planner: re-targeting
+[object_node-2] [INFO] [1796488984.826223471] [object_node]: seen 'wardrobe' at (2.00, -5.50)
+[mission_node-8] [INFO] [1796488984.706403234] [mission_node]: step 19: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796488985.211832610] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [INFO] [1796488993.135099245] [mission_node]: step 20: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796488993.767006217] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [INFO] [1796489025.129035049] [mission_node]: step 21: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489025.652294422] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [INFO] [1796489031.590636883] [mission_node]: step 22: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489032.146800303] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [INFO] [1796489045.317067347] [mission_node]: step 23: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489045.998451902] [mission_node]: LLM disagrees with the planner: re-targeting
+[object_node-2] [INFO] [1796489048.849020786] [object_node]: seen 'bathtub' at (5.50, -2.00)
+[mission_node-8] [INFO] [1796489053.567816417] [mission_node]: step 24: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489054.095387668] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [INFO] [1796489075.296664098] [mission_node]: step 25: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489075.830591612] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [INFO] [1796489084.137250861] [mission_node]: step 26: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489084.641905390] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [INFO] [1796489106.293730965] [mission_node]: step 27: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489107.021931496] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [INFO] [1796489117.435108162] [mission_node]: step 28: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489118.024429524] [mission_node]: LLM disagrees with the planner: re-targeting
+[object_node-2] [INFO] [1796489123.033179188] [object_node]: seen 'lamp' at (13.00, 2.00)
+[mission_node-8] [INFO] [1796489125.125684597] [mission_node]: step 29: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489125.741254718] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [INFO] [1796489136.845432870] [mission_node]: step 30: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489137.464832287] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [INFO] [1796489150.524314079] [mission_node]: step 31: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489151.234787729] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [INFO] [1796489157.872368378] [mission_node]: step 32: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489158.741950847] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [INFO] [1796489170.124161168] [mission_node]: step 33: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489171.056574794] [mission_node]: LLM disagrees with the planner: re-targeting
+[object_node-2] [INFO] [1796489176.447820484] [object_node]: seen 'lamp' at (16.00, 2.00)
+[mission_node-8] [INFO] [1796489190.908455624] [mission_node]: step 34: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489191.767024647] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [WARN] [1796489192.724680404] [mission_node]: A* found no path
+[mission_node-8] [INFO] [1796489192.974841158] [mission_node]: step 35: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489193.255934918] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [INFO] [1796489214.818770841] [mission_node]: step 36: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489215.437628865] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [WARN] [1796489216.418183495] [mission_node]: A* found no path
+[mission_node-8] [INFO] [1796489216.861295448] [mission_node]: step 37: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489217.179049604] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [WARN] [1796489219.304742854] [mission_node]: A* found no path
+[mission_node-8] [INFO] [1796489219.441298549] [mission_node]: step 38: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489220.143233155] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [WARN] [1796489221.412790844] [mission_node]: A* found no path
+[mission_node-8] [INFO] [1796489221.805678655] [mission_node]: step 39: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489222.199535147] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [WARN] [1796489223.258598247] [mission_node]: A* found no path
+[mission_node-8] [INFO] [1796489223.759467436] [mission_node]: step 40: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489224.278395647] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [WARN] [1796489225.344430498] [mission_node]: A* found no path
+[mission_node-8] [INFO] [1796489225.969057063] [mission_node]: step 41: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489226.429634085] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [INFO] [1796489243.687053368] [mission_node]: step 42: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489244.121317694] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [WARN] [1796489245.183403201] [mission_node]: A* found no path
+[mission_node-8] [INFO] [1796489245.655526053] [mission_node]: step 43: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489245.834803121] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [WARN] [1796489246.694721679] [mission_node]: A* found no path
+[mission_node-8] [INFO] [1796489247.111610422] [mission_node]: step 44: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489247.409474722] [mission_node]: LLM disagrees with the planner: re-targeting
+[object_node-2] [INFO] [1796489250.850600313] [object_node]: seen 'sofa' at (13.50, -4.00)
+[mission_node-8] [INFO] [1796489275.642795398] [mission_node]: step 45: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489276.238977656] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [WARN] [1796489277.061870610] [mission_node]: A* found no path
+[mission_node-8] [INFO] [1796489277.569068296] [mission_node]: step 46: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489277.794412311] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [INFO] [1796489294.151882437] [mission_node]: step 47: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489294.996668094] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [INFO] [1796489310.961304513] [mission_node]: step 48: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489311.565035105] [mission_node]: LLM disagrees with the planner: re-targeting
+[object_node-2] [INFO] [1796489316.890978879] [object_node]: seen 'desk' at (9.50, 4.50)
+[mission_node-8] [INFO] [1796489324.162333851] [mission_node]: step 49: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489324.889263929] [mission_node]: LLM disagrees with the planner: re-targeting
+[object_node-2] [INFO] [1796489332.896733583] [object_node]: seen 'washing machine' at (8.50, 4.50)
+[mission_node-8] [INFO] [1796489337.616760302] [mission_node]: step 50: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489338.193923868] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [INFO] [1796489346.582850803] [mission_node]: step 51: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489347.393148640] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [INFO] [1796489373.179209683] [mission_node]: step 52: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489373.715652669] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [INFO] [1796489388.459143355] [mission_node]: step 53: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489389.194240834] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [INFO] [1796489407.305324743] [mission_node]: step 54: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489408.032508961] [mission_node]: LLM disagrees with the planner: re-targeting
+[object_node-2] [INFO] [1796489424.170804937] [object_node]: seen 'desk' at (13.00, 6.00)
+[mission_node-8] [INFO] [1796489427.950564682] [mission_node]: step 55: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489428.455943797] [mission_node]: LLM disagrees with the planner: re-targeting
+[object_node-2] [INFO] [1796489440.756454083] [object_node]: seen 'desk' at (11.00, 7.00)
+[mission_node-8] [INFO] [1796489441.469169127] [mission_node]: step 56: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489442.249634325] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [INFO] [1796489448.662023647] [mission_node]: step 57: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489449.191143953] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [INFO] [1796489459.032257136] [mission_node]: step 58: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489459.704547717] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [INFO] [1796489471.309405667] [mission_node]: step 59: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489471.958019169] [mission_node]: LLM disagrees with the planner: re-targeting
+[object_node-2] [INFO] [1796489478.858325794] [object_node]: seen 'tv' at (12.50, -2.00)
+[object_node-2] [INFO] [1796489516.868813871] [object_node]: seen 'washing machine' at (6.50, 2.00)
+[mission_node-8] [INFO] [1796489519.864118297] [mission_node]: step 60: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489520.299736335] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [INFO] [1796489526.016639947] [mission_node]: step 61: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489526.596686251] [mission_node]: LLM disagrees with the planner: re-targeting
+[mission_node-8] [INFO] [1796489533.846369748] [mission_node]: step 62: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489534.351046756] [mission_node]: LLM disagrees with the planner: re-targeting
+[object_node-2] [INFO] [1796489540.858232169] [object_node]: seen 'sink' at (7.50, 5.50)
+[mission_node-8] [INFO] [1796489545.963277865] [mission_node]: step 63: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+[mission_node-8] [INFO] [1796489546.490571722] [mission_node]: LLM disagrees with the planner: re-targeting
+[object_node-2] [INFO] [1796489560.871614153] [object_node]: seen 'sink' at (7.50, 7.50)
+[object_node-2] [INFO] [1796489560.872011911] [object_node]: found the target 'detergent' at (6.50, 7.50) in the map frame
+[mission_node-8] [INFO] [1796489560.875042112] [mission_node]: object found: returning to dock
+[mission_node-8] [INFO] [1796489613.177600052] [mission_node]: episode finished: success after 63 decisions
+[episode_logger_node-9] [INFO] [1796489613.181833839] [episode_logger_node]: episode 1: success after 63 decisions, 59 LLM queries, 0 shield interventions (row added to /tmp/run_c_b1002_large_r1/gazebo_episodes.csv)
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [episode_logger_node-9]: sending signal 'SIGINT' to process[episode_logger_node-9]
+[INFO] [mission_node-8]: sending signal 'SIGINT' to process[mission_node-8]
+[INFO] [policy_node-7]: sending signal 'SIGINT' to process[policy_node-7]
+[INFO] [llm_node-6]: sending signal 'SIGINT' to process[llm_node-6]
+[INFO] [battery_node-5]: sending signal 'SIGINT' to process[battery_node-5]
+[INFO] [localization_node-4]: sending signal 'SIGINT' to process[localization_node-4]
+[INFO] [planner_node-3]: sending signal 'SIGINT' to process[planner_node-3]
+[INFO] [object_node-2]: sending signal 'SIGINT' to process[object_node-2]
+[INFO] [frontier_node-1]: sending signal 'SIGINT' to process[frontier_node-1]
+[mission_node-8] Traceback (most recent call last):
+[mission_node-8]   File "/tmp/ovl/install/tdgh_ros/lib/tdgh_ros/mission_node", line 33, in <module>
+[mission_node-8]     sys.exit(load_entry_point('tdgh_ros==0.1.0', 'console_scripts', 'mission_node')())
+[mission_node-8]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[mission_node-8]   File "/tmp/ovl/install/tdgh_ros/lib/python3.12/site-packages/tdgh_ros/mission_node.py", line 473, in main
+[mission_node-8]     rclpy.spin(MissionNode())
+[mission_node-8]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+[mission_node-8]     executor.spin_once()
+[mission_node-8]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 926, in spin_once
+[mission_node-8]     self._spin_once_impl(timeout_sec)
+[mission_node-8]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 907, in _spin_once_impl
+[mission_node-8]     handler, entity, node = self.wait_for_ready_callbacks(
+[mission_node-8]                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[mission_node-8]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 877, in wait_for_ready_callbacks
+[mission_node-8]     return next(self._cb_iter)
+[mission_node-8]            ^^^^^^^^^^^^^^^^^^^
+[mission_node-8]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 781, in _wait_for_ready_callbacks
+[mission_node-8]     wait_set.wait(timeout_nsec)
+[mission_node-8] KeyboardInterrupt
+[policy_node-7] Traceback (most recent call last):
+[policy_node-7]   File "/tmp/ovl/install/tdgh_ros/lib/tdgh_ros/policy_node", line 33, in <module>
+[policy_node-7]     sys.exit(load_entry_point('tdgh_ros==0.1.0', 'console_scripts', 'policy_node')())
+[policy_node-7]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[policy_node-7]   File "/tmp/ovl/install/tdgh_ros/lib/python3.12/site-packages/tdgh_ros/policy_node.py", line 72, in main
+[policy_node-7]     rclpy.spin(PolicyNode())
+[policy_node-7]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+[battery_node-5] Traceback (most recent call last):
+[battery_node-5]   File "/tmp/ovl/install/tdgh_ros/lib/tdgh_ros/battery_node", line 33, in <module>
+[battery_node-5]     sys.exit(load_entry_point('tdgh_ros==0.1.0', 'console_scripts', 'battery_node')())
+[battery_node-5]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[battery_node-5]   File "/tmp/ovl/install/tdgh_ros/lib/python3.12/site-packages/tdgh_ros/battery_node.py", line 152, in main
+[battery_node-5]     rclpy.spin(BatteryNode())
+[battery_node-5]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+[battery_node-5]     executor.spin_once()
+[battery_node-5]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 926, in spin_once
+[battery_node-5]     self._spin_once_impl(timeout_sec)
+[battery_node-5]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 907, in _spin_once_impl
+[battery_node-5]     handler, entity, node = self.wait_for_ready_callbacks(
+[battery_node-5]                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[battery_node-5]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 877, in wait_for_ready_callbacks
+[battery_node-5]     return next(self._cb_iter)
+[battery_node-5]            ^^^^^^^^^^^^^^^^^^^
+[battery_node-5]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 781, in _wait_for_ready_callbacks
+[battery_node-5]     wait_set.wait(timeout_nsec)
+[battery_node-5] KeyboardInterrupt
+[policy_node-7]     executor.spin_once()
+[policy_node-7]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 926, in spin_once
+[planner_node-3] Traceback (most recent call last):
+[planner_node-3]   File "/tmp/ovl/install/tdgh_ros/lib/tdgh_ros/planner_node", line 33, in <module>
+[planner_node-3]     sys.exit(load_entry_point('tdgh_ros==0.1.0', 'console_scripts', 'planner_node')())
+[planner_node-3]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[planner_node-3]   File "/tmp/ovl/install/tdgh_ros/lib/python3.12/site-packages/tdgh_ros/planner_node.py", line 178, in main
+[planner_node-3]     rclpy.spin(PlannerNode())
+[planner_node-3]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+[planner_node-3]     executor.spin_once()
+[planner_node-3]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 926, in spin_once
+[planner_node-3]     self._spin_once_impl(timeout_sec)
+[planner_node-3]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 916, in _spin_once_impl
+[planner_node-3]     handler()
+[planner_node-3]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/task.py", line 270, in __call__
+[planner_node-3]     self._execute_coroutine_step(self._handler)
+[planner_node-3]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/task.py", line 286, in _execute_coroutine_step
+[localization_node-4] Traceback (most recent call last):
+[localization_node-4]   File "/tmp/ovl/install/tdgh_ros/lib/tdgh_ros/localization_node", line 33, in <module>
+[localization_node-4]     sys.exit(load_entry_point('tdgh_ros==0.1.0', 'console_scripts', 'localization_node')())
+[localization_node-4]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[localization_node-4]   File "/tmp/ovl/install/tdgh_ros/lib/python3.12/site-packages/tdgh_ros/localization_node.py", line 172, in main
+[localization_node-4]     rclpy.spin(LocalizationNode())
+[localization_node-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+[localization_node-4]     executor.spin_once()
+[localization_node-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 926, in spin_once
+[localization_node-4]     self._spin_once_impl(timeout_sec)
+[localization_node-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 916, in _spin_once_impl
+[localization_node-4]     handler()
+[localization_node-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/task.py", line 270, in __call__
+[localization_node-4]     self._execute_coroutine_step(self._handler)
+[localization_node-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/task.py", line 286, in _execute_coroutine_step
+[localization_node-4]     result = coro.send(None)
+[localization_node-4]              ^^^^^^^^^^^^^^^
+[localization_node-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 592, in handler
+[localization_node-4]     await call_coroutine()
+[localization_node-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 480, in _execute
+[localization_node-4]     await await_or_execute(sub.callback, *msg_tuple)
+[localization_node-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 115, in await_or_execute
+[localization_node-4]     return callback(*args)
+[localization_node-4]            ^^^^^^^^^^^^^^^
+[localization_node-4]   File "/tmp/ovl/install/tdgh_ros/lib/python3.12/site-packages/tdgh_ros/localization_node.py", line 119, in on_scan
+[localization_node-4]     if self._try(self.pf.update, ranges, angles) is False:
+[localization_node-4]        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[localization_node-4]   File "/tmp/ovl/install/tdgh_ros/lib/python3.12/site-packages/tdgh_ros/localization_node.py", line 148, in _try
+[localization_node-4]     r = fn(*args)
+[localization_node-4]         ^^^^^^^^^
+[localization_node-4]   File "/ws/repo/core/particle_filter.py", line 134, in update
+[object_node-2] Traceback (most recent call last):
+[object_node-2]   File "/tmp/ovl/install/tdgh_ros/lib/tdgh_ros/object_node", line 33, in <module>
+[object_node-2]     sys.exit(load_entry_point('tdgh_ros==0.1.0', 'console_scripts', 'object_node')())
+[object_node-2]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[object_node-2]   File "/tmp/ovl/install/tdgh_ros/lib/python3.12/site-packages/tdgh_ros/object_node.py", line 119, in main
+[object_node-2]     rclpy.spin(ObjectNode())
+[object_node-2]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+[object_node-2]     executor.spin_once()
+[object_node-2]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 926, in spin_once
+[object_node-2]     self._spin_once_impl(timeout_sec)
+[object_node-2]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 907, in _spin_once_impl
+[object_node-2]     handler, entity, node = self.wait_for_ready_callbacks(
+[object_node-2]                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[object_node-2]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 877, in wait_for_ready_callbacks
+[object_node-2]     return next(self._cb_iter)
+[object_node-2]            ^^^^^^^^^^^^^^^^^^^
+[object_node-2]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 781, in _wait_for_ready_callbacks
+[object_node-2]     wait_set.wait(timeout_nsec)
+[object_node-2] KeyboardInterrupt
+[planner_node-3]     result = coro.send(None)
+[planner_node-3]              ^^^^^^^^^^^^^^^
+[planner_node-3]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 592, in handler
+[planner_node-3]     await call_coroutine()
+[planner_node-3]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 531, in _execute
+[planner_node-3]     response = await await_or_execute(srv.callback, request, srv.srv_type.Response())
+[planner_node-3]                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[planner_node-3]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 115, in await_or_execute
+[planner_node-3]     return callback(*args)
+[planner_node-3]            ^^^^^^^^^^^^^^^
+[planner_node-3]   File "/tmp/ovl/install/tdgh_ros/lib/python3.12/site-packages/tdgh_ros/planner_node.py", line 162, in on_compute_path
+[planner_node-3]     points = self.plan(start, goal)
+[planner_node-3]              ^^^^^^^^^^^^^^^^^^^^^^
+[planner_node-3]   File "/tmp/ovl/install/tdgh_ros/lib/python3.12/site-packages/tdgh_ros/common.py", line 50, in __call__
+[planner_node-3]     return self.core_fn(*args, **kwargs)
+[planner_node-3]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[planner_node-3]   File "/tmp/ovl/install/tdgh_ros/lib/python3.12/site-packages/tdgh_ros/planner_node.py", line 137, in _core_plan
+[planner_node-3]     g = nearest_free(reachable(plan, s), data, goal, 2 * radius)
+[planner_node-3]                      ^^^^^^^^^^^^^^^^^^
+[planner_node-3]   File "/tmp/ovl/install/tdgh_ros/lib/python3.12/site-packages/tdgh_ros/planner_node.py", line 84, in reachable
+[planner_node-3]     if 0 <= nb[0] < h and 0 <= nb[1] < w and plan[nb] == FREE and out[nb] != FREE:
+[planner_node-3]                                                                   ^^^^^^^^^^^^^^^
+[planner_node-3] KeyboardInterrupt
+[policy_node-7]     self._spin_once_impl(timeout_sec)
+[policy_node-7]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 907, in _spin_once_impl
+[policy_node-7]     handler, entity, node = self.wait_for_ready_callbacks(
+[policy_node-7]                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[policy_node-7]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 877, in wait_for_ready_callbacks
+[policy_node-7]     return next(self._cb_iter)
+[policy_node-7]            ^^^^^^^^^^^^^^^^^^^
+[policy_node-7]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 781, in _wait_for_ready_callbacks
+[policy_node-7]     wait_set.wait(timeout_nsec)
+[policy_node-7] KeyboardInterrupt
+[localization_node-4]     super().update(scan_angles, scan_ranges, limit)
+[localization_node-4]   File "/ws/repo/core/particle_filter.py", line 70, in update
+[frontier_node-1] Traceback (most recent call last):
+[frontier_node-1]   File "/tmp/ovl/install/tdgh_ros/lib/tdgh_ros/frontier_node", line 33, in <module>
+[frontier_node-1]     sys.exit(load_entry_point('tdgh_ros==0.1.0', 'console_scripts', 'frontier_node')())
+[frontier_node-1]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[frontier_node-1]   File "/tmp/ovl/install/tdgh_ros/lib/python3.12/site-packages/tdgh_ros/frontier_node.py", line 99, in main
+[frontier_node-1]     rclpy.spin(FrontierNode())
+[frontier_node-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+[localization_node-4]     error = np.full(len(x), np.inf)
+[localization_node-4]             ^^^^^^^^^^^^^^^^^^^^^^^
+[localization_node-4]   File "/usr/local/lib/python3.12/dist-packages/numpy/core/numeric.py", line 274, in full
+[frontier_node-1]     executor.spin_once()
+[frontier_node-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 926, in spin_once
+[frontier_node-1]     self._spin_once_impl(timeout_sec)
+[frontier_node-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 916, in _spin_once_impl
+[frontier_node-1]     handler()
+[frontier_node-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/task.py", line 270, in __call__
+[frontier_node-1]     self._execute_coroutine_step(self._handler)
+[frontier_node-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/task.py", line 286, in _execute_coroutine_step
+[frontier_node-1]     result = coro.send(None)
+[frontier_node-1]              ^^^^^^^^^^^^^^^
+[frontier_node-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 592, in handler
+[frontier_node-1]     await call_coroutine()
+[frontier_node-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 480, in _execute
+[frontier_node-1]     await await_or_execute(sub.callback, *msg_tuple)
+[frontier_node-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 115, in await_or_execute
+[localization_node-4]     @set_array_function_like_doc
+[localization_node-4]     
+[localization_node-4] KeyboardInterrupt
+[frontier_node-1]     return callback(*args)
+[frontier_node-1]            ^^^^^^^^^^^^^^^
+[frontier_node-1]   File "/tmp/ovl/install/tdgh_ros/lib/python3.12/site-packages/tdgh_ros/frontier_node.py", line 69, in on_map
+[frontier_node-1]     self.latest = (msg.header, grid, self.detect(grid))
+[frontier_node-1]                                      ^^^^^^^^^^^^^^^^^
+[frontier_node-1]   File "/tmp/ovl/install/tdgh_ros/lib/python3.12/site-packages/tdgh_ros/common.py", line 50, in __call__
+[frontier_node-1]     return self.core_fn(*args, **kwargs)
+[frontier_node-1]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[frontier_node-1]   File "/tmp/ovl/install/tdgh_ros/lib/python3.12/site-packages/tdgh_ros/frontier_node.py", line 41, in <lambda>
+[frontier_node-1]     lambda grid: detect_frontiers(
+[frontier_node-1]                  ^^^^^^^^^^^^^^^^^
+[frontier_node-1]   File "/ws/repo/core/frontier.py", line 126, in detect_frontiers
+[frontier_node-1]     for group in frontier_groups(
+[frontier_node-1]                  ^^^^^^^^^^^^^^^^
+[frontier_node-1]   File "/ws/repo/core/frontier.py", line 42, in frontier_groups
+[frontier_node-1]     if any(grid[n] == UNKNOWN for n in neighbors(grid, tuple(p)))}
+[frontier_node-1]        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[frontier_node-1]   File "/ws/repo/core/frontier.py", line 42, in <genexpr>
+[frontier_node-1]     if any(grid[n] == UNKNOWN for n in neighbors(grid, tuple(p)))}
+[frontier_node-1]           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[frontier_node-1]   File "/ws/repo/core/grid.py", line 25, in neighbors
+[frontier_node-1]     if valid_cell(grid, p):
+[frontier_node-1]        ^^^^^^^^^^^^^^^^^^^
+[frontier_node-1]   File "/ws/repo/core/grid.py", line 18, in valid_cell
+[frontier_node-1]     and all(isinstance(x, (int, np.integer)) and not isinstance(x, bool) for x in cell)
+[frontier_node-1]         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[frontier_node-1]   File "/ws/repo/core/grid.py", line 18, in <genexpr>
+[frontier_node-1]     and all(isinstance(x, (int, np.integer)) and not isinstance(x, bool) for x in cell)
+[frontier_node-1] 
+[frontier_node-1] KeyboardInterrupt
+[INFO] [episode_logger_node-9]: process has finished cleanly [pid 413207]
+[ERROR] [planner_node-3]: process has died [pid 413201, exit code -2, cmd '/tmp/ovl/install/tdgh_ros/lib/tdgh_ros/planner_node --ros-args -r __node:=planner_node --params-file /tmp/ovl/install/tdgh_ros/share/tdgh_ros/config/tdgh.yaml --params-file /tmp/launch_params_txxvfkls --params-file /tmp/launch_params_s0q45992'].
+[ERROR] [battery_node-5]: process has died [pid 413203, exit code -2, cmd '/tmp/ovl/install/tdgh_ros/lib/tdgh_ros/battery_node --ros-args -r __node:=battery_node --params-file /tmp/ovl/install/tdgh_ros/share/tdgh_ros/config/tdgh.yaml --params-file /tmp/launch_params_ut48kf5u --params-file /tmp/launch_params_qlge1l41'].
+[ERROR] [frontier_node-1]: process has died [pid 413199, exit code -2, cmd '/tmp/ovl/install/tdgh_ros/lib/tdgh_ros/frontier_node --ros-args -r __node:=frontier_node --params-file /tmp/ovl/install/tdgh_ros/share/tdgh_ros/config/tdgh.yaml --params-file /tmp/launch_params_kl2dge5z --params-file /tmp/launch_params_svunccd_'].
+[ERROR] [mission_node-8]: process has died [pid 413206, exit code -2, cmd '/tmp/ovl/install/tdgh_ros/lib/tdgh_ros/mission_node --ros-args -r __node:=mission_node --params-file /tmp/ovl/install/tdgh_ros/share/tdgh_ros/config/tdgh.yaml --params-file /tmp/launch_params_537rwgju --params-file /tmp/launch_params_kpq0d_3c'].
+[INFO] [llm_node-6]: process has finished cleanly [pid 413204]
+[ERROR] [object_node-2]: process has died [pid 413200, exit code -2, cmd '/tmp/ovl/install/tdgh_ros/lib/tdgh_ros/object_node --ros-args -r __node:=object_node --params-file /tmp/ovl/install/tdgh_ros/share/tdgh_ros/config/tdgh.yaml --params-file /tmp/launch_params_i1omwx6e --params-file /tmp/launch_params_lmc2zsp9'].
+[ERROR] [localization_node-4]: process has died [pid 413202, exit code -2, cmd '/tmp/ovl/install/tdgh_ros/lib/tdgh_ros/localization_node --ros-args -r __node:=localization_node --params-file /tmp/ovl/install/tdgh_ros/share/tdgh_ros/config/tdgh.yaml --params-file /tmp/launch_params_1b_0gvtk --params-file /tmp/launch_params_hd9yj19c'].
+[ERROR] [policy_node-7]: process has died [pid 413205, exit code -2, cmd '/tmp/ovl/install/tdgh_ros/lib/tdgh_ros/policy_node --ros-args -r __node:=policy_node --params-file /tmp/ovl/install/tdgh_ros/share/tdgh_ros/config/tdgh.yaml --params-file /tmp/launch_params_69qvxj9i --params-file /tmp/launch_params_yy_m6uk9'].

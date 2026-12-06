@@ -1,0 +1,242 @@
+diff -ru --strip-trailing-cr -x __pycache__ commit_90c74ba/tdgh_ros/config/nav2_params.yaml run_package/tdgh_ros/config/nav2_params.yaml
+--- commit_90c74ba/tdgh_ros/config/nav2_params.yaml	2026-12-05 21:53:52.561306600 +0000
++++ run_package/tdgh_ros/config/nav2_params.yaml	2026-12-05 21:53:52.609626400 +0000
+@@ -122,11 +122,11 @@
+       stateful: true
+       plugin: "nav2_controller::SimpleGoalChecker"
+       xy_goal_tolerance: 0.25
+-      yaw_goal_tolerance: 6.28
+-    FollowPath:  
++      yaw_goal_tolerance: 6.28  # tdgh: was 0.25; the final heading does not matter here
++    FollowPath:  # tdgh: pure pursuit; upstream's DWB stood still when the path began behind the robot
+       plugin: "nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController"
+       desired_linear_vel: 0.3
+-      lookahead_dist: 0.3 
++      lookahead_dist: 0.3  # keep above xy_goal_tolerance (0.25), or the robot never drives
+       use_velocity_scaled_lookahead_dist: false
+       transform_tolerance: 0.5
+       use_rotate_to_heading: true
+@@ -154,7 +154,7 @@
+       rolling_window: true
+       width: 3
+       height: 3
+-      resolution: 0.025
++      resolution: 0.025  # tdgh: was 0.05; with bigger cells pure pursuit refused to drive past corners
+       robot_radius: 0.15
+       plugins: ["obstacle_layer", "voxel_layer", "inflation_layer"]
+       inflation_layer:
+diff -ru --strip-trailing-cr -x __pycache__ commit_90c74ba/tdgh_ros/config/slam_params.yaml run_package/tdgh_ros/config/slam_params.yaml
+--- commit_90c74ba/tdgh_ros/config/slam_params.yaml	2026-12-05 21:53:52.560300400 +0000
++++ run_package/tdgh_ros/config/slam_params.yaml	2026-12-05 21:53:52.608626500 +0000
+@@ -37,7 +37,7 @@
+     min_laser_range: 0.0 #for rastering images
+     max_laser_range: 20.0 #for rastering images
+     minimum_time_interval: 0.5
+-    transform_timeout: 3.0
++    transform_timeout: 3.0  # tdgh: was 0.2; Docker's clock steps back on this PC and Nav2 then aborted goals
+     tf_buffer_duration: 30.0
+     stack_size_to_use: 40000000 #// program needs a larger stack size to serialize large maps
+     enable_interactive_mode: true
+@@ -56,8 +56,8 @@
+     do_loop_closing: true 
+     loop_match_minimum_chain_size: 10           
+     loop_match_maximum_variance_coarse: 3.0  
+-    loop_match_minimum_response_coarse: 0.5    
+-    loop_match_minimum_response_fine: 0.65
++    loop_match_minimum_response_coarse: 0.5  # tdgh: was 0.35
++    loop_match_minimum_response_fine: 0.65  # tdgh: was 0.45
+ 
+     # Correlation Parameters - Correlation Parameters
+     correlation_search_space_dimension: 0.5
+@@ -65,7 +65,7 @@
+     correlation_search_space_smear_deviation: 0.1 
+ 
+     # Correlation Parameters - Loop Closure Parameters
+-    loop_search_space_dimension: 1.5
++    loop_search_space_dimension: 1.5  # tdgh: was 8.0; it joined two rooms through their wall
+     loop_search_space_resolution: 0.05
+     loop_search_space_smear_deviation: 0.03
+ 
+diff -ru --strip-trailing-cr -x __pycache__ commit_90c74ba/tdgh_ros/config/tdgh.yaml run_package/tdgh_ros/config/tdgh.yaml
+--- commit_90c74ba/tdgh_ros/config/tdgh.yaml	2026-12-05 21:53:52.558795500 +0000
++++ run_package/tdgh_ros/config/tdgh.yaml	2026-12-05 21:53:52.607626900 +0000
+@@ -66,7 +66,7 @@
+ 
+ battery_node:
+   ros__parameters:
+-    # the small battery of sim2d
++    # PLACEHOLDER numbers until Jiayi's model is calibrated
+     capacity_wh: 1.1
+     drive_wh_per_m: 0.01
+     idle_w: 4.0
+@@ -101,7 +101,7 @@
+     # experiments/results/real_llm_small/_analysis/cfg_real_llm.json (0.49 and 0.095).
+     llm_latency_base_s: 6.0
+     llm_latency_per_frontier_s: 1.0
+-    map_area_m2: 108.0  # house only, Ho estimate
++    map_area_m2: 108.0         # 0 = use the current SLAM map extent
+     # Safety shield
+     shield_margin_wh: 0.15
+     shield_min_obstacle_m: 0.12
+diff -ru --strip-trailing-cr -x __pycache__ commit_90c74ba/tdgh_ros/launch/tdgh_nodes.launch.py run_package/tdgh_ros/launch/tdgh_nodes.launch.py
+--- commit_90c74ba/tdgh_ros/launch/tdgh_nodes.launch.py	2026-12-05 21:53:52.541722800 +0000
++++ run_package/tdgh_ros/launch/tdgh_nodes.launch.py	2026-12-05 21:53:52.595108900 +0000
+@@ -33,8 +33,8 @@
+         DeclareLaunchArgument("llm_backend", default_value="stub", description="stub | live | recorded"),
+         DeclareLaunchArgument("llm_cache_path", default_value="",
+                               description="answer cache to replay (llm_backend:=recorded)"),
+-        DeclareLaunchArgument("use_custom_planner", default_value="true",
+-                              description="drive own A* paths via Nav2 FollowPath; false: Nav2's own planner"),
++        DeclareLaunchArgument("use_custom_planner", default_value="false",
++                              description="drive A* paths via Nav2 FollowPath instead of NavigateToPose"),
+         DeclareLaunchArgument("target_object", default_value="mug",
+                               description="what to find: a target in object_node's objects (tdgh.yaml)"),
+         DeclareLaunchArgument("world", default_value="turtlebot3_house",
+diff -ru --strip-trailing-cr -x __pycache__ commit_90c74ba/tdgh_ros/tdgh_ros/mission_node.py run_package/tdgh_ros/tdgh_ros/mission_node.py
+--- commit_90c74ba/tdgh_ros/tdgh_ros/mission_node.py	2026-12-05 21:53:52.547285700 +0000
++++ run_package/tdgh_ros/tdgh_ros/mission_node.py	2026-12-05 21:53:52.601621900 +0000
+@@ -66,7 +66,7 @@
+         target_room_type(self.target_object)  # ValueError now, not mid-episode, for a name sim2d never uses
+         self.use_custom_planner = dp("use_custom_planner", False).value
+         self.goal_timeout_s = dp("goal_timeout_s", 90.0).value
+-        self.max_episode_s = dp("max_episode_s", 900.0).value  # ends as a timeout
++        self.max_episode_s = dp("max_episode_s", 900.0).value  # sim s; a stuck episode ends as TIMEOUT
+         self.max_dock_tries = dp("max_dock_tries", 5).value
+         self.dock_tolerance_m = dp("dock_tolerance_m", 0.4).value
+         self.max_frontiers = dp("max_frontiers", 20).value
+@@ -186,7 +186,7 @@
+             elif missing:
+                 self.get_logger().info(f"waiting for: {', '.join(missing)}", throttle_duration_sec=10.0)
+             return
+-        
++
+         if self.now_s() - self.episode_start_s > self.max_episode_s:
+             self.get_logger().warning(f"episode time limit ({self.max_episode_s:.0f} s) reached")
+             return self.finish(Outcome.TIMEOUT)
+diff -ru --strip-trailing-cr -x __pycache__ commit_90c74ba/tdgh_ros/tdgh_ros/planner_node.py run_package/tdgh_ros/tdgh_ros/planner_node.py
+--- commit_90c74ba/tdgh_ros/tdgh_ros/planner_node.py	2026-12-05 21:53:52.549286000 +0000
++++ run_package/tdgh_ros/tdgh_ros/planner_node.py	2026-12-05 21:53:52.597109100 +0000
+@@ -8,8 +8,9 @@
+ travel distance. mission_node can also execute it via Nav2's FollowPath
+ (use_custom_planner:=true), so the A* path is what the robot drives.
+ """
+-import numpy as np
+ from collections import deque
++
++import numpy as np
+ import rclpy
+ from rclpy.node import Node
+ from geometry_msgs.msg import PoseStamped
+@@ -23,9 +24,9 @@
+ 
+ 
+ def grow(mask: np.ndarray, radius_cells: int) -> np.ndarray:
+-    """Grow every True cell into a disk."""
+-    h, w = mask.shape
++    """Copy of the mask with every True cell grown to a disk of radius_cells."""
+     grown = mask.copy()
++    h, w = mask.shape
+     for dr in range(-radius_cells, radius_cells + 1):
+         for dc in range(-radius_cells, radius_cells + 1):
+             if dr * dr + dc * dc > radius_cells ** 2 or abs(dr) >= h or abs(dc) >= w:
+@@ -35,20 +36,31 @@
+             grown[dst] |= mask[src]
+     return grown
+ 
++
+ def inflate_walls(data: np.ndarray, radius_cells: int) -> np.ndarray:
+-    "Copy of the map where free cells within radius_cells of a wall become occupied."
++    """Copy of the map where free cells within radius_cells of a wall become occupied."""
+     out = data.copy()
+     out[grow(data == OCCUPIED, radius_cells) & (data == FREE)] = OCCUPIED
+     return out
+ 
++
+ def fill_gaps(data: np.ndarray, radius_cells: int) -> np.ndarray:
+-    """Unmapped cells close to mapped floor count as floor: the laser leaves thin gaps."""
++    """Copy of the map where unmapped cells within radius_cells of mapped free floor count as free.
++
++    slam_toolbox ignores laser beams that hit nothing in range, so thin unmapped strips stay between the
++    beams, even across an open doorway, and A* would find no way through. Walls are grown after this.
++    """
+     out = data.copy()
+     out[grow(data == FREE, radius_cells) & (data == UNKNOWN)] = FREE
+     return out
+ 
++
+ def free_start(inflated, raw, start, radius_cells):
+-    """Clear the cells around the robot, so that the path can start there. Real walls stay. """
++    """The robot stands on free space: clear grown and unknown cells around it (real walls stay).
++
++    Only as far as the nearest floor where the robot fits, at most radius_cells: clearing more would
++    let the path leave too close past a table leg.
++    """
+     out = inflated.copy()
+     rows, cols = np.ogrid[:out.shape[0], :out.shape[1]]
+     dist2 = (rows - start[0]) ** 2 + (cols - start[1]) ** 2
+@@ -56,9 +68,10 @@
+     limit = min(fits.min(), radius_cells ** 2) if fits.size else radius_cells ** 2
+     out[(dist2 <= limit) & (raw != OCCUPIED)] = FREE
+     return out
+-    
++
++
+ def reachable(plan, start):
+-    """Keep only the free cells that can be reached from start."""
++    """Copy of plan where only the free cells that can be reached from start stay FREE."""
+     h, w = plan.shape
+     out = np.full_like(plan, OCCUPIED)
+     if not (0 <= start[0] < h and 0 <= start[1] < w):
+@@ -67,15 +80,15 @@
+     queue = deque([start])
+     while queue:
+         r, c = queue.popleft()
+-        for nb in ((r + 1 , c), (r - 1, c), (r, c + 1), (r, c - 1)):
++        for nb in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+             if 0 <= nb[0] < h and 0 <= nb[1] < w and plan[nb] == FREE and out[nb] != FREE:
+                 out[nb] = FREE
+                 queue.append(nb)
+-    
+     return out
+-    
++
++
+ def nearest_free(plan, raw, goal, max_cells):
+-    """The nearest free cell to the goal, but never through a wall."""
++    """The FREE cell of plan nearest to goal, searching through raw free cells only (never through a wall)."""
+     h, w = plan.shape
+     if not (0 <= goal[0] < h and 0 <= goal[1] < w) or raw[goal] == OCCUPIED:
+         return None
+@@ -91,12 +104,13 @@
+                 seen.add(nb)
+                 queue.append((nb, d + 1))
+     return None
+-    
++
++
+ class PlannerNode(Node):
+     def __init__(self):
+         super().__init__("planner_node")
+         self.robot_radius_m = self.declare_parameter("robot_radius_m", 0.26).value
+-        self.gap_m = self.declare_parameter("gap_m", 0.15).value
++        self.gap_m = self.declare_parameter("gap_m", 0.15).value  # unmapped gaps this close to free floor are crossed
+         self.grid = None  # (data, res, origin)
+         self.inflated = None  # same map with the walls grown by the robot radius
+         self.tf_buffer = Buffer()
+@@ -117,14 +131,14 @@
+         s = fallbacks.world_to_cell(*start_xy, res, origin)
+         goal = fallbacks.world_to_cell(*goal_xy, res, origin)
+         full = int(np.ceil(self.robot_radius_m / res))
+-        for radius in (full, full - 1):  # 2nd try: one cell closer to the walls
++        for radius in (full, full - 1):  # second try one cell closer to the walls, for narrow ways through
+             inflated = self.inflated if radius == full else inflate_walls(data, radius)
+             plan = free_start(inflated, data, s, radius)
+             g = nearest_free(reachable(plan, s), data, goal, 2 * radius)
+             if g is not None:
+                 cells = astar(CoreGrid(plan, res, origin), s, g)
+                 return None if cells is None else [fallbacks.cell_to_world(c, res, origin) for c in cells]
+-        return None 
++        return None  # nowhere within 2 robot radii of the goal can be reached
+ 
+     @staticmethod
+     def _fallback_plan(start_xy, goal_xy):

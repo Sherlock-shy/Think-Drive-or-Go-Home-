@@ -1,0 +1,186 @@
+=== timeline (sim s since the first message) ===
+     5.2  INFO  llm_node: LLM backend: live
+     5.2  INFO  episode_logger_node: logging every episode to /tmp/run_c4_large_r5/gazebo_episodes.csv
+     5.2  WARN  planner_node: compute_path: no map->base_footprint TF yet
+     5.2  INFO  object_node: looking for 'mug' among 18 cue objects
+     5.2  INFO  object_node: seen 'wardrobe' at (-0.55, -1.60)
+     5.2  INFO  object_node: seen 'lamp' at (0.25, 0.30)
+     5.2  INFO  object_node: seen 'bed' at (-0.80, 0.20)
+     5.3  INFO  mission_node: waiting for: frontiers, battery, robot pose, policy_node
+     5.9  WARN  planner_node: compute_path: no map->base_footprint TF yet
+     6.8  INFO  policy_node: loaded DQN (4 actions) from /ws/repo/experiments/results/real_llm_ml/large_real_seed3/checkpoints/episode_020000.pt
+     6.9  WARN  planner_node: compute_path: no map->base_footprint TF yet
+     7.9  WARN  planner_node: compute_path: no map->base_footprint TF yet
+     8.4  INFO  mission_node: all inputs ready, starting episode
+     8.9  WARN  mission_node: energy to dock unknown, waiting
+     9.9  DECISION step 0: ASK_WAIT -> ASK_WAIT shield=False policy=dqn q=[8.11 8.16 8.13 -1.03] | bat=0.998 dock=0.000 expl=0.027 nfront=0.400 angle=0.832 ambig=1.000 lat=0.026 gap=1.000
+     9.9  INFO  mission_node: step 1: policy=ASK_WAIT executed=ASK_WAIT shield=False
+    10.1  ENERGY llm: 0.460 s, 1.917 mWh
+    10.4  WARN  controller_server: No controller was specified in action call. Server will use only plugin loaded FollowPath . This warning will appear once.
+    10.4  WARN  controller_server: No goal checker was specified in parameter 'current_goal_checker'. Server will use only plugin loaded goal_checker . This warning will appear once.
+    10.4  WARN  controller_server: No progress checker was specified in parameter 'current_progress_checker'. Server will use only plugin loaded progress_checker . This warning will appear once.
+    16.4  DECISION step 1: FOLLOW -> FOLLOW shield=False policy=dqn q=[8.24 8.21 8.23 -1.05] | bat=0.992 dock=0.003 expl=0.090 nfront=0.450 angle=0.491 ambig=1.000 lat=0.026 gap=0.022
+    16.4  INFO  mission_node: step 2: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    20.8  INFO  object_node: seen 'toilet' at (-0.30, -2.65)
+    22.4  DECISION step 2: ASK_DRIVE -> ASK_DRIVE shield=False policy=dqn q=[8.25 8.22 8.26 -1.06] | bat=0.987 dock=0.007 expl=0.108 nfront=0.650 angle=0.197 ambig=1.000 lat=0.026 gap=0.042
+    22.4  INFO  mission_node: step 3: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+    22.7  ENERGY llm: 0.404 s, 1.682 mWh
+    29.9  DECISION step 3: ASK_DRIVE -> ASK_DRIVE shield=False policy=dqn q=[8.26 8.25 8.30 -1.06] | bat=0.983 dock=0.008 expl=0.120 nfront=0.850 angle=0.131 ambig=1.000 lat=0.026 gap=0.025
+    29.9  INFO  mission_node: step 4: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+    30.0  ENERGY llm: 0.336 s, 1.400 mWh
+    33.4  DECISION step 4: ASK_DRIVE -> ASK_DRIVE shield=False policy=dqn q=[8.22 8.21 8.25 -1.04] | bat=0.980 dock=0.009 expl=0.123 nfront=0.900 angle=0.534 ambig=1.000 lat=0.026 gap=0.012
+    33.4  INFO  mission_node: step 5: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+    33.6  ENERGY llm: 0.312 s, 1.299 mWh
+    33.7  INFO  mission_node: LLM disagrees with the planner: re-targeting
+    37.9  DECISION step 5: ASK_DRIVE -> ASK_DRIVE shield=False policy=dqn q=[8.26 8.24 8.28 -1.06] | bat=0.975 dock=0.014 expl=0.143 nfront=0.700 angle=0.132 ambig=1.000 lat=0.026 gap=0.015
+    37.9  INFO  mission_node: step 6: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+    38.1  ENERGY llm: 0.397 s, 1.656 mWh
+    38.3  INFO  mission_node: LLM disagrees with the planner: re-targeting
+    38.5  INFO  object_node: seen 'sink' at (-0.10, -4.80)
+    44.3  INFO  object_node: seen 'bathtub' at (-0.90, -6.20)
+    45.4  DECISION step 6: ASK_DRIVE -> ASK_DRIVE shield=False policy=dqn q=[8.40 8.43 8.45 -1.10] | bat=0.967 dock=0.020 expl=0.182 nfront=0.800 angle=0.305 ambig=0.667 lat=0.026 gap=0.025
+    45.4  INFO  mission_node: step 7: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+    45.7  ENERGY llm: 0.530 s, 2.210 mWh
+    45.9  INFO  mission_node: LLM disagrees with the planner: re-targeting
+    52.8  DECISION step 7: ASK_DRIVE -> ASK_DRIVE shield=False policy=dqn q=[8.27 8.25 8.27 -1.10] | bat=0.959 dock=0.026 expl=0.200 nfront=0.400 angle=0.099 ambig=1.000 lat=0.026 gap=0.025
+    52.8  INFO  mission_node: step 8: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+    52.9  ENERGY llm: 0.140 s, 0.581 mWh
+    72.3  DECISION step 8: ASK_DRIVE -> ASK_DRIVE shield=False policy=dqn q=[8.29 8.29 8.30 -1.08] | bat=0.936 dock=0.006 expl=0.207 nfront=0.300 angle=0.271 ambig=1.000 lat=0.026 gap=0.065
+    72.3  INFO  mission_node: step 9: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+    72.6  ENERGY llm: 0.380 s, 1.583 mWh
+    72.7  INFO  mission_node: LLM disagrees with the planner: re-targeting
+    74.6  INFO  object_node: seen 'tv' at (1.45, 0.30)
+    78.8  DECISION step 9: ASK_DRIVE -> ASK_DRIVE shield=False policy=dqn q=[8.37 8.36 8.37 -1.10] | bat=0.929 dock=0.011 expl=0.280 nfront=0.300 angle=0.538 ambig=1.000 lat=0.026 gap=0.022
+    78.8  INFO  mission_node: step 10: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+    79.0  ENERGY llm: 0.378 s, 1.574 mWh
+    79.2  INFO  mission_node: LLM disagrees with the planner: re-targeting
+    83.7  INFO  object_node: seen 'lamp' at (3.34, -1.45)
+    85.8  DECISION step 10: ASK_DRIVE -> ASK_DRIVE shield=False policy=dqn q=[8.45 8.44 8.46 -1.12] | bat=0.922 dock=0.010 expl=0.326 nfront=0.350 angle=0.276 ambig=1.000 lat=0.026 gap=0.023
+    85.8  INFO  mission_node: step 11: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+    86.2  ENERGY llm: 0.460 s, 1.917 mWh
+    86.3  INFO  mission_node: LLM disagrees with the planner: re-targeting
+    87.7  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.201000 seconds. Ignoring the source.
+    87.7  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+    96.8  DECISION step 11: ASK_DRIVE -> ASK_DRIVE shield=False policy=dqn q=[8.55 8.55 8.56 -1.15] | bat=0.911 dock=0.016 expl=0.403 nfront=0.700 angle=0.731 ambig=1.000 lat=0.026 gap=0.037
+    96.8  INFO  mission_node: step 12: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+    97.1  ENERGY llm: 0.455 s, 1.894 mWh
+    97.3  INFO  mission_node: LLM disagrees with the planner: re-targeting
+    97.6  INFO  object_node: seen 'sofa' at (5.45, -2.60)
+   105.3  DECISION step 12: FOLLOW -> FOLLOW shield=False policy=dqn q=[8.58 8.55 8.57 -1.14] | bat=0.905 dock=0.021 expl=0.437 nfront=0.300 angle=0.073 ambig=1.000 lat=0.026 gap=0.028
+   105.3  INFO  mission_node: step 13: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   111.3  DECISION step 13: FOLLOW -> FOLLOW shield=False policy=dqn q=[8.58 8.56 8.56 -1.15] | bat=0.899 dock=0.026 expl=0.439 nfront=0.200 angle=0.723 ambig=1.000 lat=0.026 gap=0.048
+   111.3  INFO  mission_node: step 14: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   119.3  DECISION step 14: FOLLOW -> FOLLOW shield=False policy=dqn q=[8.59 8.56 8.58 -1.15] | bat=0.892 dock=0.033 expl=0.453 nfront=0.350 angle=0.078 ambig=1.000 lat=0.026 gap=0.075
+   119.3  INFO  mission_node: step 15: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   123.8  DECISION step 15: FOLLOW -> FOLLOW shield=False policy=dqn q=[8.58 8.56 8.57 -1.15] | bat=0.887 dock=0.039 expl=0.457 nfront=0.300 angle=0.190 ambig=1.000 lat=0.026 gap=0.090
+   123.8  INFO  mission_node: step 16: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   126.8  DECISION step 16: FOLLOW -> FOLLOW shield=False policy=dqn q=[8.59 8.57 8.57 -1.16] | bat=0.884 dock=0.041 expl=0.464 nfront=0.300 angle=0.602 ambig=1.000 lat=0.026 gap=0.100
+   126.8  INFO  mission_node: step 17: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   128.8  DECISION step 17: FOLLOW -> FOLLOW shield=False policy=dqn q=[8.60 8.57 8.59 -1.15] | bat=0.883 dock=0.042 expl=0.466 nfront=0.350 angle=0.054 ambig=1.000 lat=0.026 gap=0.107
+   128.8  INFO  mission_node: step 18: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   134.3  DECISION step 18: FOLLOW -> FOLLOW shield=False policy=dqn q=[8.61 8.58 8.60 -1.15] | bat=0.878 dock=0.043 expl=0.470 nfront=0.250 angle=0.036 ambig=1.000 lat=0.026 gap=0.125
+   134.3  INFO  mission_node: step 19: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   142.9  INFO  object_node: seen 'desk' at (8.85, -2.55)
+   144.8  DECISION step 19: ASK_DRIVE -> ASK_DRIVE shield=False policy=dqn q=[8.63 8.62 8.64 -1.14] | bat=0.869 dock=0.047 expl=0.480 nfront=0.550 angle=0.141 ambig=1.000 lat=0.026 gap=0.160
+   144.8  INFO  mission_node: step 20: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+   145.1  ENERGY llm: 0.475 s, 1.979 mWh
+   145.4  INFO  mission_node: LLM disagrees with the planner: re-targeting
+   149.1  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.201000 seconds. Ignoring the source.
+   149.1  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   150.3  DECISION step 20: FOLLOW -> FOLLOW shield=False policy=dqn q=[8.65 8.63 8.63 -1.18] | bat=0.864 dock=0.049 expl=0.501 nfront=0.650 angle=0.612 ambig=1.000 lat=0.026 gap=0.018
+   150.3  INFO  mission_node: step 21: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   154.8  DECISION step 21: FOLLOW -> FOLLOW shield=False policy=dqn q=[8.66 8.64 8.64 -1.17] | bat=0.862 dock=0.051 expl=0.507 nfront=0.600 angle=0.427 ambig=1.000 lat=0.026 gap=0.033
+   154.9  INFO  mission_node: step 22: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   168.5  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.201000 seconds. Ignoring the source.
+   168.5  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   169.1  ERROR controller_server: Failed to make progress
+   169.1  WARN  controller_server: [follow_path] [ActionServer] Aborting handle.
+   169.3  DECISION step 22: ASK_DRIVE -> ASK_DRIVE shield=False policy=dqn q=[8.70 8.69 8.70 -1.15] | bat=0.853 dock=0.051 expl=0.523 nfront=0.700 angle=0.161 ambig=1.000 lat=0.026 gap=0.082
+   169.3  INFO  mission_node: step 23: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+   169.6  ENERGY llm: 0.404 s, 1.685 mWh
+   169.8  INFO  mission_node: LLM disagrees with the planner: re-targeting
+   174.8  DECISION step 23: ASK_DRIVE -> ASK_DRIVE shield=False policy=dqn q=[8.76 8.76 8.78 -1.18] | bat=0.847 dock=0.056 expl=0.568 nfront=1.000 angle=0.200 ambig=1.000 lat=0.026 gap=0.018
+   174.8  INFO  mission_node: step 24: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+   175.0  ENERGY llm: 0.376 s, 1.565 mWh
+   175.2  INFO  mission_node: LLM disagrees with the planner: re-targeting
+   177.5  INFO  object_node: seen 'fridge' at (12.20, -3.70)
+   177.5  INFO  object_node: seen 'sink' at (12.95, -4.20)
+   181.3  DECISION step 24: ASK_DRIVE -> ASK_DRIVE shield=False policy=dqn q=[8.79 8.80 8.81 -1.18] | bat=0.841 dock=0.061 expl=0.603 nfront=1.000 angle=0.087 ambig=1.000 lat=0.026 gap=0.022
+   181.3  INFO  mission_node: step 25: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+   181.5  ENERGY llm: 0.329 s, 1.371 mWh
+   186.3  DECISION step 25: ASK_DRIVE -> ASK_DRIVE shield=False policy=dqn q=[8.82 8.82 8.84 -1.18] | bat=0.837 dock=0.060 expl=0.610 nfront=1.000 angle=0.269 ambig=1.000 lat=0.026 gap=0.017
+   186.3  INFO  mission_node: step 26: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+   186.6  ENERGY llm: 0.479 s, 1.995 mWh
+   186.9  INFO  mission_node: LLM disagrees with the planner: re-targeting
+   194.3  DECISION step 26: ASK_DRIVE -> ASK_DRIVE shield=False policy=dqn q=[8.81 8.82 8.84 -1.19] | bat=0.831 dock=0.064 expl=0.625 nfront=1.000 angle=0.070 ambig=1.000 lat=0.026 gap=0.027
+   194.3  INFO  mission_node: step 27: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+   194.6  ENERGY llm: 0.359 s, 1.495 mWh
+   194.7  INFO  mission_node: LLM disagrees with the planner: re-targeting
+   198.3  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.201000 seconds. Ignoring the source.
+   198.3  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   201.1  INFO  object_node: seen 'bookshelf' at (11.20, 1.35)
+   212.1  ERROR controller_server: Failed to make progress
+   212.1  WARN  controller_server: [follow_path] [ActionServer] Aborting handle.
+   212.3  DECISION step 27: ASK_DRIVE -> ASK_DRIVE shield=False policy=dqn q=[8.88 8.89 8.90 -1.19] | bat=0.819 dock=0.071 expl=0.670 nfront=1.000 angle=0.205 ambig=1.000 lat=0.026 gap=0.060
+   212.3  INFO  mission_node: step 28: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+   212.5  ENERGY llm: 0.328 s, 1.368 mWh
+   212.7  INFO  mission_node: LLM disagrees with the planner: re-targeting
+   223.8  DECISION step 28: ASK_DRIVE -> ASK_DRIVE shield=False policy=dqn q=[8.90 8.91 8.93 -1.20] | bat=0.809 dock=0.075 expl=0.689 nfront=1.000 angle=0.163 ambig=1.000 lat=0.026 gap=0.038
+   223.8  INFO  mission_node: step 29: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+   224.0  ENERGY llm: 0.425 s, 1.770 mWh
+   224.3  INFO  mission_node: LLM disagrees with the planner: re-targeting
+   229.2  INFO  object_node: seen 'lamp' at (8.85, 1.60)
+   229.3  DECISION step 29: ASK_DRIVE -> ASK_DRIVE shield=False policy=dqn q=[8.96 8.96 8.98 -1.20] | bat=0.803 dock=0.070 expl=0.723 nfront=1.000 angle=0.358 ambig=1.000 lat=0.026 gap=0.018
+   229.3  INFO  mission_node: step 30: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+   229.5  ENERGY llm: 0.319 s, 1.330 mWh
+   229.7  INFO  mission_node: LLM disagrees with the planner: re-targeting
+   234.1  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.201000 seconds. Ignoring the source.
+   234.1  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   235.8  DECISION step 30: ASK_DRIVE -> ASK_DRIVE shield=False policy=dqn q=[8.97 8.97 8.97 -1.21] | bat=0.798 dock=0.067 expl=0.739 nfront=1.000 angle=0.034 ambig=1.000 lat=0.026 gap=0.022
+   235.8  INFO  mission_node: step 31: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+   236.0  ENERGY llm: 0.375 s, 1.563 mWh
+   236.2  INFO  mission_node: LLM disagrees with the planner: re-targeting
+   241.0  INFO  object_node: seen 'washing machine' at (7.75, 1.60)
+   241.2  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.201000 seconds. Ignoring the source.
+   241.2  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   244.3  DECISION step 31: FOLLOW -> FOLLOW shield=False policy=dqn q=[9.03 9.02 9.02 -1.21] | bat=0.789 dock=0.064 expl=0.771 nfront=1.000 angle=0.035 ambig=1.000 lat=0.026 gap=0.028
+   244.3  INFO  mission_node: step 32: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   244.5  INFO  object_node: seen 'ironing board' at (6.60, 0.00)
+   249.5  INFO  object_node: seen 'sink' at (6.60, -1.50)
+   251.9  DECISION step 32: ASK_DRIVE -> ASK_DRIVE shield=False policy=dqn q=[9.07 9.06 9.08 -1.22] | bat=0.782 dock=0.072 expl=0.823 nfront=1.000 angle=0.572 ambig=1.000 lat=0.026 gap=0.053
+   251.9  INFO  mission_node: step 33: policy=ASK_DRIVE executed=ASK_DRIVE shield=False
+   252.0  ENERGY llm: 0.364 s, 1.515 mWh
+   252.2  INFO  mission_node: LLM disagrees with the planner: re-targeting
+   262.9  DECISION step 33: FOLLOW -> FOLLOW shield=False policy=dqn q=[9.18 9.15 9.15 -1.24] | bat=0.771 dock=0.082 expl=0.829 nfront=0.950 angle=0.046 ambig=0.667 lat=0.026 gap=0.037
+   262.9  INFO  mission_node: step 34: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   270.4  DECISION step 34: FOLLOW -> FOLLOW shield=False policy=dqn q=[9.10 9.09 9.09 -1.22] | bat=0.765 dock=0.084 expl=0.829 nfront=0.900 angle=0.039 ambig=1.000 lat=0.026 gap=0.062
+   270.4  INFO  mission_node: step 35: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   298.4  DECISION step 35: FOLLOW -> FOLLOW shield=False policy=dqn q=[9.67 9.66 9.65 -1.23] | bat=0.736 dock=0.054 expl=0.830 nfront=0.650 angle=0.117 ambig=0.000 lat=0.026 gap=0.155
+   298.4  INFO  mission_node: step 36: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   304.4  DECISION step 36: FOLLOW -> FOLLOW shield=False policy=dqn q=[9.66 9.64 9.63 -1.22] | bat=0.730 dock=0.058 expl=0.830 nfront=0.550 angle=0.101 ambig=0.000 lat=0.026 gap=0.175
+   304.4  INFO  mission_node: step 37: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   319.4  DECISION step 37: FOLLOW -> FOLLOW shield=False policy=dqn q=[9.14 9.13 9.13 -1.21] | bat=0.714 dock=0.064 expl=0.844 nfront=0.650 angle=0.495 ambig=1.000 lat=0.026 gap=0.225
+   319.4  INFO  mission_node: step 38: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   323.9  INFO  mission_node: step 39: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   323.9  DECISION step 38: FOLLOW -> FOLLOW shield=False policy=dqn q=[9.58 9.57 9.57 -1.22] | bat=0.711 dock=0.068 expl=0.858 nfront=0.500 angle=0.224 ambig=0.000 lat=0.026 gap=0.240
+   330.9  INFO  mission_node: step 40: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   330.9  DECISION step 39: FOLLOW -> FOLLOW shield=False policy=dqn q=[9.63 9.60 9.59 -1.23] | bat=0.706 dock=0.071 expl=0.873 nfront=0.600 angle=0.152 ambig=0.000 lat=0.026 gap=0.263
+   334.9  DECISION step 40: FOLLOW -> FOLLOW shield=False policy=dqn q=[9.17 9.15 9.16 -1.20] | bat=0.703 dock=0.070 expl=0.874 nfront=0.450 angle=0.170 ambig=1.000 lat=0.026 gap=0.277
+   334.9  INFO  mission_node: step 41: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   335.1  INFO  object_node: found the target 'mug' at (11.45, -6.90) in the map frame
+   335.1  OBJECT FOUND
+   335.1  INFO  mission_node: object found: returning to dock
+   394.6  INFO  mission_node: episode finished: success after 41 decisions
+   394.6  OUTCOME success
+   394.6  INFO  episode_logger_node: episode 1: success after 41 decisions, 22 LLM queries, 0 shield interventions (row added to /tmp/run_c4_large_r5/gazebo_episodes.csv)
+   426.9  WARN  map_saver: Free threshold unspecified. Setting it to default value: 0.250000
+   426.9  WARN  map_saver: Occupied threshold unspecified. Setting it to default value: 0.650000
+
+=== totals ===
+decisions: 41 | executed: {'ASK_WAIT': 1, 'FOLLOW': 19, 'ASK_DRIVE': 21} | requested: {'ASK_WAIT': 1, 'FOLLOW': 19, 'ASK_DRIVE': 21} | shield interventions: 0
+asks executed: 22 | LLM energy events: 22
+LLM latency s: min 0.140 median 0.379 max 0.530 | energy total 35.350 mWh
+latency input (x 30 s): 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77 0.77
+battery: 2.3998 of 2.40 Wh at start -> 1.4850 Wh (0.619) at the end, depleted=False
+distance driven (odom): 74.06 m over 428 sim s
+object found at: 335.1 s | outcome: success at 394.6 s

@@ -1,7 +1,7 @@
 import csv, json
 from pathlib import Path
 import numpy as np
-S = Path("F:/BHAMUNI/Intelligence robotics/experiments/results/sweep_small")
+S = Path("./experiments/results/sweep_small")
 A = S / "_analysis"
 test = {r["run"]: r for r in json.load(open(A / "eval_sweep_300_round2.json"))}
 

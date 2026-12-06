@@ -1,0 +1,244 @@
+=== timeline (sim s since the first message) ===
+     3.9  INFO  llm_node: LLM backend: stub
+     3.9  INFO  episode_logger_node: logging every episode to /tmp/run_b4_large_r2/gazebo_episodes.csv
+     3.9  WARN  planner_node: compute_path: no map->base_footprint TF yet
+     4.0  INFO  object_node: looking for 'mug' among 18 cue objects
+     4.0  INFO  object_node: seen 'lamp' at (0.25, 0.30)
+     4.0  INFO  object_node: seen 'bed' at (-0.80, 0.20)
+     4.1  INFO  mission_node: waiting for: frontiers, battery, robot pose, policy_node
+     4.3  WARN  planner_node: compute_path: no map->base_footprint TF yet
+     5.3  WARN  planner_node: compute_path: no map->base_footprint TF yet
+     6.2  INFO  policy_node: loaded DQN (4 actions) from /ws/repo/experiments/results/final_recipe/large_full_seed1/checkpoints/episode_019500.pt
+     6.3  WARN  planner_node: compute_path: no map->base_footprint TF yet
+     6.8  INFO  mission_node: all inputs ready, starting episode
+     7.3  WARN  mission_node: energy to dock unknown, waiting
+     8.3  DECISION step 0: FOLLOW -> FOLLOW shield=False policy=dqn q=[8.15 7.99 8.03 -0.98] | bat=0.998 dock=0.000 expl=0.027 nfront=0.450 angle=0.933 ambig=1.000 lat=0.300 gap=1.000
+     8.3  INFO  mission_node: step 1: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+     8.4  WARN  controller_server: No controller was specified in action call. Server will use only plugin loaded FollowPath . This warning will appear once.
+     8.4  WARN  controller_server: No goal checker was specified in parameter 'current_goal_checker'. Server will use only plugin loaded goal_checker . This warning will appear once.
+     8.4  WARN  controller_server: No progress checker was specified in parameter 'current_progress_checker'. Server will use only plugin loaded progress_checker . This warning will appear once.
+    11.4  INFO  object_node: seen 'wardrobe' at (-0.55, -1.60)
+    11.8  DECISION step 1: FOLLOW -> FOLLOW shield=False policy=dqn q=[8.25 8.02 8.09 -0.92] | bat=0.996 dock=0.000 expl=0.080 nfront=0.800 angle=0.782 ambig=1.000 lat=0.300 gap=1.000
+    11.8  INFO  mission_node: step 2: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    16.7  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.202000 seconds. Ignoring the source.
+    16.7  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+    16.8  DECISION step 2: FOLLOW -> FOLLOW shield=False policy=dqn q=[8.13 7.97 8.00 -0.93] | bat=0.993 dock=0.003 expl=0.098 nfront=0.500 angle=0.372 ambig=1.000 lat=0.300 gap=1.000
+    16.8  INFO  mission_node: step 3: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    21.3  DECISION step 3: FOLLOW -> FOLLOW shield=False policy=dqn q=[8.22 8.07 8.09 -0.97] | bat=0.990 dock=0.003 expl=0.104 nfront=0.500 angle=0.878 ambig=1.000 lat=0.300 gap=1.000
+    21.3  INFO  mission_node: step 4: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    22.8  INFO  object_node: seen 'tv' at (1.45, 0.30)
+    35.3  ERROR controller_server: Failed to make progress
+    35.3  WARN  controller_server: [follow_path] [ActionServer] Aborting handle.
+    35.8  DECISION step 4: FOLLOW -> FOLLOW shield=False policy=dqn q=[8.22 8.02 8.05 -0.91] | bat=0.981 dock=0.006 expl=0.151 nfront=0.650 angle=0.382 ambig=1.000 lat=0.300 gap=1.000
+    35.8  INFO  mission_node: step 5: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    39.3  DECISION step 5: FOLLOW -> FOLLOW shield=False policy=dqn q=[8.24 8.06 8.09 -0.93] | bat=0.977 dock=0.010 expl=0.168 nfront=0.750 angle=0.046 ambig=1.000 lat=0.300 gap=1.000
+    39.3  INFO  mission_node: step 6: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    43.3  DECISION step 6: FOLLOW -> FOLLOW shield=False policy=dqn q=[8.29 8.08 8.11 -0.94] | bat=0.975 dock=0.011 expl=0.170 nfront=0.650 angle=0.732 ambig=1.000 lat=0.300 gap=1.000
+    43.3  INFO  mission_node: step 7: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    56.2  ERROR controller_server: Failed to make progress
+    56.2  WARN  controller_server: [follow_path] [ActionServer] Aborting handle.
+    56.3  DECISION step 7: FOLLOW -> FOLLOW shield=False policy=dqn q=[8.38 8.08 8.17 -0.94] | bat=0.967 dock=0.010 expl=0.204 nfront=0.900 angle=0.163 ambig=1.000 lat=0.300 gap=1.000
+    56.3  INFO  mission_node: step 8: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    57.8  INFO  mission_node: step 9: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    57.8  DECISION step 8: FOLLOW -> FOLLOW shield=False policy=dqn q=[8.36 8.10 8.17 -0.94] | bat=0.966 dock=0.010 expl=0.207 nfront=0.850 angle=0.183 ambig=1.000 lat=0.300 gap=1.000
+    59.9  INFO  object_node: seen 'lamp' at (3.34, -1.45)
+    61.3  DECISION step 9: FOLLOW -> FOLLOW shield=False policy=dqn q=[8.37 8.16 8.19 -0.93] | bat=0.963 dock=0.010 expl=0.219 nfront=0.750 angle=0.366 ambig=1.000 lat=0.300 gap=1.000
+    61.3  INFO  mission_node: step 10: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    68.8  INFO  mission_node: step 11: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    68.8  DECISION step 10: FOLLOW -> FOLLOW shield=False policy=dqn q=[8.62 8.21 8.34 -0.98] | bat=0.958 dock=0.014 expl=0.281 nfront=1.000 angle=0.255 ambig=1.000 lat=0.300 gap=1.000
+    74.1  INFO  object_node: seen 'sofa' at (5.45, -2.60)
+    74.8  DECISION step 11: FOLLOW -> FOLLOW shield=False policy=dqn q=[8.56 8.39 8.40 -0.96] | bat=0.954 dock=0.016 expl=0.319 nfront=0.550 angle=0.092 ambig=1.000 lat=0.300 gap=1.000
+    74.8  INFO  mission_node: step 12: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    78.3  DECISION step 12: FOLLOW -> FOLLOW shield=False policy=dqn q=[8.59 8.47 8.48 -1.00] | bat=0.950 dock=0.021 expl=0.337 nfront=0.400 angle=0.015 ambig=1.000 lat=0.300 gap=1.000
+    78.3  INFO  mission_node: step 13: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    85.2  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.209000 seconds. Ignoring the source.
+    85.2  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+    87.0  WARN  controller_server: Control loop missed its desired rate of 10.0000 Hz. Current loop rate is 100.0000 Hz.
+    87.1  WARN  controller_server: Control loop missed its desired rate of 10.0000 Hz. Current loop rate is 76.9231 Hz.
+    87.2  WARN  controller_server: Control loop missed its desired rate of 10.0000 Hz. Current loop rate is 38.4615 Hz.
+    93.4  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.202000 seconds. Ignoring the source.
+    93.4  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+    95.2  ERROR controller_server: Failed to make progress
+    95.2  WARN  controller_server: [follow_path] [ActionServer] Aborting handle.
+    95.3  DECISION step 13: FOLLOW -> FOLLOW shield=False policy=dqn q=[8.57 8.42 8.43 -0.98] | bat=0.939 dock=0.029 expl=0.346 nfront=0.450 angle=0.065 ambig=1.000 lat=0.300 gap=1.000
+    95.3  INFO  mission_node: step 14: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+    96.9  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.202000 seconds. Ignoring the source.
+    96.9  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+    97.0  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.202000 seconds. Ignoring the source.
+    97.0  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   101.8  DECISION step 14: FOLLOW -> FOLLOW shield=False policy=dqn q=[8.58 8.43 8.40 -0.98] | bat=0.933 dock=0.033 expl=0.351 nfront=0.450 angle=0.287 ambig=1.000 lat=0.300 gap=1.000
+   101.8  INFO  mission_node: step 15: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   104.3  DECISION step 15: FOLLOW -> FOLLOW shield=False policy=dqn q=[8.58 8.42 8.40 -0.97] | bat=0.932 dock=0.035 expl=0.354 nfront=0.450 angle=0.262 ambig=1.000 lat=0.300 gap=1.000
+   104.3  INFO  mission_node: step 16: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   104.6  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.202000 seconds. Ignoring the source.
+   104.6  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   106.8  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.202000 seconds. Ignoring the source.
+   106.8  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   107.8  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.202000 seconds. Ignoring the source.
+   107.8  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   108.0  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.201000 seconds. Ignoring the source.
+   108.0  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   108.6  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.201000 seconds. Ignoring the source.
+   108.6  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   109.0  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.201000 seconds. Ignoring the source.
+   109.0  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   109.9  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.211000 seconds. Ignoring the source.
+   109.9  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   110.3  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.201000 seconds. Ignoring the source.
+   110.3  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   110.7  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.201000 seconds. Ignoring the source.
+   110.7  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   111.8  DECISION step 16: FOLLOW -> FOLLOW shield=False policy=dqn q=[8.56 8.41 8.39 -0.97] | bat=0.927 dock=0.040 expl=0.359 nfront=0.400 angle=0.187 ambig=1.000 lat=0.300 gap=1.000
+   111.8  INFO  mission_node: step 17: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   112.9  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.201000 seconds. Ignoring the source.
+   112.9  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   113.8  DECISION step 17: FOLLOW -> FOLLOW shield=False policy=dqn q=[8.55 8.41 8.38 -0.98] | bat=0.925 dock=0.040 expl=0.361 nfront=0.350 angle=0.199 ambig=1.000 lat=0.300 gap=1.000
+   113.8  INFO  mission_node: step 18: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   114.4  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.201000 seconds. Ignoring the source.
+   114.4  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   114.5  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.201000 seconds. Ignoring the source.
+   114.5  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   115.3  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.201000 seconds. Ignoring the source.
+   115.3  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   115.6  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.201000 seconds. Ignoring the source.
+   115.6  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   115.9  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.201000 seconds. Ignoring the source.
+   115.9  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   116.7  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.201000 seconds. Ignoring the source.
+   116.7  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   116.8  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.201000 seconds. Ignoring the source.
+   116.8  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   117.3  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.201000 seconds. Ignoring the source.
+   117.3  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   117.3  DECISION step 18: FOLLOW -> FOLLOW shield=False policy=dqn q=[8.58 8.46 8.47 -1.03] | bat=0.923 dock=0.042 expl=0.366 nfront=0.300 angle=0.005 ambig=1.000 lat=0.300 gap=1.000
+   117.3  INFO  mission_node: step 19: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   118.9  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.201000 seconds. Ignoring the source.
+   118.9  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   119.2  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.201000 seconds. Ignoring the source.
+   119.2  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   119.3  INFO  object_node: seen 'desk' at (8.85, -2.55)
+   119.7  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.201000 seconds. Ignoring the source.
+   119.7  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   121.8  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.201000 seconds. Ignoring the source.
+   121.8  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   122.1  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.201000 seconds. Ignoring the source.
+   122.1  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   122.4  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.201000 seconds. Ignoring the source.
+   122.4  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   122.6  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.201000 seconds. Ignoring the source.
+   122.6  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   123.3  DECISION step 19: FOLLOW -> FOLLOW shield=False policy=dqn q=[8.63 8.48 8.45 -0.97] | bat=0.918 dock=0.047 expl=0.381 nfront=0.550 angle=0.179 ambig=1.000 lat=0.300 gap=1.000
+   123.3  INFO  mission_node: step 20: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   123.5  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.201000 seconds. Ignoring the source.
+   123.5  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   123.7  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.201000 seconds. Ignoring the source.
+   123.7  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   124.0  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.201000 seconds. Ignoring the source.
+   124.0  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   124.7  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.201000 seconds. Ignoring the source.
+   124.7  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   126.8  DECISION step 20: FOLLOW -> FOLLOW shield=False policy=dqn q=[8.65 8.52 8.46 -1.05] | bat=0.916 dock=0.048 expl=0.384 nfront=0.550 angle=0.554 ambig=1.000 lat=0.300 gap=1.000
+   126.8  INFO  mission_node: step 21: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   127.9  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.201000 seconds. Ignoring the source.
+   127.9  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   128.3  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.201000 seconds. Ignoring the source.
+   128.3  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   128.8  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.203000 seconds. Ignoring the source.
+   128.8  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   128.9  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.203000 seconds. Ignoring the source.
+   128.9  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   130.0  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.203000 seconds. Ignoring the source.
+   130.0  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   132.3  DECISION step 21: FOLLOW -> FOLLOW shield=False policy=dqn q=[8.73 8.60 8.54 -1.00] | bat=0.911 dock=0.052 expl=0.416 nfront=0.600 angle=0.237 ambig=1.000 lat=0.300 gap=1.000
+   132.4  INFO  mission_node: step 22: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   133.0  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.203000 seconds. Ignoring the source.
+   133.0  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   136.3  DECISION step 22: FOLLOW -> FOLLOW shield=False policy=dqn q=[8.78 8.64 8.58 -1.01] | bat=0.908 dock=0.055 expl=0.429 nfront=0.750 angle=0.146 ambig=1.000 lat=0.300 gap=1.000
+   136.3  INFO  mission_node: step 23: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   136.5  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.205000 seconds. Ignoring the source.
+   136.5  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   150.8  ERROR controller_server: Failed to make progress
+   150.8  WARN  controller_server: [follow_path] [ActionServer] Aborting handle.
+   150.8  DECISION step 23: FOLLOW -> FOLLOW shield=False policy=dqn q=[8.79 8.66 8.59 -1.02] | bat=0.900 dock=0.056 expl=0.441 nfront=0.750 angle=0.089 ambig=1.000 lat=0.300 gap=1.000
+   150.8  INFO  mission_node: step 24: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   151.9  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.202000 seconds. Ignoring the source.
+   151.9  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   153.5  INFO  object_node: seen 'bookshelf' at (11.20, 1.35)
+   154.0  INFO  object_node: seen 'lamp' at (8.85, 1.60)
+   156.3  DECISION step 24: FOLLOW -> FOLLOW shield=False policy=dqn q=[8.95 8.71 8.65 -1.05] | bat=0.895 dock=0.059 expl=0.493 nfront=0.900 angle=0.288 ambig=1.000 lat=0.300 gap=1.000
+   156.3  INFO  mission_node: step 25: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   158.0  INFO  object_node: seen 'washing machine' at (7.75, 1.60)
+   163.8  DECISION step 25: FOLLOW -> FOLLOW shield=False policy=dqn q=[9.18 8.91 8.83 -1.12] | bat=0.891 dock=0.064 expl=0.571 nfront=1.000 angle=0.024 ambig=1.000 lat=0.300 gap=1.000
+   163.8  INFO  mission_node: step 26: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   168.8  DECISION step 26: FOLLOW -> FOLLOW shield=False policy=dqn q=[9.27 9.10 9.02 -1.13] | bat=0.887 dock=0.063 expl=0.598 nfront=0.850 angle=0.336 ambig=1.000 lat=0.300 gap=1.000
+   168.8  INFO  mission_node: step 27: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   179.7  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.206000 seconds. Ignoring the source.
+   179.7  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   183.3  ERROR controller_server: Failed to make progress
+   183.3  WARN  controller_server: [follow_path] [ActionServer] Aborting handle.
+   183.3  DECISION step 27: FOLLOW -> FOLLOW shield=False policy=dqn q=[9.23 9.14 9.08 -1.07] | bat=0.878 dock=0.065 expl=0.610 nfront=0.550 angle=0.016 ambig=1.000 lat=0.300 gap=1.000
+   183.3  INFO  mission_node: step 28: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   188.3  INFO  object_node: seen 'sink' at (12.95, -4.20)
+   188.3  DECISION step 28: FOLLOW -> FOLLOW shield=False policy=dqn q=[9.19 9.09 9.05 -1.07] | bat=0.874 dock=0.063 expl=0.609 nfront=0.450 angle=0.067 ambig=1.000 lat=0.300 gap=1.000
+   188.3  INFO  mission_node: step 29: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   194.3  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.213000 seconds. Ignoring the source.
+   194.3  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   194.7  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.203000 seconds. Ignoring the source.
+   194.7  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   202.3  INFO  mission_node: step 30: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   202.3  DECISION step 29: FOLLOW -> FOLLOW shield=False policy=dqn q=[9.23 9.16 9.11 -1.20] | bat=0.860 dock=0.074 expl=0.618 nfront=0.450 angle=0.542 ambig=1.000 lat=0.300 gap=1.000
+   215.8  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.208000 seconds. Ignoring the source.
+   215.8  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   216.6  INFO  object_node: seen 'fridge' at (12.20, -3.70)
+   218.3  DECISION step 30: ASK_WAIT -> ASK_WAIT shield=False policy=dqn q=[9.70 9.73 9.70 -1.14] | bat=0.844 dock=0.062 expl=0.625 nfront=0.600 angle=0.145 ambig=0.000 lat=0.300 gap=1.000
+   218.3  INFO  mission_node: step 31: policy=ASK_WAIT executed=ASK_WAIT shield=False
+   218.3  ENERGY llm: 9.000 s, 50.000 mWh
+   228.0  WARN  mission_node: A* found no path
+   228.3  DECISION step 31: FOLLOW -> FOLLOW shield=False policy=dqn q=[9.31 9.22 9.10 -1.27] | bat=0.818 dock=0.062 expl=0.627 nfront=0.550 angle=0.122 ambig=1.000 lat=0.300 gap=0.033
+   228.3  INFO  mission_node: step 32: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   230.1  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.202000 seconds. Ignoring the source.
+   230.1  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   230.4  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.202000 seconds. Ignoring the source.
+   230.4  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   232.3  INFO  mission_node: step 33: policy=ASK_WAIT executed=ASK_WAIT shield=False
+   232.3  DECISION step 32: ASK_WAIT -> ASK_WAIT shield=False policy=dqn q=[9.51 9.73 9.60 -1.18] | bat=0.815 dock=0.065 expl=0.658 nfront=0.700 angle=0.390 ambig=0.000 lat=0.300 gap=0.047
+   232.3  ENERGY llm: 9.000 s, 50.000 mWh
+   232.5  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.204000 seconds. Ignoring the source.
+   232.5  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   232.6  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.204000 seconds. Ignoring the source.
+   232.6  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   232.7  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.204000 seconds. Ignoring the source.
+   232.7  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   242.8  DECISION step 33: FOLLOW -> FOLLOW shield=False policy=dqn q=[9.43 9.32 9.21 -1.48] | bat=0.789 dock=0.065 expl=0.662 nfront=0.550 angle=0.571 ambig=1.000 lat=0.300 gap=0.035
+   242.8  INFO  mission_node: step 34: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   247.3  DECISION step 34: FOLLOW -> FOLLOW shield=False policy=dqn q=[9.55 9.53 9.42 -1.03] | bat=0.785 dock=0.068 expl=0.674 nfront=0.650 angle=0.000 ambig=0.000 lat=0.300 gap=0.050
+   247.3  INFO  mission_node: step 35: policy=FOLLOW_PLANNER executed=FOLLOW_PLANNER shield=False
+   254.3  DECISION step 35: ASK_WAIT -> ASK_WAIT shield=False policy=dqn q=[9.62 9.63 9.56 -1.11] | bat=0.779 dock=0.071 expl=0.689 nfront=0.550 angle=0.199 ambig=0.000 lat=0.300 gap=0.073
+   254.4  INFO  mission_node: step 36: policy=ASK_WAIT executed=ASK_WAIT shield=False
+   254.4  ENERGY llm: 9.000 s, 50.000 mWh
+   267.4  INFO  object_node: found the target 'mug' at (11.45, -6.90) in the map frame
+   267.4  OBJECT FOUND
+   267.4  INFO  mission_node: object found: returning to dock
+   267.9  INFO  object_node: seen 'oven' at (12.90, -7.70)
+   278.2  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.201000 seconds. Ignoring the source.
+   278.2  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   278.7  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.201000 seconds. Ignoring the source.
+   278.7  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   303.1  WARN  controller_server: Control loop missed its desired rate of 10.0000 Hz. Current loop rate is inf Hz.
+   303.6  WARN  collision_monitor: [scan]: Latest source and current collision monitor node timestamps differ on 0.206000 seconds. Ignoring the source.
+   303.6  WARN  collision_monitor: Robot to stop due to invalid source. Either due to data not published yet, or to lack of new data received within the sensor timeout, or if impossible to transform data to base frame
+   303.9  WARN  controller_server: Control loop missed its desired rate of 10.0000 Hz. Current loop rate is 50.0000 Hz.
+   328.6  INFO  mission_node: episode finished: success after 36 decisions
+   328.6  OUTCOME success
+   328.6  INFO  episode_logger_node: episode 1: success after 36 decisions, 3 LLM queries, 0 shield interventions (row added to /tmp/run_b4_large_r2/gazebo_episodes.csv)
+   347.7  WARN  map_saver: Free threshold unspecified. Setting it to default value: 0.250000
+   347.7  WARN  map_saver: Occupied threshold unspecified. Setting it to default value: 0.650000
+
+=== totals ===
+decisions: 36 | executed: {'FOLLOW': 33, 'ASK_WAIT': 3} | requested: {'FOLLOW': 33, 'ASK_WAIT': 3} | shield interventions: 0
+asks executed: 3 | LLM energy events: 3
+LLM latency s: min 9.000 median 9.000 max 9.000 | energy total 150.000 mWh
+latency input (x 30 s): 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00 9.00
+battery: 2.3996 of 2.40 Wh at start -> 1.6125 Wh (0.672) at the end, depleted=False
+distance driven (odom): 46.82 m over 349 sim s
+object found at: 267.4 s | outcome: success at 328.6 s

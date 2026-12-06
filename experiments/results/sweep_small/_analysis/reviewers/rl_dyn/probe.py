@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 import torch
 torch.set_num_threads(1)
-sys.path.insert(0, "F:/BHAMUNI/Intelligence robotics")
+sys.path.insert(0, ".")
 from core.policies.dqn import DQNAgent
 from experiments.harness import episode_seed, make_env
 

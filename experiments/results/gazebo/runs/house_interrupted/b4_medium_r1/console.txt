@@ -1,0 +1,19 @@
+run b4_medium_r1 (b, start -6.0 3.0) start 23:00:48, output <scratch>/run_b4_medium_r1
+
+Summary: 1 package finished [3.00s]
+/tmp/ovl/install/tdgh_ros
+== 0. checks: the installed files are the run's, nothing else is running
+DQN loads: 4 actions, battery_blind = False
+camera turned down: 1
+table feet made passable: 2
+== 2. bringup
+Nav2 active after 22 s wall
+== 3. live RViz, bag and our nodes
+Double value is: 6.0
+Double value is: 108.0
+Double value is: 1.55
+64 46.7 0.54 7 0 0 0.961315393447876 | true (-3.26, 2.39) believed (-3.26, 2.40) off by 0.01 m, +0 deg
+118 74.7 0.52 10 0 0 0.9290182590484619 | true (-0.42, 0.61) believed (-0.44, 0.62) off by 0.02 m, -0 deg
+177 98.9 0.41 11 0 0 0.9038582444190979 | true (1.97, 0.28) believed (1.90, 0.28) off by 0.06 m, -0 deg
+228 127.1 0.55 18 0 0 WARNING: topic [/tdgh/battery] does not appear to be published yet | 
+299 nan ? 18 0 0 WARNING: topic [/tdgh/battery] does not appear to be published yet | 

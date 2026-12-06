@@ -1,0 +1,22 @@
+run c4_small_r1 (c, start -6.0 3.0) start 22:59:56, output <scratch>/run_c4_small_r1
+
+Summary: 1 package finished [3.29s]
+/tmp/ovl/install/tdgh_ros
+== 0. checks: the installed files are the run's, nothing else is running
+DQN loads: 4 actions, battery_blind = False
+camera turned down: 1
+table feet made passable: 2
+== 1. warm Ollama up
+warm-up reply: 'OK' | load 0.0 s | total 0.29 s | error: None
+loaded: [('llama3.2:3b', '2026-12-05T00:00:23', 2.39)]
+== 2. bringup
+Nav2 active after 23 s wall
+== 3. live RViz, bag and our nodes
+Double value is: 0.49
+Double value is: 108.0
+Double value is: 1.1
+62 54.1 0.57 5 3 0 0.9255196452140808 | true (-3.12, 3.16) believed (-3.15, 3.16) off by 0.03 m, -0 deg
+116 82.5 0.53 12 5 0 0.8671442866325378 | true (0.71, 0.33) believed (0.67, 0.31) off by 0.05 m, -0 deg
+171 110.2 0.50 19 7 0 0.8143825531005859 | true (3.41, 0.47) believed (3.35, 0.44) off by 0.07 m, +0 deg
+239 nan ? 23 7 0 WARNING: topic [/tdgh/battery] does not appear to be published yet | 
+310 nan ? 23 7 0 WARNING: topic [/tdgh/battery] does not appear to be published yet | 

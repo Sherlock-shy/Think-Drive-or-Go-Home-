@@ -8,7 +8,7 @@ import sys
 import time
 from pathlib import Path
 
-REPO = Path(r"F:/BHAMUNI/Intelligence robotics")
+REPO = Path(r".")
 sys.path.insert(0, str(REPO))
 
 import numpy as np
