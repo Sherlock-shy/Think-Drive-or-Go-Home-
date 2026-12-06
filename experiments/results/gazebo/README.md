@@ -33,7 +33,7 @@ In each run's folder:
 - `overlay.diff`: for the house and building runs, the run's changes to its robot's `tdgh.yaml`: the battery size, and in the buildings also the floor area, the objects and their world's name. For the first 12, how the ROS package they ran differed from the repo's folder that morning (see Code and settings).
 - `container.txt`: the Docker container that ran it (not for the first 12).
 
-Not here, because of their size: each run's rosbag, and `extract.pkl`, the data that `as_run/scripts/helpers/bag_extract.py` took from it (1.9 GB for the 270 house and building runs). Both are kept on the PC that made the runs.
+Not here, because of their size: each run's rosbag, and `extract.pkl`, the data that `as_run/scripts/helpers/bag_extract.py` took from it (29.1 GB for the 270 house and building runs: 22.5 GB of rosbags and 6.6 GB of `extract.pkl`). Both are kept on the PC that made the runs.
 
 **Folder paths.** In the scripts, in the `overlay.diff` files and in the `console.txt` files of the killed runs, folder paths on the PC that made the runs are replaced by `<scratch>` (the working folder of the run scripts), `<repo>` (the repo folder) and `<conda-env>` (the Python environment). Nothing else in any file was changed: `collect.py` makes the same four files, byte for byte, before and after this change.
 
