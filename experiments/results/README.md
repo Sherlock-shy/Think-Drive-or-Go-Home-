@@ -209,7 +209,7 @@ python experiments/results/real_llm_small/_analysis/plot_real.py          # figu
 - **Where the settings come from:** llama3.2:3b's recorded answers. `sim_overrides.json` and `recording_summary.json` were made by the `record_llm analyse` command on the `llm-sim2d-recording` branch at `937e11f`.
 - **The energy per call was not measured.** `llm_call_wh` assumes 15 W times the mean latency.
 - **Waiting and driving are the same action here.** With these latencies (under 1 s) the robot covers less than one 0.5 m cell while the answer is pending, so in sim2d ask-while-driving does exactly what ask-and-wait does (`_lead_drive` in `sim2d/env.py`). The last line of `verdict_real.txt` checks this map by map. In Gazebo the two still differ, because the robot really moves while it waits.
-- **One battery size.** The measured LLM numbers were run on the small battery only.
+- **One battery size.** This folder has the small battery only; `real_llm_ml/` below has the medium and large batteries.
 - **Post hoc only:** `posthoc_real.txt` holds comparisons added after the one-time results were seen, so they are descriptive only.
 - **Its first selection** is kept in `first_pick/`. It ran before the 30 Nov pre-scoring amendment and chose the same checkpoints and buffers; its spec lacks the `acc|` and `cost|` AskWhenClear rows.
 
