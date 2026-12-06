@@ -69,8 +69,12 @@ Think-Drive-or-Go-Home-/
 │       ├── sweep_small/         small-battery development
 │       ├── final_recipe/        every battery size, ablations
 │       ├── real_llm_small/      retrained with measured LLM numbers
-│       ├── kidnap_return/       the kidnapped-robot test
-│       └── llm_agreement/       live against recorded LLM
+│       ├── real_llm_ml/         the same, medium and large batteries
+│       ├── gazebo/              our 282 Gazebo runs
+│       ├── llm_recording/       the recorded LLM answers, analysed
+│       ├── llm_agreement/       live against recorded LLM
+│       ├── kidnapping/          first kidnap test (none, fixed, Augmented)
+│       └── kidnap_return/       the kidnapped-robot test on the way home
 ├── ros2_ws/src/
 │   ├── tdgh_interfaces/         7 messages, 1 service, 1 action
 │   └── tdgh_ros/
@@ -92,7 +96,8 @@ Think-Drive-or-Go-Home-/
 ├── docs/
 │   ├── ros_setup.md             Docker, launch, live LLM, smoke test
 │   ├── ros_interfaces.md        topics, services, actions, owners
-│   └── baseline_evaluation/     the rule-based baselines (issue #8)
+│   ├── baseline_evaluation/     the rule-based baselines (issue #8)
+│   └── report_figures/          scripts that draw the report's figures
 ├── docker/                      ROS 2 Jazzy / Gazebo Harmonic image
 ├── maps/                        first SLAM map, made during set-up
 ├── Kun_navigation/              early navigation and PF prototype
@@ -123,11 +128,13 @@ The tests need neither ROS nor Ollama. The ROS nodes are tested without ROS, and
 | Result | Where it is | How to re-make it |
 |---|---|---|
 | DQN against the baselines: every battery size, the battery-blind ablation, 3 actions against 4, waiting or driving while asking | `experiments/results/final_recipe/`, with `sweep_small/` for the small battery | `experiments/results/README.md` |
-| DQN retrained with the measured LLM numbers | `experiments/results/real_llm_small/` | `experiments/results/README.md` |
+| DQN retrained with the measured LLM numbers | `experiments/results/real_llm_small/` (small battery), `experiments/results/real_llm_ml/` (medium and large) | `experiments/results/README.md` |
 | Rule-based baselines (issue #8) | `docs/baseline_evaluation/` | its README |
 | LLM latency, energy, position bias and coverage | `data/llm_cache/README.md` | `python -m experiments.record_llm analyse --cache data/llm_cache/llama3.2-3b.jsonl` |
 | Live against recorded LLM answers | `experiments/results/llm_agreement/` | `python -m experiments.llm_agreement --cache data/llm_cache/llama3.2-3b.jsonl --n 300` (needs Ollama) |
 | The kidnapped robot on its way home | `experiments/results/kidnap_return/` | `python -m experiments.kidnap_return --plots` |
+| Gazebo runs: the house and ten rebuilt test buildings | `experiments/results/gazebo/` | its README |
+| The report's four figures | `docs/report_figures/` | its README |
 
 `experiments/results/README.md` covers the DQN folders. The other results have their own README with their settings, versions and how to read the numbers.
 
