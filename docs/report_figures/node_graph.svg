@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 246.0 104.0" width="246.0pt" height="104.0pt">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#000"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<line x1="77.0" y1="10.8" x2="85.0" y2="10.8" stroke="#000" stroke-width="0.7" marker-end="url(#a)"/>
+<line x1="161.0" y1="10.8" x2="169.0" y2="10.8" stroke="#000" stroke-width="0.7" marker-end="url(#a)"/>
+<line x1="123.0" y1="20.5" x2="123.0" y2="28.5" stroke="#000" stroke-width="0.7" marker-end="url(#a)"/>
+<line x1="85.0" y1="20.5" x2="77.0" y2="28.5" stroke="#000" stroke-width="0.7" marker-end="url(#a)"/>
+<line x1="77.0" y1="38.2" x2="85.0" y2="38.2" stroke="#000" stroke-width="0.7" marker-end="url(#a)"/>
+<line x1="123.0" y1="48.0" x2="123.0" y2="56.0" stroke="#000" stroke-width="0.7" marker-end="url(#a)"/>
+<line x1="77.0" y1="65.8" x2="85.0" y2="65.8" stroke="#000" stroke-width="0.7" marker-end="url(#a)" marker-start="url(#a)"/>
+<line x1="161.0" y1="65.8" x2="169.0" y2="65.8" stroke="#000" stroke-width="0.7" marker-end="url(#a)" marker-start="url(#a)"/>
+<line x1="161.0" y1="56.0" x2="169.0" y2="48.0" stroke="#000" stroke-width="0.7" marker-end="url(#a)" marker-start="url(#a)"/>
+<line x1="123.0" y1="75.5" x2="123.0" y2="83.5" stroke="#000" stroke-width="0.7" marker-end="url(#a)"/>
+<line x1="39.0" y1="75.5" x2="39.0" y2="83.5" stroke="#000" stroke-width="0.7" marker-end="url(#a)"/>
+<line x1="77.0" y1="83.5" x2="85.0" y2="75.5" stroke="#000" stroke-width="0.7" marker-end="url(#a)"/>
+<line x1="161.0" y1="75.5" x2="169.0" y2="83.5" stroke="#000" stroke-width="0.7" marker-end="url(#a)"/>
+<rect x="1.0" y="1.0" width="76.0" height="19.5" rx="1.2" fill="#fff" stroke="#000" stroke-width="0.6"/>
+<text x="39.0" y="9.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="7.2">Gazebo + TurtleBot3</text>
+<text x="39.0" y="16.9" text-anchor="middle" font-family="Times New Roman, serif" font-size="5.4">/scan, /odom</text>
+<rect x="85.0" y="1.0" width="76.0" height="19.5" rx="1.2" fill="#fff" stroke="#000" stroke-width="0.6"/>
+<text x="123.0" y="9.4" text-anchor="middle" font-family="Times New Roman, serif" font-size="7.2">slam_toolbox</text>
+<text x="123.0" y="16.9" text-anchor="middle" font-family="Times New Roman, serif" font-size="5.4">/map, map to odom</text>
+<rect x="169.0" y="1.0" width="76.0" height="19.5" rx="1.2" fill="#e9e9e9" stroke="#000" stroke-width="0.6"/>
+<text x="207.0" y="9.4" text-anchor="middle" font-family="Courier New, monospace" font-size="6.3">localization_node</text>
+<text x="207.0" y="16.9" text-anchor="middle" font-family="Times New Roman, serif" font-size="5.4">particle filter: /tdgh/pf_pose</text>
+<rect x="1.0" y="28.5" width="76.0" height="19.5" rx="1.2" fill="#e9e9e9" stroke="#000" stroke-width="0.6"/>
+<text x="39.0" y="37.0" text-anchor="middle" font-family="Courier New, monospace" font-size="6.3">object_node</text>
+<text x="39.0" y="44.5" text-anchor="middle" font-family="Times New Roman, serif" font-size="5.4">/tdgh/seen_objects</text>
+<rect x="85.0" y="28.5" width="76.0" height="19.5" rx="1.2" fill="#e9e9e9" stroke="#000" stroke-width="0.6"/>
+<text x="123.0" y="37.0" text-anchor="middle" font-family="Courier New, monospace" font-size="6.3">frontier_node</text>
+<text x="123.0" y="44.5" text-anchor="middle" font-family="Times New Roman, serif" font-size="5.4">/tdgh/frontiers</text>
+<rect x="169.0" y="28.5" width="76.0" height="19.5" rx="1.2" fill="#e9e9e9" stroke="#000" stroke-width="0.6"/>
+<text x="207.0" y="37.0" text-anchor="middle" font-family="Courier New, monospace" font-size="6.3">planner_node</text>
+<text x="207.0" y="44.5" text-anchor="middle" font-family="Times New Roman, serif" font-size="5.4">A*: /tdgh/compute_path</text>
+<rect x="1.0" y="56.0" width="76.0" height="19.5" rx="1.2" fill="#e9e9e9" stroke="#000" stroke-width="0.6"/>
+<text x="39.0" y="64.5" text-anchor="middle" font-family="Courier New, monospace" font-size="6.3">llm_node</text>
+<text x="39.0" y="72.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="5.4">action /tdgh/rank_frontiers</text>
+<rect x="85.0" y="56.0" width="76.0" height="19.5" rx="1.2" fill="#e9e9e9" stroke="#000" stroke-width="0.6"/>
+<text x="123.0" y="64.5" text-anchor="middle" font-family="Courier New, monospace" font-size="6.3">mission_node</text>
+<text x="123.0" y="72.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="5.4">decision loop and shield</text>
+<rect x="169.0" y="56.0" width="76.0" height="19.5" rx="1.2" fill="#e9e9e9" stroke="#000" stroke-width="0.6"/>
+<text x="207.0" y="64.5" text-anchor="middle" font-family="Courier New, monospace" font-size="6.3">policy_node</text>
+<text x="207.0" y="72.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="5.4">service /tdgh/decide</text>
+<rect x="1.0" y="83.5" width="76.0" height="19.5" rx="1.2" fill="#e9e9e9" stroke="#000" stroke-width="0.6"/>
+<text x="39.0" y="92.0" text-anchor="middle" font-family="Courier New, monospace" font-size="6.3">battery_node</text>
+<text x="39.0" y="99.5" text-anchor="middle" font-family="Times New Roman, serif" font-size="5.4">/tdgh/battery</text>
+<rect x="85.0" y="83.5" width="76.0" height="19.5" rx="1.2" fill="#fff" stroke="#000" stroke-width="0.6"/>
+<text x="123.0" y="92.0" text-anchor="middle" font-family="Times New Roman, serif" font-size="7.2">Nav2</text>
+<text x="123.0" y="99.5" text-anchor="middle" font-family="Times New Roman, serif" font-size="5.4">navigate_to_pose, follow_path</text>
+<rect x="169.0" y="83.5" width="76.0" height="19.5" rx="1.2" fill="#e9e9e9" stroke="#000" stroke-width="0.6"/>
+<text x="207.0" y="92.0" text-anchor="middle" font-family="Courier New, monospace" font-size="6.3">episode_logger_node</text>
+<text x="207.0" y="99.5" text-anchor="middle" font-family="Times New Roman, serif" font-size="5.4">one CSV row per episode</text>
+</svg>
