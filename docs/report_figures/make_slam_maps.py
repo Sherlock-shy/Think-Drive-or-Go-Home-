@@ -1,4 +1,4 @@
-"""Fig. 2 of the report: two SLAM maps saved at the end of Gazebo runs (map.pgm + map.yaml of
+"""Fig. 3 of the report: two SLAM maps saved at the end of Gazebo runs (map.pgm + map.yaml of
 slam_toolbox, saved with map_saver_cli). Standard library only.
 
 Run from the repository root:  python docs/report_figures/make_slam_maps.py

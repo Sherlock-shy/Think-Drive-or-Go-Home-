@@ -1,9 +1,9 @@
-"""Figures 3 and 4 of the report, from the committed results.
+"""Figures 2 and 4 of the report, from the committed results.
 
-Fig. 3  gazebo_vs_2d.png       success by battery size: the same 10 buildings in 2D and in
-                               Gazebo, and the Gazebo house (all three controllers pooled)
-Fig. 4  kidnap_relocalised.png share of the 500 kidnapped returns per method that relocalised,
+Fig. 2  kidnap_relocalised.png share of the 500 kidnapped returns per method that relocalised,
                                by scans after the kidnap (2D simulator)
+Fig. 4  gazebo_vs_2d.png       success by battery size: the same 10 buildings in 2D and in
+                               Gazebo, and the Gazebo house (all three controllers pooled)
 
 Run from the repository root:  python docs/report_figures/make_charts.py
 Needs numpy and matplotlib (pip install matplotlib). Prints every count it plots.
@@ -86,7 +86,7 @@ def fig3():
     two_d = counts_2d()
     series = {"2D, same buildings": two_d, "Gazebo, same buildings": blds, "Gazebo, house": house}
     for name, s in series.items():
-        print(f"Fig. 3  {name:24s}", "  ".join(f"{b} {k}/{n}" for b, (k, n) in s.items()))
+        print(f"Fig. 4  {name:24s}", "  ".join(f"{b} {k}/{n}" for b, (k, n) in s.items()))
     colors = {"2D, same buildings": "#B9B9B9", "Gazebo, same buildings": "#1F4E9C", "Gazebo, house": "#9DB7DB"}
     hatches = {"2D, same buildings": "", "Gazebo, same buildings": "", "Gazebo, house": "////"}
     fig, ax = plt.subplots(figsize=(3.5, 1.95))
@@ -143,7 +143,7 @@ def fig4(xcut=300, boot=1000, seed=0):
         lo, hi = np.percentile(boots, [2.5, 97.5], axis=0)
         curves[m] = (cur, lo, hi)
         late = int(np.sum(scans > xcut))
-        print(f"Fig. 4  {names[m]:20s} relocalised {int(np.sum(~np.isnan(scans)))}/{len(g)}; "
+        print(f"Fig. 2  {names[m]:20s} relocalised {int(np.sum(~np.isnan(scans)))}/{len(g)}; "
               f"{cur[-1]:.3f} by {xcut} scans; {late} later")
     fig, ax = plt.subplots(figsize=(2.75, 1.8))
     for m in order[::-1]:
